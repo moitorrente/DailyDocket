@@ -14,6 +14,18 @@ class TaskList extends HTMLElement {
     overflow: hidden;
   }
 
+  .task-swipe-wrap.touch-dragging {
+    overflow: visible;
+    z-index: 60;
+  }
+
+  .task.touch-lifted {
+    background-color: var(--surface-card, #ffffff);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16), 0 0 0 1px var(--border-color, #e5e7eb);
+    transform: scale(1.015);
+    z-index: 60;
+  }
+
   .swipe-bg {
     position: absolute;
     inset: 0;
@@ -753,18 +765,39 @@ class TaskList extends HTMLElement {
       window.__ddDraggedTaskId = null;
     });
 
-    // Mobile touch swipe gestures & long-press multi-select (preserves vertical scrolling)
+    // Mobile touch swipe gestures, long-press multi-select & touch drag-to-reorder
+    const swipeWrap = shadowRoot.querySelector('.task-swipe-wrap');
     let touchStartX = 0;
     let touchStartY = 0;
     let swipeAxis = null;
     let swipeDx = 0;
     let longPressTimer = null;
+    let longPressArmed = false;
+    let isTouchDragging = false;
+    let dropTargetEl = null;
 
     const clearLongPress = () => {
       if (longPressTimer) {
         clearTimeout(longPressTimer);
         longPressTimer = null;
       }
+    };
+
+    const clearDropTarget = () => {
+      if (dropTargetEl) {
+        dropTargetEl.shadowRoot?.querySelector('.task')?.classList.remove('drag-over');
+        dropTargetEl = null;
+      }
+    };
+
+    const resetTouchDrag = () => {
+      clearDropTarget();
+      swipeWrap.classList.remove('touch-dragging');
+      task.classList.remove('touch-lifted');
+      task.style.transition = '';
+      task.style.transform = '';
+      longPressArmed = false;
+      isTouchDragging = false;
     };
 
     const resetSwipe = () => {
@@ -782,21 +815,23 @@ class TaskList extends HTMLElement {
       touchStartY = t.clientY;
       swipeAxis = null;
       swipeDx = 0;
+      longPressArmed = false;
+      isTouchDragging = false;
       swipeHintLeft.textContent = checkbox.checked ? '↺ Reabrir' : '✓ Completar';
 
       clearLongPress();
       const path = e.composedPath ? e.composedPath() : [];
       const onControl = path.some(el => el instanceof HTMLElement && (
-        el.id === 'myCheckbox' || el.getAttribute('for') === 'myCheckbox' || el.tagName === 'BUTTON' || el.tagName === 'A'
+        el.id === 'myCheckbox' || el.getAttribute('for') === 'myCheckbox' || el.tagName === 'BUTTON' || el.tagName === 'A' || el.tagName === 'INPUT' || el.classList.contains('inline-subtasks')
       ));
-      if (!onControl) {
+      if (!onControl && !window.DailyDocketSelection?.isActive()) {
         longPressTimer = setTimeout(() => {
           longPressTimer = null;
-          this._justLongPressed = true;
-          setTimeout(() => { this._justLongPressed = false; }, 350);
+          longPressArmed = true;
+          swipeWrap.classList.add('touch-dragging');
+          task.classList.add('touch-lifted');
           window.vibrateFeedback?.(18);
-          window.DailyDocketSelection?.toggle(this.taskId);
-        }, 450);
+        }, 420);
       }
     }, { passive: true });
 
@@ -805,6 +840,33 @@ class TaskList extends HTMLElement {
       const t = e.touches[0];
       const dx = t.clientX - touchStartX;
       const dy = t.clientY - touchStartY;
+
+      if (longPressArmed) {
+        if (checkbox.checked) return;
+        e.preventDefault();
+        if (Math.abs(dy) > 10) isTouchDragging = true;
+        if (!isTouchDragging) return;
+
+        task.style.transition = 'none';
+        task.style.transform = `translateY(${dy}px) scale(1.015)`;
+
+        this.style.pointerEvents = 'none';
+        const hit = document.elementFromPoint(t.clientX, t.clientY);
+        this.style.pointerEvents = '';
+        const target = hit ? hit.closest('#open task-list') : null;
+
+        if (target && target !== this) {
+          if (dropTargetEl !== target) {
+            clearDropTarget();
+            dropTargetEl = target;
+            dropTargetEl.shadowRoot?.querySelector('.task')?.classList.add('drag-over');
+            window.vibrateFeedback?.(6);
+          }
+        } else {
+          clearDropTarget();
+        }
+        return;
+      }
 
       if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
         clearLongPress();
@@ -838,6 +900,25 @@ class TaskList extends HTMLElement {
 
     task.addEventListener('touchend', () => {
       clearLongPress();
+      if (longPressArmed) {
+        const dragged = isTouchDragging;
+        const target = dropTargetEl;
+        this._justLongPressed = true;
+        setTimeout(() => { this._justLongPressed = false; }, 350);
+        resetTouchDrag();
+
+        if (dragged && target && target !== this) {
+          const targetId = Number(target.getAttribute('id'));
+          if (!Number.isNaN(targetId) && targetId !== this.taskId) {
+            window.vibrateFeedback?.(12);
+            reorderOpenTask(this.taskId, targetId);
+          }
+        } else if (!dragged) {
+          window.DailyDocketSelection?.toggle(this.taskId);
+        }
+        return;
+      }
+
       if (swipeAxis !== 'x') {
         swipeAxis = null;
         return;
@@ -858,6 +939,7 @@ class TaskList extends HTMLElement {
 
     task.addEventListener('touchcancel', () => {
       clearLongPress();
+      if (longPressArmed) resetTouchDrag();
       if (swipeAxis === 'x') resetSwipe();
       swipeAxis = null;
     });
