@@ -3,7 +3,9 @@
   const DEFAULTS = {
     theme: 'system', // 'system' | 'light' | 'dark'
     haptics: true,
+    sound: true,
     fontSize: 'normal', // 'normal' | 'large'
+    sortBy: 'manual', // 'manual' | 'priority' | 'due'
     closedOpen: false
   };
 

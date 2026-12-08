@@ -209,6 +209,9 @@ class InputText extends HTMLElement {
         this.apps = [
             { command: '/calendar', label: 'Calendario', description: 'Muestra el calendario', category: 'Herramientas', action: () => this.calendar(), quick: 'C' },
             { command: '/timer', label: 'Temporizador', description: 'Crea un temporizador', category: 'Herramientas', action: (time) => this.timer(time), quick: 'T', composable: true },
+            { command: '/pomodoro', label: 'Pomodoro', description: 'Ciclo enfoque 25/5 min', category: 'Herramientas', action: () => this.pomodoro() },
+            { command: '/filter', label: 'Filtrar', description: 'Busca y filtra tareas', category: 'Herramientas', action: () => this.toggleFilter(), quick: 'F' },
+            { command: '/stats', label: 'Estadísticas', description: 'Resumen diario y racha', category: 'Herramientas', action: () => this.stats() },
             { command: '/sticky', label: 'Sticky note', description: 'Crea una sticky note', category: 'Herramientas', action: () => this.sticky(), quick: 'S' },
             { command: '/counter', label: 'Contador', description: 'Crea un contador', category: 'Herramientas', action: () => this.counter() },
             { command: '/clock', label: 'Reloj', description: 'Muestra la hora', category: 'Herramientas', action: () => this.clock() },
@@ -570,6 +573,17 @@ class InputText extends HTMLElement {
     preferences() { this.openSingleModal('preferences-modal'); }
     workspaces() { this.openSingleModal('workspaces-modal'); }
     sidebar() { this.workspaces(); }
+    stats() { this.openSingleModal('stats-modal'); }
+
+    toggleFilter() {
+        document.dispatchEvent(new CustomEvent('toggle-filter-bar'));
+        this.input.value = '';
+    }
+
+    pomodoro() {
+        startFocusTimer(25, '', true);
+        this.input.value = '';
+    }
 
     sticky() {
         document.querySelector('.sticky-notes').appendChild(document.createElement('sticky-note'));
@@ -650,7 +664,10 @@ class InputText extends HTMLElement {
                 const stickyNotes = Array.isArray(data.stickyNotes) ? data.stickyNotes : [];
                 const workspaces = Array.isArray(data.workspaces) ? data.workspaces : null;
 
-                if (confirm('Si continuas se borrarán las tareas actuales')) {
+                if (confirm('¿Combinar con tus tareas actuales? (Aceptar = Combinar sin borrar nada · Cancelar = Reemplazar todo)')) {
+                    const added = mergeTasksToLocalStorage(data.openTasks, data.closedTasks, stickyNotes, workspaces);
+                    showToast(`Importadas ${added} tareas nuevas (combinadas)`);
+                } else if (confirm('¿Seguro que deseas reemplazar TODAS las tareas actuales?')) {
                     const maxTaskId = [...data.openTasks, ...data.closedTasks].reduce((max, t) => {
                         const n = Number(t.id);
                         return Number.isFinite(n) && n >= max ? n + 1 : max;
@@ -716,6 +733,7 @@ class InputText extends HTMLElement {
     transformMDtoHTML(input) {
         this.input.value = '';
         return input
+            .replace(/(^|\s)(#[a-zA-Z0-9áéíóúÁÉÍÓÚüÜñÑ_-]+)/g, '$1<span class="task-tag" data-tag="$2" style="color: var(--accent, #2563eb); background-color: var(--accent-soft, #eff6ff); border-radius: 999px; padding: 1px 7px; font-size: 0.85em; font-weight: 500; cursor: pointer;">$2</span>')
             .replace(/\*\*_(.+?)_\*\*/g, '<strong><i>$1</i></strong>')
             .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
             .replace(/\*([^*]+)\*/g, '<i>$1</i>')

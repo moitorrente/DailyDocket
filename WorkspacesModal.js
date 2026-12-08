@@ -5,6 +5,7 @@ class WorkspacesModal extends HTMLElement {
     this.isClosing = false;
     this.filterText = '';
     this.editingWorkspace = null;
+    this.colorPickerWorkspace = null;
 
     shadowRoot.innerHTML = `<style>
   ${MODAL_BASE_CSS}
@@ -92,16 +93,66 @@ class WorkspacesModal extends HTMLElement {
     font-weight: 600;
   }
 
-  .ws-dot {
-    width: 7px;
-    height: 7px;
+  .ws-dot-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    margin-left: -4px;
     border-radius: 50%;
-    background-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
     flex-shrink: 0;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  li.ws-item.active .ws-dot {
-    background-color: var(--accent, #2563eb);
+  .ws-dot-btn:hover {
+    background-color: var(--surface-hover, #e5e7eb);
+    transform: scale(1.1);
+  }
+
+  .ws-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+
+  li.ws-color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px 10px 34px;
+    margin: -2px 0 6px 0;
+    border-radius: var(--radius-md, 10px);
+    background-color: var(--surface-subtle, #f3f4f6);
+  }
+
+  .ws-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ws-swatch:hover {
+    transform: scale(1.12);
+  }
+
+  .ws-swatch.selected {
+    box-shadow: 0 0 0 2px var(--surface-card, #ffffff), 0 0 0 4px var(--text-primary, #111827);
   }
 
   .ws-name {
@@ -184,6 +235,18 @@ class WorkspacesModal extends HTMLElement {
   @media (pointer: coarse) {
     li.ws-item {
       min-height: 46px;
+    }
+    .ws-dot-btn {
+      width: 32px;
+      height: 32px;
+    }
+    .ws-swatch {
+      width: 30px;
+      height: 30px;
+    }
+    li.ws-color-row {
+      gap: 10px;
+      padding: 10px 12px 12px 16px;
     }
     .ws-action-btn {
       width: 36px;
@@ -286,6 +349,11 @@ class WorkspacesModal extends HTMLElement {
         this.renderList();
         return;
       }
+      if (this.colorPickerWorkspace) {
+        this.colorPickerWorkspace = null;
+        this.renderList();
+        return;
+      }
       this.closeModal();
     }
   }
@@ -367,9 +435,22 @@ class WorkspacesModal extends HTMLElement {
       li.className = `ws-item${workspace === currentWorkspace ? ' active' : ''}`;
       li.setAttribute('data-workspace', workspace);
 
+      const wsColor = typeof getWorkspaceColor === 'function' ? getWorkspaceColor(workspace) : '#2563eb';
+      const dotBtn = document.createElement('button');
+      dotBtn.type = 'button';
+      dotBtn.className = 'ws-dot-btn';
+      dotBtn.title = 'Cambiar color';
+      dotBtn.setAttribute('aria-label', `Cambiar color de ${workspace}`);
       const dot = document.createElement('span');
       dot.className = 'ws-dot';
-      li.appendChild(dot);
+      dot.style.backgroundColor = wsColor;
+      dotBtn.appendChild(dot);
+      dotBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.colorPickerWorkspace = this.colorPickerWorkspace === workspace ? null : workspace;
+        this.renderList();
+      });
+      li.appendChild(dotBtn);
 
       if (this.editingWorkspace === workspace) {
         const renameInput = document.createElement('input');
@@ -450,6 +531,30 @@ class WorkspacesModal extends HTMLElement {
       });
 
       this.listContainer.appendChild(li);
+
+      if (this.colorPickerWorkspace === workspace && typeof WORKSPACE_COLORS !== 'undefined') {
+        const colorRow = document.createElement('li');
+        colorRow.className = 'ws-color-row';
+        colorRow.addEventListener('click', (e) => e.stopPropagation());
+
+        WORKSPACE_COLORS.forEach(color => {
+          const swatch = document.createElement('button');
+          swatch.type = 'button';
+          swatch.className = `ws-swatch${color === wsColor ? ' selected' : ''}`;
+          swatch.style.backgroundColor = color;
+          swatch.title = `Color ${color}`;
+          swatch.setAttribute('aria-label', `Elegir color ${color}`);
+          swatch.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.colorPickerWorkspace = null;
+            setWorkspaceColor(workspace, color);
+            window.vibrateFeedback?.(6);
+          });
+          colorRow.appendChild(swatch);
+        });
+
+        this.listContainer.appendChild(colorRow);
+      }
     });
   }
 }

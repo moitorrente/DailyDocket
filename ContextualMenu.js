@@ -98,6 +98,12 @@ class ContextualMenu extends HTMLElement {
     cursor: pointer;
   }
 
+  .menu-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+    pointer-events: none;
+  }
+
   .menu-button:hover+.menu-sub-list {
     display: flex;
   }
@@ -243,6 +249,46 @@ class ContextualMenu extends HTMLElement {
             fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
         </svg>
         Copiar
+      </button>
+    </li>
+    <li class="menu-item">
+      <button data-action="focus" class="menu-button">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M5.5 1.5C5.22386 1.5 5 1.72386 5 2C5 2.27614 5.22386 2.5 5.5 2.5H9.5C9.77614 2.5 10 2.27614 10 2C10 1.72386 9.77614 1.5 9.5 1.5H5.5ZM7.5 3.5C4.73858 3.5 2.5 5.73858 2.5 8.5C2.5 11.2614 4.73858 13.5 7.5 13.5C10.2614 13.5 12.5 11.2614 12.5 8.5C12.5 5.73858 10.2614 3.5 7.5 3.5ZM3.5 8.5C3.5 6.29086 5.29086 4.5 7.5 4.5C9.70914 4.5 11.5 6.29086 11.5 8.5C11.5 10.7091 9.70914 12.5 7.5 12.5C5.29086 12.5 3.5 10.7091 3.5 8.5ZM7.5 5.75C7.77614 5.75 8 5.97386 8 6.25V8.29289L9.35355 9.64645C9.54882 9.84171 9.54882 10.1583 9.35355 10.3536C9.15829 10.5488 8.84171 10.5488 8.64645 10.3536L7.14645 8.85355C7.05268 8.75979 7 8.63261 7 8.5V6.25C7 5.97386 7.22386 5.75 7.5 5.75Z"
+            fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
+        </svg>
+        Enfocar (Pomodoro)
+      </button>
+    </li>
+    <li class="menu-item">
+      <button data-action="duplicate" class="menu-button">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M5 2C3.89543 2 3 2.89543 3 4V10C3 11.1046 3.89543 12 5 12H11C12.1046 12 13 11.1046 13 10V4C13 2.89543 12.1046 2 11 2H5ZM4 4C4 3.44772 4.44772 3 5 3H11C11.5523 3 12 3.44772 12 4V10C12 10.5523 11.5523 11 11 11H5C4.44772 11 4 10.5523 4 10V4ZM8 4.75C8.27614 4.75 8.5 4.97386 8.5 5.25V6.5H9.75C10.0261 6.5 10.25 6.72386 10.25 7C10.25 7.27614 10.0261 7.5 9.75 7.5H8.5V8.75C8.5 9.02614 8.27614 9.25 8 9.25C7.72386 9.25 7.5 9.02614 7.5 8.75V7.5H6.25C5.97386 7.5 5.75 7.27614 5.75 7C5.75 6.72386 5.97386 6.5 6.25 6.5H7.5V5.25C7.5 4.97386 7.72386 4.75 8 4.75Z"
+            fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
+        </svg>
+        Duplicar
+      </button>
+    </li>
+    <li class="menu-item">
+      <button data-action="move-up" class="menu-button">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M7.14645 2.14645C7.34171 1.95118 7.65829 1.95118 7.85355 2.14645L11.8536 6.14645C12.0488 6.34171 12.0488 6.65829 11.8536 6.85355C11.6583 7.04882 11.3417 7.04882 11.1464 6.85355L8 3.70711L8 12.5C8 12.7761 7.77614 13 7.5 13C7.22386 13 7 12.7761 7 12.5L7 3.70711L3.85355 6.85355C3.65829 7.04882 3.34171 7.04882 3.14645 6.85355C2.95118 6.65829 2.95118 6.34171 3.14645 6.14645L7.14645 2.14645Z"
+            fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
+        </svg>
+        Subir
+      </button>
+    </li>
+    <li class="menu-item">
+      <button data-action="move-down" class="menu-button">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M7.5 2C7.77614 2 8 2.22386 8 2.5L8 11.2929L11.1464 8.14645C11.3417 7.95118 11.6583 7.95118 11.8536 8.14645C12.0488 8.34171 12.0488 8.65829 11.8536 8.85355L7.85355 12.8536C7.65829 13.0488 7.34171 13.0488 7.14645 12.8536L3.14645 8.85355C2.95118 8.65829 2.95118 8.34171 3.14645 8.14645C3.34171 7.95118 3.65829 7.95118 3.85355 8.14645L7 11.2929L7 2.5C7 2.22386 7.22386 2 7.5 2Z"
+            fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
+        </svg>
+        Bajar
       </button>
     </li>
   </ul>
@@ -393,6 +439,25 @@ class ContextualMenu extends HTMLElement {
         </li>
       </ul>
     </li>
+
+    <li class="menu-item">
+      <button class="submenu menu-button menu-button--black">
+        <div style="display: flex; align-items: center; width: 100%;">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M2 3.5C2 2.67157 2.67157 2 3.5 2H5.79289C6.19072 2 6.57225 2.15804 6.85355 2.43934L7.70711 3.29289C7.80088 3.38666 7.92805 3.43934 8.06066 3.43934H11.5C12.3284 3.43934 13 4.11091 13 4.93934V11.5C13 12.3284 12.3284 13 11.5 13H3.5C2.67157 13 2 12.3284 2 11.5V3.5ZM3.5 3C3.22386 3 3 3.22386 3 3.5V11.5C3 11.7761 3.22386 12 3.5 12H11.5C11.7761 12 12 11.7761 12 11.5V4.93934C12 4.6632 11.7761 4.43934 11.5 4.43934H8.06066C7.66284 4.43934 7.28131 4.2813 7 4L6.14645 3.14645C6.05268 3.05268 5.9255 3 5.79289 3H3.5Z"
+              fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
+          </svg>
+          <div style="flex-grow: 1;">Mover a workspace</div>
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M6.18194 4.18185C6.35767 4.00611 6.6426 4.00611 6.81833 4.18185L9.81833 7.18185C9.90272 7.26624 9.95013 7.3807 9.95013 7.50005C9.95013 7.6194 9.90272 7.73386 9.81833 7.81825L6.81833 10.8182C6.6426 10.994 6.35767 10.994 6.18194 10.8182C6.0062 10.6425 6.0062 10.3576 6.18194 10.1819L8.86374 7.50005L6.18194 4.81825C6.0062 4.64251 6.0062 4.35759 6.18194 4.18185Z"
+              fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
+          </svg>
+        </div>
+      </button>
+      <ul id="ws-submenu-list" class="menu-sub-list"></ul>
+    </li>
   </ul>
   <ul class="menu-list">
     <li class="menu-item">
@@ -410,41 +475,49 @@ class ContextualMenu extends HTMLElement {
 
     this.menu = this.shadowRoot.getElementById('custom-menu');
     this.backdrop = this.shadowRoot.getElementById('menu-backdrop');
+    this.wsSubmenuList = this.shadowRoot.getElementById('ws-submenu-list');
 
     this.backdrop.addEventListener('click', (e) => {
       e.stopPropagation();
       this.hideMenu();
     });
 
-    this.shadowRoot.querySelectorAll('.menu-button').forEach(item => {
-      item.addEventListener('click', (e) => {
-        if (item.classList.contains('submenu')) {
-          e.stopPropagation();
-          const subList = item.nextElementSibling;
-          if (subList && subList.classList.contains('menu-sub-list')) {
-            const willOpen = !subList.classList.contains('open');
-            this.collapseSubmenus();
-            if (willOpen) {
-              subList.classList.add('open');
-              item.classList.add('open');
-            }
-          }
-          return;
-        }
+    this.menu.addEventListener('click', (e) => {
+      const item = e.target.closest('.menu-button');
+      if (!item || item.disabled) return;
 
+      if (item.classList.contains('submenu')) {
         e.stopPropagation();
-        const action = item.dataset.action;
-        const status = item.dataset.status;
-        const priority = item.dataset.priority;
-        this.hideMenu();
-        if (action === 'edit') this.editTask();
-        if (action === 'delete') this.deleteTask();
-        if (action === 'detail') this.detailTask();
-        if (action === 'due-date') this.dueDateTask();
-        if (action === 'copy') this.copyTask();
-        if (action === 'status') this.changeStatus(status);
-        if (action === 'priority') this.changePriority(priority);
-      });
+        const subList = item.nextElementSibling;
+        if (subList && subList.classList.contains('menu-sub-list')) {
+          const willOpen = !subList.classList.contains('open');
+          this.collapseSubmenus();
+          if (willOpen) {
+            subList.classList.add('open');
+            item.classList.add('open');
+          }
+        }
+        return;
+      }
+
+      e.stopPropagation();
+      const action = item.dataset.action;
+      const status = item.dataset.status;
+      const priority = item.dataset.priority;
+      const workspace = item.dataset.workspace;
+      this.hideMenu();
+      if (action === 'edit') this.editTask();
+      if (action === 'delete') this.deleteTask();
+      if (action === 'detail') this.detailTask();
+      if (action === 'due-date') this.dueDateTask();
+      if (action === 'copy') this.copyTask();
+      if (action === 'focus') this.focusTask();
+      if (action === 'duplicate') this.duplicateTaskItem();
+      if (action === 'move-up') this.moveTask('up');
+      if (action === 'move-down') this.moveTask('down');
+      if (action === 'move-workspace' && workspace) this.moveToWorkspace(workspace);
+      if (action === 'status') this.changeStatus(status);
+      if (action === 'priority') this.changePriority(priority);
     });
 
     document.addEventListener('contextmenu', this.showMenu.bind(this));
@@ -462,9 +535,43 @@ class ContextualMenu extends HTMLElement {
     });
   }
 
+  populateWorkspaceSubmenu() {
+    if (!this.wsSubmenuList) return;
+    this.wsSubmenuList.innerHTML = '';
+    const currentWs = typeof getCurrentWorkspace === 'function' ? getCurrentWorkspace() : null;
+    const otherWorkspaces = typeof getWorkspaces === 'function'
+      ? getWorkspaces().filter(w => w !== currentWs)
+      : [];
+
+    if (otherWorkspaces.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'menu-item';
+      const btn = document.createElement('button');
+      btn.className = 'menu-button';
+      btn.disabled = true;
+      btn.textContent = 'Sin otros workspaces';
+      li.appendChild(btn);
+      this.wsSubmenuList.appendChild(li);
+      return;
+    }
+
+    otherWorkspaces.forEach(ws => {
+      const li = document.createElement('li');
+      li.className = 'menu-item';
+      const btn = document.createElement('button');
+      btn.className = 'menu-button';
+      btn.dataset.action = 'move-workspace';
+      btn.dataset.workspace = ws;
+      btn.textContent = ws;
+      li.appendChild(btn);
+      this.wsSubmenuList.appendChild(li);
+    });
+  }
+
   openMenuAt(taskElement, x, y) {
     if (!taskElement) return;
     this.lastTaskClicked = taskElement;
+    this.populateWorkspaceSubmenu();
     this.collapseSubmenus();
     this.menu.classList.remove('flip-left');
 
@@ -541,13 +648,25 @@ class ContextualMenu extends HTMLElement {
   }
 
   deleteTask() {
-    removeOpenTask(Number(this.lastTaskClicked.id));
-    removeClosedTask(Number(this.lastTaskClicked.id));
-    saveTasksToLocalStorage();
-    const event = new CustomEvent('toast-message', {
-      detail: 'Tarea eliminada'
-    });
-    document.dispatchEvent(event);
+    deleteTaskWithUndo(Number(this.lastTaskClicked.id));
+  }
+
+  focusTask() {
+    const task = getTask(Number(this.lastTaskClicked.id));
+    if (!task) return;
+    startFocusTimer(25, task.text, true);
+  }
+
+  duplicateTaskItem() {
+    duplicateTask(Number(this.lastTaskClicked.id));
+  }
+
+  moveTask(direction) {
+    moveOpenTask(Number(this.lastTaskClicked.id), direction);
+  }
+
+  moveToWorkspace(targetWorkspace) {
+    moveTaskToWorkspace(Number(this.lastTaskClicked.id), targetWorkspace);
   }
 
 

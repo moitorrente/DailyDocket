@@ -46,6 +46,26 @@ window.addEventListener('offline', () => syncOfflineStatus(true));
 window.addEventListener('online', () => syncOfflineStatus(true));
 
 // --- Workspaces ---
+const WORKSPACE_COLORS = ['#2563eb', '#16a34a', '#ea580c', '#9333ea', '#e11d48', '#0891b2'];
+
+function getWorkspaceMeta() {
+    const meta = readJSON('workspaceMeta', {});
+    return meta && typeof meta === 'object' ? meta : {};
+}
+
+function getWorkspaceColor(name) {
+    const meta = getWorkspaceMeta();
+    return meta[name]?.color || WORKSPACE_COLORS[0];
+}
+
+function setWorkspaceColor(name, color) {
+    const meta = getWorkspaceMeta();
+    meta[name] = { ...(meta[name] || {}), color };
+    writeJSON('workspaceMeta', meta);
+    updateWorkspaceIndicator(getCurrentWorkspace());
+    document.dispatchEvent(new CustomEvent('workspaces-updated'));
+}
+
 function normalizeWorkspaces(list) {
     if (!Array.isArray(list)) return [DEFAULT_WORKSPACE];
     const cleaned = list
@@ -73,6 +93,8 @@ function getCurrentWorkspace() {
 function updateWorkspaceIndicator(workspace) {
     const label = document.getElementById('current-workspace-label');
     if (label) label.textContent = workspace;
+    const dot = document.getElementById('current-workspace-dot');
+    if (dot) dot.style.backgroundColor = getWorkspaceColor(workspace);
 }
 
 function notifyWorkspaceChange(workspace, reason) {
@@ -113,6 +135,13 @@ function renameWorkspaceItem(oldName, rawNewName) {
 
     saveWorkspaces(list.map(w => (w === oldName ? newName : w)));
 
+    const meta = getWorkspaceMeta();
+    if (meta[oldName]) {
+        meta[newName] = meta[oldName];
+        delete meta[oldName];
+        writeJSON('workspaceMeta', meta);
+    }
+
     const migrate = item => ((item.workspace || DEFAULT_WORKSPACE) === oldName ? { ...item, workspace: newName } : item);
     openTasks = openTasks.map(migrate);
     closedTasks = closedTasks.map(migrate);
@@ -134,6 +163,12 @@ function deleteWorkspaceItem(name) {
     }
     saveWorkspaces(getWorkspaces().filter(w => w !== name));
 
+    const meta = getWorkspaceMeta();
+    if (meta[name]) {
+        delete meta[name];
+        writeJSON('workspaceMeta', meta);
+    }
+
     const keepOther = item => (item.workspace || DEFAULT_WORKSPACE) !== name;
     openTasks = openTasks.filter(keepOther);
     closedTasks = closedTasks.filter(keepOther);
@@ -145,6 +180,90 @@ function deleteWorkspaceItem(name) {
     localStorage.setItem('current-workspace', nextActive);
     notifyWorkspaceChange(nextActive, 'workspace-delete');
     return { ok: true, workspace: nextActive };
+}
+
+// --- Filtros y ordenación ---
+window.DailyDocketFilter = {
+    query: '',
+    status: 'all',
+    priority: 'all',
+    due: 'all',
+    tag: null
+};
+
+function hasActiveTaskFilter() {
+    const f = window.DailyDocketFilter;
+    return Boolean(f.query || f.status !== 'all' || f.priority !== 'all' || f.due !== 'all' || f.tag);
+}
+
+function setTaskFilter(partial) {
+    Object.assign(window.DailyDocketFilter, partial);
+    createTasks();
+    document.dispatchEvent(new CustomEvent('filter-changed', { detail: { ...window.DailyDocketFilter } }));
+}
+
+function clearTaskFilter() {
+    window.DailyDocketFilter = { query: '', status: 'all', priority: 'all', due: 'all', tag: null };
+    createTasks();
+    document.dispatchEvent(new CustomEvent('filter-changed', { detail: { ...window.DailyDocketFilter } }));
+}
+
+function getAllWorkspaceTags() {
+    const workspace = getCurrentWorkspace();
+    const tags = new Set();
+    openTasks
+        .filter(t => (t.workspace || DEFAULT_WORKSPACE) === workspace)
+        .forEach(t => extractTags(t.raw || t.text).forEach(tag => tags.add(tag)));
+    return [...tags];
+}
+
+function matchesTaskFilter(task) {
+    const f = window.DailyDocketFilter;
+    if (f.query) {
+        const q = f.query.toLowerCase();
+        const hay = `${task.text || ''} ${task.raw || ''} ${task.description || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+    }
+    if (f.status !== 'all') {
+        if (f.status === 'none' && task.status) return false;
+        if (f.status !== 'none' && task.status !== f.status) return false;
+    }
+    if (f.priority !== 'all') {
+        if (f.priority === 'none' && task.priority) return false;
+        if (f.priority !== 'none' && task.priority !== f.priority) return false;
+    }
+    if (f.due !== 'all') {
+        if (!task.due) return false;
+        const todayStr = new Date().toLocaleDateString('es-ES');
+        const days = diffDays(todayStr, task.due);
+        if (f.due === 'today' && days !== 0) return false;
+        if (f.due === 'overdue' && days >= 0) return false;
+        if (f.due === 'upcoming' && days < 0) return false;
+    }
+    if (f.tag) {
+        const tags = extractTags(task.raw || task.text);
+        if (!tags.includes(f.tag.toLowerCase())) return false;
+    }
+    return true;
+}
+
+const PRIORITY_RANK = { blocker: 4, high: 3, medium: 2, low: 1 };
+
+function sortOpenTasksForDisplay(tasks) {
+    const sortBy = window.DailyDocketPrefs?.get().sortBy || 'manual';
+    if (sortBy === 'manual') return tasks;
+    // Note: createTasks uses prepend(), so array order is reversed visually (last item renders first).
+    return [...tasks].sort((a, b) => {
+        if (sortBy === 'priority') {
+            return (PRIORITY_RANK[a.priority] || 0) - (PRIORITY_RANK[b.priority] || 0);
+        }
+        if (sortBy === 'due') {
+            const da = a.due ? parseESDate(a.due)?.getTime() : Infinity;
+            const db = b.due ? parseESDate(b.due)?.getTime() : Infinity;
+            return (db || Infinity) - (da || Infinity);
+        }
+        return 0;
+    });
 }
 
 // --- Renderizado de tareas y notas ---
@@ -161,6 +280,9 @@ function buildTaskElement(task) {
     taskList.setAttribute('id', task.id);
     taskList.setAttribute('raw', task.raw);
     taskList.setAttribute('text', task.text);
+    if (task.recurrence) taskList.setAttribute('recurrence', task.recurrence);
+    const sub = parseSubtasks(task.description);
+    if (sub.total > 0) taskList.setAttribute('subtasks', `${sub.done}/${sub.total}`);
 
     taskList.append(
         createSlot('title', task.title),
@@ -183,12 +305,15 @@ const createTasks = () => {
     updateWorkspaceIndicator(workspace);
 
     openContainer.innerHTML = '';
-    readJSON('openTasks', []).filter(inWorkspace).forEach(task => {
+    const visibleOpen = sortOpenTasksForDisplay(
+        readJSON('openTasks', []).filter(inWorkspace).filter(matchesTaskFilter)
+    );
+    visibleOpen.forEach(task => {
         openContainer.prepend(buildTaskElement(task));
     });
 
     closedContainer.innerHTML = '';
-    readJSON('closedTasks', []).filter(inWorkspace).forEach(task => {
+    readJSON('closedTasks', []).filter(inWorkspace).filter(matchesTaskFilter).forEach(task => {
         closedContainer.prepend(buildTaskElement(task));
     });
 
@@ -223,6 +348,59 @@ const rewriteTasksToLocalStorage = (nextOpenTasks, nextClosedTasks, nextStickyNo
     }
     document.dispatchEvent(new CustomEvent('updated-storage', { detail: 'updates' }));
     createTasks();
+};
+
+const mergeTasksToLocalStorage = (nextOpenTasks, nextClosedTasks, nextStickyNotes, nextWorkspaces) => {
+    const safeOpen = Array.isArray(nextOpenTasks) ? nextOpenTasks : [];
+    const safeClosed = Array.isArray(nextClosedTasks) ? nextClosedTasks : [];
+    const safeStickies = Array.isArray(nextStickyNotes) ? nextStickyNotes : [];
+
+    if (Array.isArray(nextWorkspaces)) {
+        saveWorkspaces([...getWorkspaces(), ...nextWorkspaces]);
+    }
+
+    let nextId = Math.max(
+        Number(localStorage.getItem('maxId')) || 0,
+        ...[...openTasks, ...closedTasks].map(t => Number(t.id) + 1 || 0)
+    );
+
+    const existingKey = t => `${t.workspace || DEFAULT_WORKSPACE}||${t.text || ''}||${t.date || ''}`;
+    const openSet = new Set(openTasks.map(existingKey));
+    const closedSet = new Set(closedTasks.map(existingKey));
+    let added = 0;
+
+    safeOpen.forEach(t => {
+        if (!openSet.has(existingKey(t))) {
+            openTasks.push({ ...t, id: nextId++, workspace: t.workspace || DEFAULT_WORKSPACE });
+            added++;
+        }
+    });
+    safeClosed.forEach(t => {
+        if (!closedSet.has(existingKey(t))) {
+            closedTasks.push({ ...t, id: nextId++, workspace: t.workspace || DEFAULT_WORKSPACE });
+            added++;
+        }
+    });
+
+    const curStickies = readJSON('stickyNotes', []);
+    let nextStickyId = Math.max(
+        Number(localStorage.getItem('sticky-counter')) || 0,
+        ...curStickies.map(s => Number(s.id) || 0)
+    );
+    const stickySet = new Set(curStickies.map(s => `${s.workspace || DEFAULT_WORKSPACE}||${s.content || ''}`));
+    safeStickies.forEach(s => {
+        if (!stickySet.has(`${s.workspace || DEFAULT_WORKSPACE}||${s.content || ''}`)) {
+            curStickies.push({ ...s, id: String(++nextStickyId), workspace: s.workspace || DEFAULT_WORKSPACE });
+        }
+    });
+
+    localStorage.setItem('maxId', nextId);
+    localStorage.setItem('sticky-counter', nextStickyId);
+    const inputEl = document.querySelector('input-text');
+    if (inputEl) inputEl.taskId = nextId;
+    writeJSON('stickyNotes', curStickies);
+    saveTasksToLocalStorage();
+    return added;
 };
 
 function getTask(id) {
@@ -262,6 +440,144 @@ const changeStateTask = (id) => {
         removeOpenTask(id);
         closedTasks.push(task);
         logTaskEvent('TO_CLOSE', id);
+
+        if (task.recurrence) {
+            const nextDue = addRecurrenceToDate(task.due, task.recurrence);
+            const nextId = Math.max(
+                Number(localStorage.getItem('maxId')) || 0,
+                ...[...openTasks, ...closedTasks].map(t => Number(t.id) + 1 || 0)
+            );
+            localStorage.setItem('maxId', nextId + 1);
+            const inputEl = document.querySelector('input-text');
+            if (inputEl) inputEl.taskId = nextId + 1;
+            openTasks.push({
+                ...task,
+                id: nextId,
+                completed: false,
+                closed: null,
+                date: new Date().toLocaleDateString('es-ES'),
+                due: nextDue,
+                description: (task.description || '').replace(/^(\s*[-*]\s*\[)[xX](\])/gm, '$1 $2') || null
+            });
+            logTaskEvent('CREATE', nextId);
+        }
+    }
+};
+
+const toggleTaskWithUndo = (id) => {
+    const snapOpen = JSON.parse(JSON.stringify(openTasks));
+    const snapClosed = JSON.parse(JSON.stringify(closedTasks));
+    const task = getTask(id);
+    if (!task) return;
+    const wasCompleted = Boolean(task.completed);
+    const wasRecurring = Boolean(task.recurrence && !wasCompleted);
+    changeStateTask(id);
+    saveTasksToLocalStorage();
+    showToast(
+        wasCompleted ? 'Tarea reabierta' : (wasRecurring ? 'Completada · Siguiente ocurrencia creada' : 'Tarea completada'),
+        {
+            actionLabel: 'Deshacer',
+            onAction: () => {
+                openTasks = snapOpen;
+                closedTasks = snapClosed;
+                saveTasksToLocalStorage();
+            }
+        }
+    );
+};
+
+const deleteTaskWithUndo = (id) => {
+    const snapOpen = JSON.parse(JSON.stringify(openTasks));
+    const snapClosed = JSON.parse(JSON.stringify(closedTasks));
+    removeOpenTask(id);
+    removeClosedTask(id);
+    saveTasksToLocalStorage();
+    showToast('Tarea eliminada', {
+        actionLabel: 'Deshacer',
+        onAction: () => {
+            openTasks = snapOpen;
+            closedTasks = snapClosed;
+            saveTasksToLocalStorage();
+        }
+    });
+};
+
+const changeTaskRecurrence = (id, recurrence) => {
+    const task = getTask(id);
+    if (!task) return;
+    task.recurrence = recurrence || null;
+    saveTasksToLocalStorage();
+};
+
+const moveTaskToWorkspace = (id, targetWorkspace) => {
+    const task = getTask(id);
+    if (!task || !getWorkspaces().includes(targetWorkspace)) return;
+    task.workspace = targetWorkspace;
+    saveTasksToLocalStorage();
+    showToast(`Tarea movida a "${targetWorkspace}"`);
+};
+
+const duplicateTask = (id) => {
+    const task = getTask(id);
+    if (!task) return;
+    const nextId = Math.max(
+        Number(localStorage.getItem('maxId')) || 0,
+        ...[...openTasks, ...closedTasks].map(t => Number(t.id) + 1 || 0)
+    );
+    localStorage.setItem('maxId', nextId + 1);
+    const inputEl = document.querySelector('input-text');
+    if (inputEl) inputEl.taskId = nextId + 1;
+    openTasks.push({
+        ...task,
+        id: nextId,
+        completed: false,
+        closed: null,
+        date: new Date().toLocaleDateString('es-ES')
+    });
+    logTaskEvent('CREATE', nextId);
+    saveTasksToLocalStorage();
+    showToast('Tarea duplicada');
+};
+
+const reorderOpenTask = (draggedId, targetId) => {
+    const fromIdx = openTasks.findIndex(t => t.id === draggedId);
+    const toIdx = openTasks.findIndex(t => t.id === targetId);
+    if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+    const [moved] = openTasks.splice(fromIdx, 1);
+    openTasks.splice(toIdx, 0, moved);
+    if (window.DailyDocketPrefs && window.DailyDocketPrefs.get().sortBy !== 'manual') {
+        window.DailyDocketPrefs.set({ sortBy: 'manual' });
+    }
+    saveTasksToLocalStorage();
+};
+
+const moveOpenTask = (id, direction) => {
+    // Visual order is reversed (prepend), so moving UP visually means moving to a HIGHER index in openTasks.
+    const workspace = getCurrentWorkspace();
+    const wsIndices = [];
+    openTasks.forEach((t, i) => {
+        if ((t.workspace || DEFAULT_WORKSPACE) === workspace) wsIndices.push(i);
+    });
+    const pos = wsIndices.findIndex(i => openTasks[i].id === id);
+    if (pos === -1) return;
+    const nextPos = direction === 'up' ? pos + 1 : pos - 1;
+    if (nextPos < 0 || nextPos >= wsIndices.length) return;
+    const i1 = wsIndices[pos];
+    const i2 = wsIndices[nextPos];
+    [openTasks[i1], openTasks[i2]] = [openTasks[i2], openTasks[i1]];
+    if (window.DailyDocketPrefs && window.DailyDocketPrefs.get().sortBy !== 'manual') {
+        window.DailyDocketPrefs.set({ sortBy: 'manual' });
+    }
+    saveTasksToLocalStorage();
+};
+
+const startFocusTimer = (minutes = 25, taskTitle = '', pomodoro = false) => {
+    const timer = document.querySelector('timer-component');
+    if (!timer) return;
+    if (typeof timer.startFocus === 'function') {
+        timer.startFocus({ minutes, taskTitle, pomodoro });
+    } else {
+        timer.setAttribute('time', String(minutes));
     }
 };
 
@@ -336,6 +652,27 @@ function logTaskEvent(type, task) {
 // --- Inicialización ---
 createTasks();
 document.dispatchEvent(new CustomEvent('workspaces-updated'));
+
+document.addEventListener('preferences-changed', () => {
+    createTasks();
+});
+
+// Recordatorio diario de tareas que vencen hoy (una vez al día)
+(() => {
+    const todayKey = new Date().toLocaleDateString('es-ES');
+    if (localStorage.getItem('dd-last-reminder-date') === todayKey) return;
+    const dueToday = openTasks.filter(t => t.due && diffDays(todayKey, t.due) === 0);
+    if (dueToday.length > 0) {
+        localStorage.setItem('dd-last-reminder-date', todayKey);
+        setTimeout(() => {
+            showToast(
+                dueToday.length === 1
+                    ? `Hoy vence: ${dueToday[0].text}`
+                    : `Tienes ${dueToday.length} tareas que vencen hoy`
+            );
+        }, 700);
+    }
+})();
 
 if (localStorage.getItem('clock-visible') === 'true') {
     const widgetsContainer = document.querySelector('.widgets');

@@ -206,6 +206,14 @@ body.is-offline #offline-indicator {
     color: var(--text-primary);
 }
 
+.workspace-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    flex-shrink: 0;
+}
+
 .summary-bar {
     display: flex;
     align-items: center;

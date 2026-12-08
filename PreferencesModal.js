@@ -7,9 +7,13 @@ class PreferencesModal extends HTMLElement {
     const prefs = window.DailyDocketPrefs ? window.DailyDocketPrefs.get() : {
       theme: 'system',
       haptics: true,
+      sound: true,
       fontSize: 'normal',
+      sortBy: 'manual',
       closedOpen: false
     };
+    const sortBy = prefs.sortBy || 'manual';
+    const soundEnabled = prefs.sound !== false;
 
     shadowRoot.innerHTML = `<style>
   ${MODAL_BASE_CSS}
@@ -252,6 +256,29 @@ class PreferencesModal extends HTMLElement {
       <div>
         <div class="section-title">Comportamiento</div>
         <div class="pref-group">
+          <div class="pref-row column">
+            <div class="pref-info">
+              <span class="pref-label">Orden de tareas</span>
+              <span class="pref-desc">Ordena las tareas abiertas automáticamente</span>
+            </div>
+            <div class="segmented" data-pref="sortBy">
+              <button type="button" class="seg-btn ${sortBy === 'manual' ? 'active' : ''}" data-value="manual">Manual</button>
+              <button type="button" class="seg-btn ${sortBy === 'priority' ? 'active' : ''}" data-value="priority">Prioridad</button>
+              <button type="button" class="seg-btn ${sortBy === 'due' ? 'active' : ''}" data-value="due">Fecha</button>
+            </div>
+          </div>
+
+          <div class="pref-row">
+            <div class="pref-info">
+              <span class="pref-label">Sonido de aviso</span>
+              <span class="pref-desc">Tono suave al finalizar el temporizador</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="pref-sound" ${soundEnabled ? 'checked' : ''}>
+              <span class="slider"></span>
+            </label>
+          </div>
+
           <div class="pref-row">
             <div class="pref-info">
               <span class="pref-label">Vibración háptica</span>
@@ -319,6 +346,13 @@ class PreferencesModal extends HTMLElement {
           window.vibrateFeedback?.(8);
         });
       });
+    });
+
+    shadowRoot.querySelector('#pref-sound').addEventListener('change', (e) => {
+      window.DailyDocketPrefs?.set({ sound: e.target.checked });
+      if (e.target.checked && typeof playChime === 'function') {
+        playChime();
+      }
     });
 
     shadowRoot.querySelector('#pref-haptics').addEventListener('change', (e) => {

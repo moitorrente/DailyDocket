@@ -115,6 +115,13 @@ class TaskDescription extends HTMLElement {
     gap: 8px;
   }
 
+  .sub-extra {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: -8px;
+  }
+
   .meta-field {
     display: flex;
     flex-direction: column;
@@ -145,7 +152,9 @@ class TaskDescription extends HTMLElement {
 
   .task-status,
   .task-due,
-  .task-priority {
+  .task-priority,
+  .task-recurrence,
+  .task-workspace {
     position: relative;
     display: flex;
     align-items: center;
@@ -169,7 +178,9 @@ class TaskDescription extends HTMLElement {
 
   .task-status:hover,
   .task-due:hover,
-  .task-priority:hover {
+  .task-priority:hover,
+  .task-recurrence:hover,
+  .task-workspace:hover {
     background-color: var(--surface-hover, #e5e7eb);
   }
 
@@ -180,8 +191,17 @@ class TaskDescription extends HTMLElement {
   }
 
   .task-due svg,
-  .task-priority svg {
+  .task-priority svg,
+  .task-recurrence svg {
     flex-shrink: 0;
+  }
+
+  .ws-pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background-color: var(--accent, #2563eb);
   }
 
   .select-chevron {
@@ -223,6 +243,131 @@ class TaskDescription extends HTMLElement {
     letter-spacing: 0.05em;
     color: var(--text-muted, #6b7280);
     margin-bottom: 6px;
+  }
+
+  .subtasks-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .subtasks-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .subtasks-header .section-label {
+    margin-bottom: 0;
+  }
+
+  .subtasks-progress {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent, #2563eb);
+    background-color: var(--accent-soft, #eff6ff);
+    padding: 1px 7px;
+    border-radius: 999px;
+    display: none;
+  }
+
+  .subtasks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .subtask-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm, 8px);
+    background-color: var(--surface-subtle, #f3f4f6);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text-primary, #111827);
+    transition: background-color 0.15s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .subtask-item:hover {
+    background-color: var(--surface-hover, #e5e7eb);
+  }
+
+  .subtask-checkbox {
+    margin: 2px 0 0 0;
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent, #2563eb);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .subtask-text {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .subtask-item.done .subtask-text {
+    text-decoration: line-through;
+    color: var(--text-muted, #6b7280);
+  }
+
+  .subtask-add-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .subtask-add-input {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text-primary, #111827);
+    background-color: var(--surface-input, #f8fafc);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: var(--radius-sm, 8px);
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .subtask-add-input::placeholder {
+    color: var(--text-muted, #6b7280);
+  }
+
+  .subtask-add-input:focus {
+    border-color: var(--accent, #2563eb);
+    background-color: var(--surface-card, #ffffff);
+  }
+
+  .subtask-add-btn {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm, 8px);
+    border: 1px solid var(--border-color, #e5e7eb);
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-secondary, #374151);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .subtask-add-btn:hover {
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
   }
 
   .description {
@@ -291,7 +436,9 @@ class TaskDescription extends HTMLElement {
 
     .task-status,
     .task-due,
-    .task-priority {
+    .task-priority,
+    .task-recurrence,
+    .task-workspace {
       height: 42px;
       padding: 0 12px;
       font-size: 14px;
@@ -299,6 +446,26 @@ class TaskDescription extends HTMLElement {
 
     .pill-select {
       font-size: 14px;
+    }
+
+    .subtask-add-input {
+      height: 40px;
+      font-size: 15px;
+    }
+
+    .subtask-add-btn {
+      width: 40px;
+      height: 40px;
+    }
+
+    .subtask-item {
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+
+    .subtask-checkbox {
+      width: 17px;
+      height: 17px;
     }
 
     .description {
@@ -327,6 +494,11 @@ class TaskDescription extends HTMLElement {
       <div class="modal-title" title="Doble clic para editar el título"></div>
       <input type="text" class="modal-title-input" placeholder="Título de la tarea...">
       <div class="title-actions">
+        <button class="icon-btn duplicate-btn" type="button" title="Duplicar tarea" aria-label="Duplicar tarea">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 2V1H10V2H5ZM4.75 0C4.33579 0 4 0.335786 4 0.75V1H3.5C2.67157 1 2 1.67157 2 2.5V12.5C2 13.3284 2.67157 14 3.5 14H11.5C12.3284 14 13 13.3284 13 12.5V2.5C13 1.67157 12.3284 1 11.5 1H11V0.75C11 0.335786 10.6642 0 10.25 0H4.75ZM11 2V2.25C11 2.66421 10.6642 3 10.25 3H4.75C4.33579 3 4 2.66421 4 2.25V2H3.5C3.22386 2 3 2.22386 3 2.5V12.5C3 12.7761 3.22386 13 3.5 13H11.5C11.7761 13 12 12.7761 12 12.5V2.5C12 2.22386 11.7761 2 11.5 2H11Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
+          </svg>
+        </button>
         <button class="icon-btn edit-title-btn" type="button" title="Editar título" aria-label="Editar título">${ICONS.edit(15)}</button>
         <button class="icon-btn close-btn" type="button" title="Cerrar (Esc)" aria-label="Cerrar">${ICONS.close(16)}</button>
       </div>
@@ -372,6 +544,53 @@ class TaskDescription extends HTMLElement {
           <div class="task-due" title="Cambiar fecha de entrega"></div>
         </div>
       </div>
+      <div class="sub-extra">
+        <div class="meta-field">
+          <span class="meta-label">Recurrencia</span>
+          <div class="task-recurrence">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 2l4 4-4 4"></path>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <path d="M7 22l-4-4 4-4"></path>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <select class="pill-select recurrence-select" aria-label="Recurrencia">
+              <option value="null">Sin repetición</option>
+              <option value="daily">Diaria</option>
+              <option value="weekly">Semanal</option>
+              <option value="monthly">Mensual</option>
+            </select>
+            <svg class="select-chevron" width="12" height="12" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4.18179 6.18181C4.35753 6.00608 4.64245 6.00608 4.81819 6.18181L7.49999 8.86362L10.1818 6.18181C10.3575 6.00608 10.6424 6.00608 10.8182 6.18181C10.9939 6.35755 10.9939 6.64247 10.8182 6.81821L7.81819 9.81821C7.73379 9.9026 7.61934 9.95001 7.49999 9.95001C7.38064 9.95001 7.26618 9.9026 7.18179 9.81821L4.18179 6.81821C4.00605 6.64247 4.00605 6.35755 4.18179 6.18181Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="meta-field">
+          <span class="meta-label">Workspace</span>
+          <div class="task-workspace">
+            <span class="ws-pill-dot"></span>
+            <select class="pill-select workspace-select" aria-label="Workspace"></select>
+            <svg class="select-chevron" width="12" height="12" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4.18179 6.18181C4.35753 6.00608 4.64245 6.00608 4.81819 6.18181L7.49999 8.86362L10.1818 6.18181C10.3575 6.00608 10.6424 6.00608 10.8182 6.18181C10.9939 6.35755 10.9939 6.64247 10.8182 6.81821L7.81819 9.81821C7.73379 9.9026 7.61934 9.95001 7.49999 9.95001C7.38064 9.95001 7.26618 9.9026 7.18179 9.81821L4.18179 6.81821C4.00605 6.64247 4.00605 6.35755 4.18179 6.18181Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="subtasks-section">
+        <div class="subtasks-header">
+          <div class="section-label">Subtareas</div>
+          <span class="subtasks-progress"></span>
+        </div>
+        <div class="subtasks-list"></div>
+        <div class="subtask-add-row">
+          <input type="text" class="subtask-add-input" placeholder="+ Añadir subtarea..." enterkeyhint="done">
+          <button type="button" class="subtask-add-btn" title="Añadir subtarea" aria-label="Añadir subtarea">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 2.75C8 2.47386 7.77614 2.25 7.5 2.25C7.22386 2.25 7 2.47386 7 2.75V7H2.75C2.47386 7 2.25 7.22386 2.25 7.5C2.25 7.77614 2.47386 8 2.75 8H7V12.25C7 12.5261 7.22386 12.75 7.5 12.75C7.77614 12.75 8 12.5261 8 12.25V8H12.25C12.5261 8 12.75 7.77614 12.75 7.5C12.75 7.22386 12.5261 7 12.25 7H8V2.75Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
       <div>
         <div class="section-label">Descripción</div>
         <textarea class="description" placeholder="Añade notas o detalles de la tarea..."></textarea>
@@ -402,6 +621,7 @@ class TaskDescription extends HTMLElement {
         this.descriptionDirty = true;
         editDescription(this.taskId, textarea.value, true);
       }
+      this.renderSubtasks();
     });
 
 
@@ -428,6 +648,11 @@ class TaskDescription extends HTMLElement {
     const updatedTask = getTask(this.taskId);
     if (updatedTask) {
       this.renderDue(updatedTask.due);
+      const recurrenceSelect = this.shadowRoot.querySelector('.recurrence-select');
+      if (recurrenceSelect) {
+        recurrenceSelect.value = updatedTask.recurrence && updatedTask.recurrence !== 'null' ? updatedTask.recurrence : 'null';
+      }
+      this.renderWorkspaceSelect(updatedTask.workspace);
     }
   }
 
@@ -437,7 +662,7 @@ class TaskDescription extends HTMLElement {
   }
 
   populateModal(task) {
-    const { id, title, status, date, description, closed, completed, due, priority } = task;
+    const { id, title, status, date, description, closed, completed, due, priority, recurrence, workspace } = task;
     this.taskId = id;
     this.descriptionDirty = false;
 
@@ -450,6 +675,10 @@ class TaskDescription extends HTMLElement {
 
     const textarea = this.shadowRoot.querySelector('.description');
     textarea.value = description ? description : '';
+
+    const subtaskInput = this.shadowRoot.querySelector('.subtask-add-input');
+    if (subtaskInput) subtaskInput.value = '';
+    this.renderSubtasks();
 
     const statusContainer = this.shadowRoot.querySelector('.task-status');
     const statusDot = this.shadowRoot.querySelector('.status-dot');
@@ -478,11 +707,102 @@ class TaskDescription extends HTMLElement {
     this.shadowRoot.querySelector('.task-priority').style.display = 'flex';
     prioritySelect.value = priority && priority !== 'null' ? priority : 'null';
 
+    const recurrenceSelect = this.shadowRoot.querySelector('.recurrence-select');
+    if (recurrenceSelect) {
+      recurrenceSelect.value = recurrence && recurrence !== 'null' ? recurrence : 'null';
+    }
+
+    this.renderWorkspaceSelect(workspace);
+
     let dateText = `Creada el ${date}`;
     if (closed) {
       dateText += ` - Cerrada el ${closed}  ·  ${diffDays(date, closed)} días`;
     }
     this.shadowRoot.querySelector('.task-date').textContent = dateText;
+  }
+
+  renderWorkspaceSelect(taskWorkspace) {
+    const workspaceSelect = this.shadowRoot.querySelector('.workspace-select');
+    const wsDot = this.shadowRoot.querySelector('.ws-pill-dot');
+    if (!workspaceSelect) return;
+
+    const workspaces = typeof getWorkspaces === 'function' ? getWorkspaces() : ['Default'];
+    const current = taskWorkspace || (typeof getCurrentWorkspace === 'function' ? getCurrentWorkspace() : 'Default');
+    workspaceSelect.innerHTML = '';
+    workspaces.forEach(ws => {
+      const opt = document.createElement('option');
+      opt.value = ws;
+      opt.textContent = ws;
+      workspaceSelect.appendChild(opt);
+    });
+    workspaceSelect.value = workspaces.includes(current) ? current : workspaces[0];
+    if (wsDot && typeof getWorkspaceColor === 'function') {
+      wsDot.style.backgroundColor = getWorkspaceColor(workspaceSelect.value);
+    }
+  }
+
+  renderSubtasks() {
+    const textarea = this.shadowRoot.querySelector('.description');
+    const listEl = this.shadowRoot.querySelector('.subtasks-list');
+    const progressEl = this.shadowRoot.querySelector('.subtasks-progress');
+    if (!textarea || !listEl || typeof parseSubtasks !== 'function') return;
+
+    const { total, done, items } = parseSubtasks(textarea.value);
+    listEl.innerHTML = '';
+
+    if (progressEl) {
+      if (total > 0) {
+        progressEl.textContent = `${done}/${total}`;
+        progressEl.style.display = 'inline-block';
+      } else {
+        progressEl.style.display = 'none';
+      }
+    }
+
+    listEl.style.display = total > 0 ? 'flex' : 'none';
+
+    items.forEach(item => {
+      const label = document.createElement('label');
+      label.className = `subtask-item${item.done ? ' done' : ''}`;
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'subtask-checkbox';
+      checkbox.checked = item.done;
+      checkbox.addEventListener('change', () => {
+        if (this.taskId === null || this.taskId === undefined) return;
+        textarea.value = toggleSubtaskLine(textarea.value, item.lineIndex);
+        this.descriptionDirty = false;
+        editDescription(this.taskId, textarea.value, false);
+        window.vibrateFeedback?.(6);
+        this.renderSubtasks();
+      });
+
+      const textSpan = document.createElement('span');
+      textSpan.className = 'subtask-text';
+      textSpan.textContent = item.text;
+
+      label.append(checkbox, textSpan);
+      listEl.appendChild(label);
+    });
+  }
+
+  addSubtask() {
+    const addInput = this.shadowRoot.querySelector('.subtask-add-input');
+    const textarea = this.shadowRoot.querySelector('.description');
+    if (!addInput || !textarea || this.taskId === null || this.taskId === undefined) return;
+
+    const text = addInput.value.trim();
+    if (!text) return;
+
+    const current = textarea.value;
+    const prefix = current.length === 0 || current.endsWith('\n') ? '' : '\n';
+    textarea.value = `${current}${prefix}- [ ] ${text}`;
+    addInput.value = '';
+    this.descriptionDirty = false;
+    editDescription(this.taskId, textarea.value, false);
+    window.vibrateFeedback?.(6);
+    this.renderSubtasks();
   }
 
   renderStatusDot(status) {
@@ -550,6 +870,19 @@ class TaskDescription extends HTMLElement {
     const closeBtn = this.shadowRoot.querySelector('.close-btn');
     closeBtn.addEventListener('click', () => this.close());
 
+    const duplicateBtn = this.shadowRoot.querySelector('.duplicate-btn');
+    duplicateBtn.addEventListener('click', () => {
+      if (this.taskId === null || this.taskId === undefined) return;
+      this.commitTitleEdit();
+      const desc = this.shadowRoot.querySelector('.description');
+      if (this.descriptionDirty && desc) {
+        editDescription(this.taskId, desc.value, true);
+        this.descriptionDirty = false;
+      }
+      duplicateTask(this.taskId);
+      this.close();
+    });
+
     const editTitleBtn = this.shadowRoot.querySelector('.edit-title-btn');
     const modalTitle = this.shadowRoot.querySelector('.modal-title');
     const titleInput = this.shadowRoot.querySelector('.modal-title-input');
@@ -575,6 +908,32 @@ class TaskDescription extends HTMLElement {
     prioritySelect.addEventListener('change', () => {
       const val = prioritySelect.value === 'null' ? null : prioritySelect.value;
       changeTaskPriority(this.taskId, val);
+    });
+
+    const recurrenceSelect = this.shadowRoot.querySelector('.recurrence-select');
+    recurrenceSelect.addEventListener('change', () => {
+      const val = recurrenceSelect.value === 'null' ? null : recurrenceSelect.value;
+      changeTaskRecurrence(this.taskId, val);
+    });
+
+    const workspaceSelect = this.shadowRoot.querySelector('.workspace-select');
+    workspaceSelect.addEventListener('change', () => {
+      const val = workspaceSelect.value;
+      const wsDot = this.shadowRoot.querySelector('.ws-pill-dot');
+      if (wsDot && typeof getWorkspaceColor === 'function') {
+        wsDot.style.backgroundColor = getWorkspaceColor(val);
+      }
+      moveTaskToWorkspace(this.taskId, val);
+    });
+
+    const subtaskAddBtn = this.shadowRoot.querySelector('.subtask-add-btn');
+    const subtaskAddInput = this.shadowRoot.querySelector('.subtask-add-input');
+    subtaskAddBtn.addEventListener('click', () => this.addSubtask());
+    subtaskAddInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        this.addSubtask();
+      }
     });
 
     this.shadowRoot.querySelector('.task-due').addEventListener('click', () => {

@@ -161,8 +161,78 @@ function writeJSON(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
-function showToast(message) {
-  document.dispatchEvent(new CustomEvent('toast-message', { detail: message }));
+function showToast(message, options = null) {
+  const detail = options && typeof options === 'object'
+    ? { message, ...options }
+    : message;
+  document.dispatchEvent(new CustomEvent('toast-message', { detail }));
+}
+
+function extractTags(text) {
+  if (!text || typeof text !== 'string') return [];
+  const matches = text.match(/(?:^|\s)(#[a-zA-Z0-9áéíóúÁÉÍÓÚüÜñÑ_-]+)/g) || [];
+  return [...new Set(matches.map(m => m.trim().toLowerCase()))];
+}
+
+function parseSubtasks(description) {
+  if (!description || typeof description !== 'string') return { total: 0, done: 0, items: [] };
+  const lines = description.split(/\r?\n/);
+  const items = [];
+  lines.forEach((line, idx) => {
+    const m = line.match(/^\s*[-*]\s*\[([ xX])\]\s*(.*)$/);
+    if (m) {
+      items.push({ lineIndex: idx, done: m[1].toLowerCase() === 'x', text: m[2] });
+    }
+  });
+  return {
+    total: items.length,
+    done: items.filter(i => i.done).length,
+    items
+  };
+}
+
+function toggleSubtaskLine(description, lineIndex) {
+  if (!description || typeof description !== 'string') return description || '';
+  const lines = description.split(/\r?\n/);
+  if (lineIndex < 0 || lineIndex >= lines.length) return description;
+  lines[lineIndex] = lines[lineIndex].replace(/^(\s*[-*]\s*\[)([ xX])(\])/, (_, pre, mark, post) => {
+    return `${pre}${mark.toLowerCase() === 'x' ? ' ' : 'x'}${post}`;
+  });
+  return lines.join('\n');
+}
+
+function addRecurrenceToDate(dateStr, recurrence) {
+  const base = parseESDate(dateStr) || new Date();
+  const next = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+  if (recurrence === 'daily') next.setDate(next.getDate() + 1);
+  else if (recurrence === 'weekly') next.setDate(next.getDate() + 7);
+  else if (recurrence === 'monthly') next.setMonth(next.getMonth() + 1);
+  else return null;
+  return formatDate(next);
+}
+
+function playChime() {
+  if (window.DailyDocketPrefs && window.DailyDocketPrefs.get().sound === false) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    [523.25, 659.25].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.14);
+      gain.gain.setValueAtTime(0.001, now + i * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.14 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.14);
+      osc.stop(now + i * 0.14 + 0.36);
+    });
+    setTimeout(() => { try { ctx.close(); } catch (e) {} }, 800);
+  } catch (e) {}
 }
 
 function parseESDate(dateStr) {

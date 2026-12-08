@@ -55,6 +55,31 @@ class ToastComponent extends HTMLElement {
         font-size: 13px;
     }
 
+    .toast_action {
+        display: none;
+        border: none;
+        background-color: var(--accent-soft, #eff6ff);
+        color: var(--accent, #2563eb);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: var(--radius-sm, 8px);
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color .15s ease, color .15s ease;
+    }
+
+    .toast_action.visible {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .toast_action:hover {
+        background-color: var(--accent, #2563eb);
+        color: #ffffff;
+    }
+
     .toast_close {
         cursor: pointer;
         color: var(--text-muted, #6b7280);
@@ -92,6 +117,7 @@ class ToastComponent extends HTMLElement {
 <div class="toast hidden hide">
     <div class="toast_message">
         <span class="toast_text"></span>
+        <button type="button" class="toast_action"></button>
         <svg class="toast_close" width="15" height="15" viewBox="0 0 15 15" fill="none"
             xmlns="http://www.w3.org/2000/svg">
             <path
@@ -105,7 +131,17 @@ class ToastComponent extends HTMLElement {
 
         this.toastEl = this.shadowRoot.querySelector('.toast');
         this.textEl = this.shadowRoot.querySelector('.toast_text');
+        this.actionEl = this.shadowRoot.querySelector('.toast_action');
         this.closeEl = this.shadowRoot.querySelector('.toast_close');
+        this.currentAction = null;
+        this.hideTimer = null;
+
+        this.actionEl.addEventListener('click', () => {
+            const cb = this.currentAction;
+            this.currentAction = null;
+            this.hide();
+            if (typeof cb === 'function') cb();
+        });
 
         this.closeEl.addEventListener('click', () => {
             this.hide();
@@ -118,31 +154,51 @@ class ToastComponent extends HTMLElement {
 
     attributeChangedCallback(name, oldValue, newValue) {
         if (name === 'text' && newValue !== '') {
-            this.textEl.textContent = newValue;
-            this.show();
+            this.showMessage(newValue);
         }
     }
 
-    show() {
+    showMessage(message, options = {}) {
+        clearTimeout(this.timeout);
+        clearTimeout(this.hideTimer);
+        this.textEl.textContent = message;
+        if (options.actionLabel && typeof options.onAction === 'function') {
+            this.actionEl.textContent = options.actionLabel;
+            this.actionEl.classList.add('visible');
+            this.currentAction = options.onAction;
+        } else {
+            this.actionEl.classList.remove('visible');
+            this.currentAction = null;
+        }
+        this.show(options.duration || (this.currentAction ? 5500 : 3500));
+    }
+
+    show(duration = 3500) {
+        this.duration = duration;
         this.toastEl.classList.remove('hidden', 'hide');
-        this.toastEl.addEventListener('mouseover', () => {
-            clearTimeout(this.timeout);
-        });
+        clearTimeout(this.timeout);
         this.timeout = setTimeout(() => {
             this.hide();
-        }, 3500);
+        }, duration);
     }
 
     hide() {
+        clearTimeout(this.timeout);
         this.toastEl.classList.add('hidden');
-        setTimeout(() => {
+        clearTimeout(this.hideTimer);
+        this.hideTimer = setTimeout(() => {
             this.toastEl.classList.add('hide');
-        }, 500);
+        }, 300);
     }
 
     connectedCallback() {
         document.addEventListener('toast-message', (event) => {
-            this.setAttribute('text', event.detail);
+            const detail = event.detail;
+            if (detail && typeof detail === 'object') {
+                this.showMessage(detail.message || '', detail);
+            } else if (detail) {
+                this.showMessage(String(detail));
+            }
         });
 
         this.toastEl.addEventListener('mouseover', () => {
@@ -150,9 +206,10 @@ class ToastComponent extends HTMLElement {
         });
 
         this.toastEl.addEventListener('mouseleave', () => {
+            clearTimeout(this.timeout);
             this.timeout = setTimeout(() => {
                 this.hide();
-            }, 3500);
+            }, this.duration || 3500);
         });
     }
 }

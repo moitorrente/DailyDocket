@@ -6,6 +6,68 @@ class TaskList extends HTMLElement {
     const template = `<style>
   :host {
     box-sizing: border-box;
+    display: block;
+  }
+
+  .task-swipe-wrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-sm, 8px);
+  }
+
+  .swipe-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: var(--radius-sm, 8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease, background-color 0.15s ease;
+    z-index: 1;
+  }
+
+  .swipe-bg.swipe-right {
+    opacity: 1;
+    background-color: #16a34a;
+    color: #ffffff;
+  }
+
+  .swipe-bg.swipe-left {
+    opacity: 1;
+    background-color: var(--danger, #ef4444);
+    color: #ffffff;
+  }
+
+  .swipe-hint-left,
+  .swipe-hint-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    opacity: 0;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+
+  .swipe-bg.swipe-right .swipe-hint-left {
+    opacity: 0.85;
+  }
+
+  .swipe-bg.swipe-right.swipe-ready .swipe-hint-left {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+
+  .swipe-bg.swipe-left .swipe-hint-right {
+    opacity: 0.85;
+  }
+
+  .swipe-bg.swipe-left.swipe-ready .swipe-hint-right {
+    opacity: 1;
+    transform: scale(1.04);
   }
 
   .task {
@@ -14,11 +76,21 @@ class TaskList extends HTMLElement {
     gap: .5rem;
     border-radius: var(--radius-sm, 8px);
     padding: 2px .5rem;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.2s ease, opacity 0.15s ease;
     background-color: var(--surface-page, #f8fafc);
     position: relative;
-    touch-action: manipulation;
+    z-index: 2;
+    touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .task.dragging {
+    opacity: 0.45;
+  }
+
+  .task.drag-over {
+    box-shadow: inset 0 2px 0 0 var(--accent, #2563eb);
+    background-color: var(--accent-soft, rgba(37, 99, 235, 0.08));
   }
 
   .task::before {
@@ -39,6 +111,44 @@ class TaskList extends HTMLElement {
     padding: .5rem 0;
     word-wrap: break-word;
     min-width: 0;
+  }
+
+  .task-badges {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .task-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-muted, #6b7280);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .task-badge--done {
+    color: #16a34a;
+    border-color: rgba(22, 163, 74, 0.3);
+    background-color: rgba(22, 163, 74, 0.08);
+  }
+
+  .task-badge--recurrence {
+    font-size: 11px;
+    padding: 0 5px;
+    color: var(--accent, #2563eb);
+    border-color: var(--border-color, #e5e7eb);
+    background-color: var(--accent-soft, rgba(37, 99, 235, 0.08));
   }
 
   .task-date {
@@ -202,34 +312,52 @@ class TaskList extends HTMLElement {
   .blue { background: #2563eb; }
 </style>
 
-<div class="task" id="">
-  <input type="checkbox" id="myCheckbox">
-  <label for="myCheckbox"></label>
-  <div name="priority" class="task-priority" style="visibility: hidden"></div>
-  <slot name="priority" style="display: none"></slot>
-  <div class="task-text">
-    <slot name="title"></slot>
+<div class="task-swipe-wrap">
+  <div class="swipe-bg" aria-hidden="true">
+    <span class="swipe-hint-left">✓ Completar</span>
+    <span class="swipe-hint-right">Eliminar ✕</span>
   </div>
-  <slot name="status" style="display: none"></slot>
-  <slot name="due" style="display: none"></slot>
-  <slot name="description" style="display: none"></slot>
-  <div class="task-date">
-  <slot name="date"></slot>
-</div>
-  <div name="status" style="display: none" class="task-status"></div>
-  <!-- <div class="task-status">
-    <slot name="status"></slot>
-    <div class="point"></div>
-    <div class="task-status-desc">Pending</div>
-  </div> -->
-  <button type="button" class="task-menu-btn" aria-label="Opciones de tarea">⋮</button>
-
+  <div class="task" id="">
+    <input type="checkbox" id="myCheckbox">
+    <label for="myCheckbox"></label>
+    <div name="priority" class="task-priority" style="visibility: hidden"></div>
+    <slot name="priority" style="display: none"></slot>
+    <div class="task-text">
+      <slot name="title"></slot>
+    </div>
+    <slot name="status" style="display: none"></slot>
+    <slot name="due" style="display: none"></slot>
+    <slot name="description" style="display: none"></slot>
+    <div class="task-badges"></div>
+    <div class="task-date">
+      <slot name="date"></slot>
+    </div>
+    <div name="status" style="display: none" class="task-status"></div>
+    <button type="button" class="task-menu-btn" aria-label="Opciones de tarea">⋮</button>
+  </div>
 </div>`;
     shadowRoot.innerHTML = template;
 
     const task = shadowRoot.querySelector('.task');
+    const swipeBg = shadowRoot.querySelector('.swipe-bg');
+    const swipeHintLeft = shadowRoot.querySelector('.swipe-hint-left');
+    const checkbox = shadowRoot.querySelector("input[type='checkbox']");
+    this._justSwiped = false;
+
     task.addEventListener('click', (e) => {
+      if (this._justSwiped) return;
       const path = e.composedPath();
+
+      const tagEl = path.find(el => el instanceof HTMLElement && el.classList && el.classList.contains('task-tag'));
+      if (tagEl) {
+        e.stopPropagation();
+        const tag = (tagEl.dataset.tag || tagEl.textContent || '').trim().toLowerCase();
+        if (tag && typeof setTaskFilter === 'function') {
+          setTaskFilter({ tag });
+        }
+        return;
+      }
+
       const isInteractive = path.some(el =>
         el instanceof HTMLElement &&
         (el.id === 'myCheckbox' || el.getAttribute('for') === 'myCheckbox' || el.tagName === 'A' || el.tagName === 'POPUP-INFO' || el.tagName === 'BUTTON' || el.classList.contains('task-menu-btn'))
@@ -238,6 +366,126 @@ class TaskList extends HTMLElement {
       const taskData = getTask(this.taskId);
       if (!taskData) return;
       document.dispatchEvent(new CustomEvent('detail-message', { detail: taskData }));
+    });
+
+    // Desktop Drag & Drop reordering (open tasks only)
+    task.addEventListener('dragstart', (e) => {
+      if (checkbox.checked) {
+        e.preventDefault();
+        return;
+      }
+      window.__ddDraggedTaskId = this.taskId;
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(this.taskId));
+      }
+      task.classList.add('dragging');
+    });
+
+    task.addEventListener('dragover', (e) => {
+      if (checkbox.checked) return;
+      if (window.__ddDraggedTaskId == null || window.__ddDraggedTaskId === this.taskId) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      task.classList.add('drag-over');
+    });
+
+    task.addEventListener('dragleave', () => {
+      task.classList.remove('drag-over');
+    });
+
+    task.addEventListener('drop', (e) => {
+      if (checkbox.checked) return;
+      e.preventDefault();
+      task.classList.remove('drag-over');
+      const rawId = window.__ddDraggedTaskId ?? Number(e.dataTransfer?.getData('text/plain'));
+      window.__ddDraggedTaskId = null;
+      if (rawId != null && !Number.isNaN(rawId) && rawId !== this.taskId) {
+        reorderOpenTask(rawId, this.taskId);
+      }
+    });
+
+    task.addEventListener('dragend', () => {
+      task.classList.remove('dragging', 'drag-over');
+      window.__ddDraggedTaskId = null;
+    });
+
+    // Mobile touch swipe gestures (preserves vertical scrolling)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let swipeAxis = null;
+    let swipeDx = 0;
+
+    const resetSwipe = () => {
+      task.style.transition = 'transform 0.2s ease';
+      task.style.transform = '';
+      swipeBg.classList.remove('swipe-right', 'swipe-left', 'swipe-ready');
+      swipeAxis = null;
+      swipeDx = 0;
+    };
+
+    task.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      swipeAxis = null;
+      swipeDx = 0;
+      swipeHintLeft.textContent = checkbox.checked ? '↺ Reabrir' : '✓ Completar';
+    }, { passive: true });
+
+    task.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+
+      if (swipeAxis === null) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+          swipeAxis = 'y';
+          return;
+        }
+        if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          swipeAxis = 'x';
+        } else {
+          return;
+        }
+      }
+
+      if (swipeAxis !== 'x') return;
+      e.preventDefault();
+
+      swipeDx = Math.max(-96, Math.min(96, dx));
+      task.style.transition = 'none';
+      task.style.transform = `translateX(${swipeDx}px)`;
+
+      swipeBg.classList.toggle('swipe-right', swipeDx > 0);
+      swipeBg.classList.toggle('swipe-left', swipeDx < 0);
+      swipeBg.classList.toggle('swipe-ready', Math.abs(swipeDx) >= 72);
+    }, { passive: false });
+
+    task.addEventListener('touchend', () => {
+      if (swipeAxis !== 'x') {
+        swipeAxis = null;
+        return;
+      }
+      const finalDx = swipeDx;
+      this._justSwiped = true;
+      setTimeout(() => { this._justSwiped = false; }, 250);
+      resetSwipe();
+
+      if (finalDx >= 72) {
+        window.vibrateFeedback?.(15);
+        toggleTaskWithUndo(this.taskId);
+      } else if (finalDx <= -72) {
+        window.vibrateFeedback?.(20);
+        deleteTaskWithUndo(this.taskId);
+      }
+    });
+
+    task.addEventListener('touchcancel', () => {
+      if (swipeAxis === 'x') resetSwipe();
+      swipeAxis = null;
     });
 
     const menuBtn = shadowRoot.querySelector('.task-menu-btn');
@@ -249,15 +497,11 @@ class TaskList extends HTMLElement {
       }));
     });
 
-    const checkbox = shadowRoot.querySelector("input[type='checkbox']");
-
     // Escuchar los cambios en el estado del checkbox
-    checkbox.addEventListener('click', (event) => {
-      // const { taskId } = this;
+    checkbox.addEventListener('click', () => {
       window.vibrateFeedback?.(10);
-      changeStateTask(this.taskId);
-      saveTasksToLocalStorage();
-    })
+      toggleTaskWithUndo(this.taskId);
+    });
   }
   connectedCallback() {
     const slotText = name => this.shadowRoot.querySelector(`slot[name="${name}"]`).assignedNodes()[0]?.textContent;
@@ -272,6 +516,43 @@ class TaskList extends HTMLElement {
     this.taskPriority = slotText('priority');
     this.taskDue = slotText('due');
     this.taskDescription = slotText('description');
+
+    const taskEl = this.shadowRoot.querySelector('.task');
+    const checkbox = this.shadowRoot.querySelector("input[type='checkbox']");
+    if (!checkbox.checked) {
+      taskEl.setAttribute('draggable', 'true');
+    } else {
+      taskEl.removeAttribute('draggable');
+    }
+
+    // Subtask progress & recurrence badges
+    const badgesContainer = this.shadowRoot.querySelector('.task-badges');
+    badgesContainer.innerHTML = '';
+    const subtasksAttr = this.getAttribute('subtasks');
+    const recurrenceAttr = this.getAttribute('recurrence');
+    let hasBadges = false;
+
+    if (subtasksAttr) {
+      const [doneStr, totalStr] = subtasksAttr.split('/');
+      const isAllDone = Number(totalStr) > 0 && Number(doneStr) === Number(totalStr);
+      const pill = document.createElement('span');
+      pill.className = `task-badge${isAllDone ? ' task-badge--done' : ''}`;
+      pill.title = `Subtareas completadas: ${subtasksAttr}`;
+      pill.textContent = `☑ ${subtasksAttr}`;
+      badgesContainer.appendChild(pill);
+      hasBadges = true;
+    }
+
+    if (recurrenceAttr && TASK_RECURRENCE_LABELS[recurrenceAttr]) {
+      const pill = document.createElement('span');
+      pill.className = 'task-badge task-badge--recurrence';
+      pill.title = `Recurrente: ${TASK_RECURRENCE_LABELS[recurrenceAttr]}`;
+      pill.textContent = '↻';
+      badgesContainer.appendChild(pill);
+      hasBadges = true;
+    }
+
+    badgesContainer.style.display = hasBadges ? 'flex' : 'none';
 
     const contenedor = this.shadowRoot.querySelector('div[name="status"]');
     const contenedorPriority = this.shadowRoot.querySelector('div[name="priority"]');
@@ -303,6 +584,12 @@ class TaskList extends HTMLElement {
     }
   }
 }
+
+const TASK_RECURRENCE_LABELS = {
+  daily: 'Diaria',
+  weekly: 'Semanal',
+  monthly: 'Mensual'
+};
 
 const TASK_STATUS_META = {
   pending: { color: 'yellow', label: 'Pending' },

@@ -3,6 +3,7 @@ class MyCalendar extends HTMLElement {
     super();
     this.currentMonth = new Date().getMonth();
     this.currentYear = new Date().getFullYear();
+    this.selectedDate = null;
     this.monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     this.daysOfWeek = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
     this.attachShadow({ mode: 'open' });
@@ -12,9 +13,34 @@ class MyCalendar extends HTMLElement {
     this.render();
   }
 
+  setSelectedDate(isoDate) {
+    this.selectedDate = isoDate || null;
+    this.render();
+  }
+
+  getDueDateSet() {
+    const defWs = typeof DEFAULT_WORKSPACE !== 'undefined' ? DEFAULT_WORKSPACE : 'Default';
+    const ws = typeof getCurrentWorkspace === 'function' ? getCurrentWorkspace() : defWs;
+    const tasks = typeof readJSON === 'function' ? readJSON('openTasks', []) : [];
+    const dueDates = new Set();
+
+    tasks
+      .filter(t => (t.workspace || defWs) === ws && t.due)
+      .forEach(t => {
+        const parsed = typeof parseESDate === 'function' ? parseESDate(t.due) : null;
+        if (parsed && !Number.isNaN(parsed.getTime())) {
+          const iso = `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+          dueDates.add(iso);
+        }
+      });
+
+    return dueDates;
+  }
+
   render() {
     const monthYear = `${this.monthNames[this.currentMonth]} ${this.currentYear}`;
     const days = this.getDaysOfMonth(this.currentMonth, this.currentYear);
+    const dueDates = this.getDueDateSet();
 
     const style = `:host {
   display: block;
@@ -87,6 +113,7 @@ class MyCalendar extends HTMLElement {
 }
 
 .day {
+  position: relative;
   height: 32px;
   line-height: 32px;
   width: 32px;
@@ -104,10 +131,34 @@ class MyCalendar extends HTMLElement {
   cursor: pointer;
 }
 
+.day.has-tasks::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--accent, #2563eb);
+  pointer-events: none;
+}
+
 .today {
   background-color: var(--accent-soft, #eff6ff);
   color: var(--accent, #2563eb);
   font-weight: 600;
+}
+
+.day.selected,
+.day.selected:hover {
+  background-color: var(--accent, #2563eb);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.day.selected.has-tasks::after {
+  background-color: #ffffff;
 }
 
 hr {
@@ -135,7 +186,15 @@ hr {
           </div>
           <hr>
           <div class="days">
-            ${days.map(day => day.date ? `<div data-date="${this.currentYear}-${(this.currentMonth + 1).toString().padStart(2, '0')}-${day.date.toString().padStart(2, '0')}" class="day ${day.isToday ? 'today' : ''}">${day.date}</div>` : '<div class="day"></div>').join('')}
+            ${days.map(day => {
+              if (!day.date) return '<div class="day"></div>';
+              const iso = `${this.currentYear}-${(this.currentMonth + 1).toString().padStart(2, '0')}-${day.date.toString().padStart(2, '0')}`;
+              const classes = ['day'];
+              if (day.isToday) classes.push('today');
+              if (dueDates.has(iso)) classes.push('has-tasks');
+              if (this.selectedDate === iso) classes.push('selected');
+              return `<div data-date="${iso}" class="${classes.join(' ')}">${day.date}</div>`;
+            }).join('')}
           </div>
         </div>
       `;
@@ -148,7 +207,7 @@ hr {
 
     const prevMonthButton = this.shadowRoot.querySelector('.prev-month');
     const nextMonthButton = this.shadowRoot.querySelector('.next-month');
-    const daysButton = this.shadowRoot.querySelectorAll('.day');
+    const daysButton = this.shadowRoot.querySelectorAll('.day[data-date]');
 
     prevMonthButton.addEventListener('click', () => {
       this.currentMonth--;
@@ -173,7 +232,7 @@ hr {
         detail: day.dataset.date
       });
       document.dispatchEvent(event);
-    }))
+    }));
   }
 
   getDaysOfMonth(month, year) {
