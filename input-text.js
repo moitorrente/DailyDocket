@@ -13,7 +13,6 @@ class InputText extends HTMLElement {
         this.sendArrowSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>`;
         this.checkIconSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
         this.micIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10v1a7 7 0 0 0 14 0v-1"></path><line x1="12" y1="18" x2="12" y2="22"></line></svg>`;
-        this.mobileMedia = window.matchMedia('(max-width: 768px)');
         this.speechSupported = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
         this.recognition = null;
         this.isListening = false;
@@ -430,7 +429,6 @@ class InputText extends HTMLElement {
         });
         this.input.addEventListener('keydown', (e) => this.handleKeyDown(e));
         this.input.addEventListener('input', (e) => this.handleInput(e));
-        this.mobileMedia.addEventListener?.('change', () => this.syncComposerUI());
         window.addEventListener('click', () => {
             this.closeCommandMenu();
             if (!this.input.value.trim() && !this.editing) {
@@ -444,7 +442,7 @@ class InputText extends HTMLElement {
 
     syncComposerUI() {
         const hasText = this.input.value.trim().length > 0;
-        const showHub = this.mobileMedia.matches && !hasText && !this.editing && !this.isListening && this.state === 'initial';
+        const showHub = !hasText && !this.editing && !this.isListening && this.state === 'initial';
         this.submitBtn.dataset.mode = this.isListening ? 'listening' : (showHub ? 'hub' : 'submit');
         this.submitBtn.classList.toggle('listening', this.isListening);
         this.submitBtn.classList.toggle('has-text', !this.isListening && !showHub && (hasText || Boolean(this.editing)));
@@ -456,7 +454,7 @@ class InputText extends HTMLElement {
         } else if (showHub) {
             this.submitBtn.innerHTML = this.hubIconSvg;
             this.submitBtn.setAttribute('aria-label', 'Comandos y herramientas');
-            this.submitBtn.title = 'Comandos y herramientas (/hub)';
+            this.submitBtn.title = 'Comandos y herramientas (/hub · Alt+H)';
         } else if (this.editing) {
             this.submitBtn.innerHTML = this.checkIconSvg;
             this.submitBtn.setAttribute('aria-label', 'Guardar cambios');
