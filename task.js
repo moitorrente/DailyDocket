@@ -499,6 +499,12 @@ class TaskList extends HTMLElement {
   }
 
   @media (hover: none), (pointer: coarse) {
+    .task {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
     .task-date {
       display: none;
     }
@@ -808,6 +814,13 @@ class TaskList extends HTMLElement {
       swipeDx = 0;
     };
 
+    task.addEventListener('contextmenu', (e) => {
+      if (window.isCoarsePointer?.()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+
     task.addEventListener('touchstart', (e) => {
       if (e.touches.length !== 1) return;
       const t = e.touches[0];
@@ -831,7 +844,7 @@ class TaskList extends HTMLElement {
           swipeWrap.classList.add('touch-dragging');
           task.classList.add('touch-lifted');
           window.vibrateFeedback?.(18);
-        }, 420);
+        }, 380);
       }
     }, { passive: true });
 
@@ -898,13 +911,14 @@ class TaskList extends HTMLElement {
       swipeBg.classList.toggle('swipe-ready', Math.abs(swipeDx) >= 72);
     }, { passive: false });
 
-    task.addEventListener('touchend', () => {
+    task.addEventListener('touchend', (e) => {
       clearLongPress();
       if (longPressArmed) {
+        if (e.cancelable) e.preventDefault();
         const dragged = isTouchDragging;
         const target = dropTargetEl;
         this._justLongPressed = true;
-        setTimeout(() => { this._justLongPressed = false; }, 350);
+        setTimeout(() => { this._justLongPressed = false; }, 650);
         resetTouchDrag();
 
         if (dragged && target && target !== this) {

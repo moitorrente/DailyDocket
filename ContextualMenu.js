@@ -731,6 +731,7 @@ class ContextualMenu extends HTMLElement {
   }
 
   showMenu(event) {
+    if (window.isCoarsePointer?.()) return;
     const x = event.clientX;
     const y = event.clientY;
     const targetElement = document.elementFromPoint(x, y);
