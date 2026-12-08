@@ -584,6 +584,8 @@ const startFocusTimer = (minutes = 25, taskTitle = '', pomodoro = false) => {
 window.toggleZenMode = (force) => {
     const next = typeof force === 'boolean' ? force : !document.body.classList.contains('zen-mode');
     document.body.classList.toggle('zen-mode', next);
+    const exitBtn = document.getElementById('zen-exit-btn');
+    if (exitBtn) exitBtn.hidden = !next;
     window.vibrateFeedback?.(8);
     showToast(next ? 'Modo Zen activado (Esc o Alt+Z para salir)' : 'Modo Zen desactivado');
     return next;

@@ -348,7 +348,11 @@ html[data-theme="dark"] #offline-indicator::before {
     background-color: var(--surface-subtle);
 }
 
-body.zen-mode .zen-exit-btn {
+.zen-exit-btn[hidden] {
+    display: none !important;
+}
+
+body.zen-mode .zen-exit-btn:not([hidden]) {
     display: inline-flex;
 }
 
