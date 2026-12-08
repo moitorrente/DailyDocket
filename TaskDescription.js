@@ -3,9 +3,7 @@ class TaskDescription extends HTMLElement {
     super();
     const template = document.createElement('template');
     template.innerHTML = `<style>
-  * {
-    box-sizing: border-box;
-  }
+  ${MODAL_BASE_CSS}
 
   ::-webkit-scrollbar {
     width: 5px;
@@ -17,87 +15,42 @@ class TaskDescription extends HTMLElement {
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: #cbd5e1;
+    background-color: var(--border-color, #cbd5e1);
     border-radius: 20px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: #94a3b8;
   }
 
   .modal {
     display: none;
-    position: fixed;
-    z-index: 999;
-    inset: 0;
-    width: 100%;
-    height: 100dvh;
-    padding: 16px;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background-color: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    z-index: 9990;
   }
 
   .modal-content {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 16px;
-    width: 100%;
     max-width: 520px;
-    max-height: 85dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
-    animation: modal-in 0.18s ease-out;
-  }
-
-  @keyframes modal-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  .sheet-handle {
-    display: none;
-    width: 38px;
-    height: 4px;
-    border-radius: 999px;
-    background-color: #d1d5db;
-    margin: 10px auto 2px auto;
-    flex-shrink: 0;
   }
 
   .modal-title-container {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    padding: 18px 20px 14px 20px;
-    border-bottom: 1px solid #f1f5f9;
+    padding: 16px 20px 14px 20px;
+    border-bottom: 1px solid var(--border-subtle, #f1f5f9);
   }
 
   .modal-title {
+    display: block;
     flex-grow: 1;
     min-width: 0;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 600;
     line-height: 1.4;
-    color: #111827;
+    color: var(--text-primary, #111827);
     cursor: pointer;
     word-break: break-word;
     padding-top: 2px;
   }
 
   .modal-title a {
-    color: #2563eb;
+    color: var(--accent, #2563eb);
     text-decoration: none;
   }
 
@@ -112,10 +65,10 @@ class TaskDescription extends HTMLElement {
     font-family: inherit;
     font-size: 16px;
     font-weight: 600;
-    color: #111827;
-    background-color: #f8fafc;
-    border: 1.5px solid #2563eb;
-    border-radius: 8px;
+    color: var(--text-primary, #111827);
+    background-color: var(--surface-input, #f8fafc);
+    border: 1.5px solid var(--accent, #2563eb);
+    border-radius: var(--radius-sm, 8px);
     padding: 6px 10px;
     outline: none;
   }
@@ -128,11 +81,11 @@ class TaskDescription extends HTMLElement {
   }
 
   .icon-btn {
-    color: #6b7280;
+    color: var(--text-muted, #6b7280);
     cursor: pointer;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm, 8px);
     border: none;
     background: transparent;
     display: inline-flex;
@@ -144,8 +97,8 @@ class TaskDescription extends HTMLElement {
   }
 
   .icon-btn:hover {
-    color: #111827;
-    background-color: #f3f4f6;
+    color: var(--text-primary, #111827);
+    background-color: var(--surface-subtle, #f3f4f6);
   }
 
   .modal-body-scroll {
@@ -174,7 +127,7 @@ class TaskDescription extends HTMLElement {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #9ca3af;
+    color: var(--text-muted, #6b7280);
     padding-left: 2px;
   }
 
@@ -185,21 +138,10 @@ class TaskDescription extends HTMLElement {
     border-radius: 50%;
   }
 
-  .yellow {
-    background: #eab308;
-  }
-
-  .green {
-    background: #16a34a;
-  }
-
-  .red {
-    background: #ef4444;
-  }
-
-  .blue {
-    background: #2563eb;
-  }
+  .yellow { background: #eab308; }
+  .green { background: #16a34a; }
+  .red { background: #ef4444; }
+  .blue { background: #2563eb; }
 
   .task-status,
   .task-due,
@@ -212,10 +154,10 @@ class TaskDescription extends HTMLElement {
     min-width: 0;
     height: 36px;
     padding: 0 10px;
-    border-radius: 10px;
-    border: 1px solid #e5e7eb;
-    background-color: #f3f4f6;
-    color: #374151;
+    border-radius: var(--radius-md, 10px);
+    border: 1px solid var(--border-color, #e5e7eb);
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-secondary, #374151);
     font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
@@ -228,8 +170,7 @@ class TaskDescription extends HTMLElement {
   .task-status:hover,
   .task-due:hover,
   .task-priority:hover {
-    background-color: #e5e7eb;
-    border-color: #d1d5db;
+    background-color: var(--surface-hover, #e5e7eb);
   }
 
   .task-due {
@@ -246,7 +187,7 @@ class TaskDescription extends HTMLElement {
   .select-chevron {
     margin-left: auto;
     flex-shrink: 0;
-    color: #9ca3af;
+    color: var(--text-muted, #6b7280);
     pointer-events: none;
   }
 
@@ -271,8 +212,8 @@ class TaskDescription extends HTMLElement {
   }
 
   .pill-select option {
-    background-color: #ffffff;
-    color: #1f2937;
+    background-color: var(--surface-card, #ffffff);
+    color: var(--text-primary, #111827);
   }
 
   .section-label {
@@ -280,20 +221,20 @@ class TaskDescription extends HTMLElement {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #9ca3af;
+    color: var(--text-muted, #6b7280);
     margin-bottom: 6px;
   }
 
   .description {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+    font-family: inherit;
     width: 100%;
     min-height: 140px;
     max-height: 40dvh;
     padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid #e5e7eb;
-    background-color: #f8fafc;
-    color: #374151;
+    border-radius: var(--radius-md, 10px);
+    border: 1px solid var(--border-color, #e5e7eb);
+    background-color: var(--surface-input, #f8fafc);
+    color: var(--text-secondary, #374151);
     font-size: 14px;
     line-height: 1.55;
     resize: vertical;
@@ -303,164 +244,35 @@ class TaskDescription extends HTMLElement {
   }
 
   .description::placeholder {
-    color: #9ca3af;
+    color: var(--text-muted, #6b7280);
   }
 
   .description:focus {
-    border-color: #93c5fd;
-    background-color: #ffffff;
+    border-color: var(--accent, #2563eb);
+    background-color: var(--surface-card, #ffffff);
   }
 
   .modal-footer {
     padding: 12px 20px;
-    border-top: 1px solid #f1f5f9;
-    background-color: #f9fafb;
+    border-top: 1px solid var(--border-subtle, #f1f5f9);
+    background-color: var(--surface-subtle, #f3f4f6);
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
 
   .task-date {
-    color: #6b7280;
+    color: var(--text-muted, #6b7280);
     font-size: 12px;
     display: flex;
     align-items: center;
     gap: 6px;
   }
 
-  @media (prefers-color-scheme: dark) {
-    ::-webkit-scrollbar-thumb {
-      background-color: #4b5563;
-    }
-
-    .modal {
-      background-color: rgba(0, 0, 0, 0.6);
-    }
-
-    .modal-content {
-      background-color: #111827;
-      border-color: #374151;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
-    }
-
-    .sheet-handle {
-      background-color: #4b5563;
-    }
-
-    .modal-title-container {
-      border-bottom-color: #1f2937;
-    }
-
-    .modal-title {
-      color: #f9fafb;
-    }
-
-    .modal-title a {
-      color: #60a5fa;
-    }
-
-    .modal-title-input {
-      color: #f9fafb;
-      background-color: #1f2937;
-      border-color: #60a5fa;
-    }
-
-    .icon-btn {
-      color: #9ca3af;
-    }
-
-    .icon-btn:hover {
-      color: #f9fafb;
-      background-color: #1f2937;
-    }
-
-    .task-status,
-    .task-due,
-    .task-priority {
-      border-color: #374151;
-      color: #e5e7eb;
-      background-color: #1f2937;
-    }
-
-    .task-status:hover,
-    .task-due:hover,
-    .task-priority:hover {
-      background-color: #374151;
-      border-color: #4b5563;
-    }
-
-    .pill-select option {
-      background-color: #1f2937;
-      color: #f9fafb;
-    }
-
-    .section-label {
-      color: #6b7280;
-    }
-
-    .description {
-      color: #e5e7eb;
-      background-color: #1f2937;
-      border-color: #374151;
-    }
-
-    .description::placeholder {
-      color: #6b7280;
-    }
-
-    .description:focus {
-      border-color: #60a5fa;
-      background-color: #182234;
-    }
-
-    .modal-footer {
-      border-top-color: #1f2937;
-      background-color: #0f172a;
-    }
-
-    .task-date {
-      color: #9ca3af;
-    }
-  }
-
   @media (max-width: 768px) {
-    .modal {
-      padding: 0;
-      align-items: flex-end;
-    }
-
-    .modal-content {
-      max-width: 100%;
-      width: 100%;
-      max-height: 90dvh;
-      border-radius: 20px 20px 0 0;
-      border-bottom: none;
-      border-left: none;
-      border-right: none;
-      padding-bottom: env(safe-area-inset-bottom);
-      animation: sheet-in 0.2s ease-out;
-    }
-
-    @keyframes sheet-in {
-      from {
-        transform: translateY(100%);
-      }
-      to {
-        transform: translateY(0);
-      }
-    }
-
-    .sheet-handle {
-      display: block;
-    }
-
     .modal-title-container {
       padding: 12px 16px;
       align-items: center;
-    }
-
-    .modal-title {
-      font-size: 16px;
     }
 
     .modal-body-scroll {
@@ -515,16 +327,8 @@ class TaskDescription extends HTMLElement {
       <div class="modal-title" title="Doble clic para editar el título"></div>
       <input type="text" class="modal-title-input" placeholder="Título de la tarea...">
       <div class="title-actions">
-        <button class="icon-btn edit-title-btn" type="button" title="Editar título" aria-label="Editar título">
-          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M11.8536 1.14645C11.6583 0.951184 11.3417 0.951184 11.1465 1.14645L3.71455 8.57836C3.62459 8.66832 3.55263 8.77461 3.50251 8.89155L2.04044 12.303C1.9599 12.491 2.00189 12.709 2.14646 12.8536C2.29103 12.9981 2.50905 13.0401 2.69697 12.9596L6.10847 11.4975C6.2254 11.4474 6.3317 11.3754 6.42166 11.2855L13.8536 3.85355C14.0488 3.65829 14.0488 3.34171 13.8536 3.14645L11.8536 1.14645ZM4.42166 9.28547L11.5 2.20711L12.7929 3.5L5.71455 10.5784L4.21924 11.2192L3.78081 10.7808L4.42166 9.28547Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
-          </svg>
-        </button>
-        <button class="icon-btn close-btn" type="button" title="Cerrar (Esc)" aria-label="Cerrar">
-          <svg width="16" height="16" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M11.7816 4.03157C12.0062 3.80702 12.0062 3.44295 11.7816 3.2184C11.5571 2.99385 11.193 2.99385 10.9685 3.2184L7.50005 6.68682L4.03164 3.2184C3.80708 2.99385 3.44301 2.99385 3.21846 3.2184C2.99391 3.44295 2.99391 3.80702 3.21846 4.03157L6.68688 7.49999L3.21846 10.9684C2.99391 11.193 2.99391 11.557 3.21846 11.7816C3.44301 12.0061 3.80708 12.0061 4.03164 11.7816L7.50005 8.31316L10.9685 11.7816C11.193 12.0061 11.5571 12.0061 11.7816 11.7816C12.0062 11.557 12.0062 11.193 11.7816 10.9684L8.31322 7.49999L11.7816 4.03157Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
-          </svg>
-        </button>
+        <button class="icon-btn edit-title-btn" type="button" title="Editar título" aria-label="Editar título">${ICONS.edit(15)}</button>
+        <button class="icon-btn close-btn" type="button" title="Cerrar (Esc)" aria-label="Cerrar">${ICONS.close(16)}</button>
       </div>
     </div>
     <div class="modal-body-scroll">

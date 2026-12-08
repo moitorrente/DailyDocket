@@ -12,12 +12,12 @@ class MyCounter extends HTMLElement {
     // Create the HTML structure as a string
     const template = `<style>
   .container {
-
     width: 210px;
-    height: 40px;
-    background-color: #f3f4f6;
-    color: #6b7280;
-    border-radius: 9px;
+    height: 42px;
+    background-color: var(--surface-subtle, #f3f4f6);
+    border: 1px solid var(--border-color, #e5e7eb);
+    color: var(--text-secondary, #374151);
+    border-radius: var(--radius-md, 10px);
     position: relative;
     display: flex;
     justify-content: center;
@@ -25,6 +25,7 @@ class MyCounter extends HTMLElement {
     flex-direction: row;
     padding: 3px;
     gap: 3px;
+    box-sizing: border-box;
   }
 
   .increment,
@@ -33,39 +34,42 @@ class MyCounter extends HTMLElement {
   }
 
   button {
+    display: inline-flex;
     align-items: center;
-    background-color: #f3f4f6;
-    color: #6b7280;
+    justify-content: center;
+    background-color: transparent;
+    color: var(--text-muted, #6b7280);
     border: none;
-    font-size: 6px;
-    padding: 5px;
-    border-radius: 7px;
+    padding: 6px;
+    border-radius: var(--radius-sm, 8px);
     cursor: pointer;
-    transition: background-color .3s ease;
+    transition: background-color .15s ease, color .15s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   button:hover {
-    background-color: #e5e7eb;
-    color: #4b5563;
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
   }
 
   input {
     border: 0;
-    font-family: 'Roboto Mono', monospace;
+    font-family: 'Roboto Mono', ui-monospace, monospace;
     background-color: transparent;
-    border-radius: 7px;
+    border-radius: var(--radius-sm, 8px);
     max-width: 70px;
     text-align: center;
     outline: none;
     padding: 3px;
-    font-size: 22px;
-    color: #6b7280;
-    transition: background-color .3s ease, color .3s ease;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text-primary, #111827);
+    transition: background-color .15s ease, color .15s ease;
   }
 
   input:hover {
-    background-color: #e5e7eb;
-    color: #374151;
+    background-color: var(--surface-hover, #e5e7eb);
   }
 
   .hidden {
@@ -79,44 +83,12 @@ class MyCounter extends HTMLElement {
       width: auto;
       min-width: 230px;
       max-width: 100%;
-      box-sizing: border-box;
     }
 
     button {
       min-width: 38px;
       min-height: 38px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .container {
-      background-color: #374151;
-      color: #f3f4f6;
-    }
-
-    button {
-      background-color: #374151;
-      color: #9ca3af;
-      transition: background-color .3s ease;
-    }
-
-    button:hover {
-      background-color: #4b5563;
-      color: #e5e7eb;
-    }
-
-    input {
-      color: #d1d5db;
-    }
-
-    input:hover {
-      background-color: #4b5563;
-      color: #e5e7eb;
-    }
-
   }
 </style>
 <div class="container hidden">

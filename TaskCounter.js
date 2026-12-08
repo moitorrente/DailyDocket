@@ -25,29 +25,22 @@ class TaskCounter extends HTMLElement {
     const template = `
         <style>
           div {
-            color: #6b7280;
-            font-weight: 300;
-            font-size: .8rem;
+            color: var(--text-muted, #6b7280);
+            font-family: var(--font-family, sans-serif);
+            font-weight: 500;
+            font-size: 13px;
             text-align: right;
-            padding: 6px;
+            padding: 6px 8px;
+            border-radius: var(--radius-sm, 8px);
             display: flex;
             align-items: center;
-            transition: background-color .3s ease;
+            gap: 4px;
+            transition: background-color .15s ease, color .15s ease;
           }
 
-          div:hover{
-            background-color: #f3f4f6;
-            border-radius: 5px;
-          }
-
-          /* Estilos para modo oscuro */
-          @media (prefers-color-scheme: dark) {
-            div {
-              color: #f9fafb;
-            }
-            div:hover{
-              background-color: #1f2937;
-            }
+          div:hover {
+            background-color: var(--surface-subtle, #f3f4f6);
+            color: var(--text-primary, #111827);
           }
         </style>
         <div>      

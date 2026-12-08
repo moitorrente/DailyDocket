@@ -5,16 +5,10 @@ class MyDate extends HTMLElement {
         const template = `
 <style>
   div {
-    color: #6b7280;
-    font-weight: 400;
-    font-size: large;
-    ;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    div {
-      color: #e5e7eb;
-    }
+    color: var(--text-secondary, #374151);
+    font-family: var(--font-family, sans-serif);
+    font-weight: 500;
+    font-size: 17px;
   }
 </style>
 <div>

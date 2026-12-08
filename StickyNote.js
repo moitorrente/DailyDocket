@@ -30,32 +30,41 @@ class StickyNote extends HTMLElement {
   }
 
   .sticky-note {
-    width: 160px;
-    height: 170px;
-    padding-right: 5px;
-    border-radius: 5px;
+    width: 176px;
+    height: 176px;
+    padding: 4px 6px 8px 6px;
+    border-radius: var(--radius-md, 10px);
     background-color: #fef9c3;
-    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    border: 1px solid #fde047;
+    box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
     z-index: 9999;
     overflow: hidden;
+    font-family: var(--font-family, sans-serif);
+    box-sizing: border-box;
   }
 
   .header-btn {
-    color: #eab308;
+    color: #ca8a04;
     visibility: hidden;
-    transition: color 0.3s ease;
+    transition: color 0.15s ease, background-color 0.15s ease;
+    border-radius: var(--radius-sm, 8px);
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
-
   .header-btn:hover {
-    color: #ca8a04;
+    color: #854d0e;
+    background-color: rgba(202, 138, 4, 0.14);
   }
 
   .sticky-note .header {
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: 10px;
+    gap: 4px;
+    padding-bottom: 4px;
     touch-action: none;
   }
 
@@ -66,19 +75,19 @@ class StickyNote extends HTMLElement {
   .sticky-note .header .header-btn {
     border: none;
     background-color: transparent;
-    font-size: 1.5rem;
     cursor: pointer;
   }
 
   .sticky-note .content {
-    margin-top: 0px;
-    overflow: auto;
-    height: 125px;
-    padding: 0 10px 0 10px;
+    margin-top: 0;
+    overflow-y: auto;
+    height: 128px;
+    padding: 0 6px;
   }
 
   .content {
     font-size: 14px;
+    line-height: 1.45;
     font-weight: 400;
     color: #92400e;
     overflow-y: auto;
@@ -89,20 +98,10 @@ class StickyNote extends HTMLElement {
     color: white;
   }
 
-
-
   .footer {
     display: none;
     padding-left: 5px;
   }
-
-  /* 
-  .sticky-note:hover .footer {
-    display: flex;
-    align-items: center;
-    text-align: center;
-    gap: 10px;
-  } */
 
   .sticky-note:hover .header-btn {
     visibility: visible;
@@ -111,19 +110,6 @@ class StickyNote extends HTMLElement {
   .content:focus {
     outline: 0;
   }
-
-  button {
-    border: 1px solid red;
-    padding: 0;
-    margin: 0;
-    align-items: center;
-    background-color: transparent;
-  }
-
-  button:hover {
-    background-color: blue;
-  }
-
 
   @media (hover: none), (pointer: coarse) {
     .sticky-note .header .header-btn,
@@ -153,10 +139,10 @@ class StickyNote extends HTMLElement {
     }
   }
 
-
   @media (prefers-color-scheme: dark) {
     .sticky-note {
-      background-color: #475569;
+      background-color: #334155;
+      border-color: #475569;
     }
 
     .header-btn {
@@ -164,11 +150,12 @@ class StickyNote extends HTMLElement {
     }
 
     .header-btn:hover {
-      color: #cbd5e1;
+      color: #f8fafc;
+      background-color: rgba(148, 163, 184, 0.16);
     }
 
     .content {
-      color: #cbd5e1
+      color: #e2e8f0;
     }
 
     .content::selection {

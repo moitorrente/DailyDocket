@@ -11,40 +11,53 @@ class InputText extends HTMLElement {
 
         shadow.innerHTML = `<style>
   * { box-sizing: border-box; }
-  .wrapper { width: 100%; }
-  .main-row { width: 100%; display: flex; gap: 5px; }
+  .wrapper { width: 100%; font-family: var(--font-family, sans-serif); }
+  .main-row { width: 100%; display: flex; gap: 6px; }
 
   .command-badge {
     min-width: 50px;
     display: none;
     align-items: center;
     justify-content: center;
-    background-color: #e5e7eb;
-    color: #4b5563;
-    border-radius: 5px;
-    padding: 8px;
+    background-color: var(--surface-subtle, #f3f4f6);
+    border: 1px solid var(--border-color, #e5e7eb);
+    color: var(--text-secondary, #374151);
+    border-radius: var(--radius-md, 10px);
+    padding: 8px 10px;
     font-weight: 500;
-    font-size: 16px;
+    font-size: 15px;
     flex-shrink: 0;
   }
 
   .task-input {
-    border: none;
-    background-color: #e5e7eb;
-    color: #4b5563;
-    border-radius: 5px;
-    padding: 10px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-primary, #111827);
+    border-radius: var(--radius-md, 10px);
+    padding: 10px 14px;
+    font-family: inherit;
     font-weight: 400;
-    font-size: 18px;
+    font-size: 16px;
     min-width: 0;
+    min-height: 44px;
     flex: 1;
     width: 100%;
     outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .task-input::placeholder {
+    color: var(--text-muted, #6b7280);
+  }
+
+  .task-input:focus {
+    border-color: var(--accent, #2563eb);
+    background-color: var(--surface-card, #ffffff);
   }
 
   .task-input::selection {
-    background-color: #64748b;
-    color: white;
+    background-color: var(--accent, #2563eb);
+    color: #ffffff;
   }
 
   .submit-btn,
@@ -55,22 +68,22 @@ class InputText extends HTMLElement {
     min-width: 44px;
     min-height: 44px;
     padding: 0 12px;
-    border: none;
-    border-radius: 5px;
-    background-color: #e5e7eb;
-    color: #4b5563;
-    font-size: 22px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: var(--radius-md, 10px);
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-secondary, #374151);
+    font-size: 20px;
     font-weight: 500;
     line-height: 1;
     cursor: pointer;
     flex-shrink: 0;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
 
   .cmd-trigger-btn {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 600;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
@@ -79,17 +92,17 @@ class InputText extends HTMLElement {
   .submit-btn:active,
   .cmd-trigger-btn:hover,
   .cmd-trigger-btn:active {
-    background-color: #d1d5db;
-    color: #111827;
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
   }
 
   .menu-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background-color: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
+    background-color: var(--backdrop, rgba(15, 23, 42, 0.45));
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 998;
   }
 
@@ -100,14 +113,16 @@ class InputText extends HTMLElement {
   .menu {
     display: none;
     font-size: 13px;
-    color: #4b5563;
+    color: var(--text-secondary, #374151);
     padding: 6px;
     width: 100%;
-    margin-top: 5px;
+    margin-top: 6px;
     max-height: 45vh;
     overflow: auto;
-    background-color: #f3f4f6;
-    border-radius: 8px;
+    background-color: var(--surface-card, #ffffff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: var(--radius-md, 10px);
+    box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
     z-index: 999;
   }
 
@@ -116,28 +131,34 @@ class InputText extends HTMLElement {
     align-items: center;
     justify-content: space-between;
     padding: 4px 6px 10px 6px;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--border-subtle, #f1f5f9);
     margin-bottom: 8px;
   }
 
   .menu-title {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
-    color: #111827;
+    color: var(--text-primary, #111827);
   }
 
   .menu-close-btn {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius-sm, 8px);
     background: transparent;
-    color: #6b7280;
+    color: var(--text-muted, #6b7280);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     touch-action: manipulation;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .menu-close-btn:hover {
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-primary, #111827);
   }
 
   .sheet-handle {
@@ -145,16 +166,16 @@ class InputText extends HTMLElement {
     width: 38px;
     height: 4px;
     border-radius: 999px;
-    background-color: #d1d5db;
+    background-color: var(--border-color, #d1d5db);
     margin: 4px auto 10px auto;
   }
 
   .cmd-category {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #9ca3af;
+    color: var(--text-muted, #6b7280);
     padding: 8px 10px 4px 10px;
   }
 
@@ -167,29 +188,30 @@ class InputText extends HTMLElement {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 7px 12px;
-    border-radius: 6px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm, 8px);
     font-size: 13px;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease;
   }
 
   .cmd-item.active {
-    background-color: #e5e7eb;
+    background-color: var(--surface-subtle, #f3f4f6);
   }
 
   .cmd-name {
     min-width: 86px;
     font-weight: 600;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: #1f2937;
+    color: var(--text-primary, #111827);
     flex-shrink: 0;
   }
 
   .cmd-desc {
-    color: #6b7280;
-    font-size: 11px;
+    color: var(--text-muted, #6b7280);
+    font-size: 12px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -204,12 +226,13 @@ class InputText extends HTMLElement {
 
   .hotkey-key {
     font-size: 10px;
-    background-color: #6b7280;
-    color: #f9fafb;
-    padding: 3px;
-    width: 16px;
-    height: 16px;
-    border-radius: 3px;
+    background-color: var(--surface-subtle, #f3f4f6);
+    border: 1px solid var(--border-color, #e5e7eb);
+    color: var(--text-muted, #6b7280);
+    padding: 2px;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 4px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -217,7 +240,7 @@ class InputText extends HTMLElement {
 
   ::-webkit-scrollbar { width: 4px; }
   ::-webkit-scrollbar-track { background-color: transparent; }
-  ::-webkit-scrollbar-thumb { background-color: #d1d5db; border-radius: 20px; }
+  ::-webkit-scrollbar-thumb { background-color: var(--border-color, #d1d5db); border-radius: 20px; }
 
   @media (max-width: 768px) {
     .menu.sheet-mode {
@@ -229,10 +252,13 @@ class InputText extends HTMLElement {
       margin: 0;
       width: 100%;
       max-height: 82dvh;
-      border-radius: 20px 20px 0 0;
-      padding: 10px 14px calc(18px + env(safe-area-inset-bottom)) 14px;
-      background-color: #ffffff;
-      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius-sheet, 20px) var(--radius-sheet, 20px) 0 0;
+      border-bottom: none;
+      border-left: none;
+      border-right: none;
+      padding: 10px 16px calc(18px + env(safe-area-inset-bottom)) 16px;
+      background-color: var(--surface-card, #ffffff);
+      box-shadow: var(--shadow-modal, 0 20px 45px rgba(15, 23, 42, 0.16));
       z-index: 9999;
       animation: cmd-sheet-in 0.2s ease-out;
     }
@@ -262,10 +288,16 @@ class InputText extends HTMLElement {
       align-items: flex-start;
       justify-content: center;
       gap: 4px;
-      min-height: 58px;
+      min-height: 60px;
       padding: 10px 12px;
-      border-radius: 12px;
-      background-color: #f3f4f6;
+      border-radius: var(--radius-md, 10px);
+      background-color: var(--surface-subtle, #f3f4f6);
+      border: 1px solid var(--border-color, #e5e7eb);
+    }
+
+    .menu.sheet-mode .cmd-item.active,
+    .menu.sheet-mode .cmd-item:active {
+      background-color: var(--surface-hover, #e5e7eb);
     }
 
     .menu.sheet-mode .cmd-name {
@@ -287,64 +319,6 @@ class InputText extends HTMLElement {
     .menu:not(.sheet-mode) .cmd-desc {
       font-size: 12px;
     }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .command-badge,
-    .task-input,
-    .submit-btn,
-    .cmd-trigger-btn,
-    .menu {
-      background-color: #374151;
-      color: #f9fafb;
-    }
-
-    .submit-btn:hover,
-    .submit-btn:active,
-    .cmd-trigger-btn:hover,
-    .cmd-trigger-btn:active {
-      background-color: #4b5563;
-      color: #ffffff;
-    }
-
-    .menu.sheet-mode {
-      background-color: #111827;
-      border-top: 1px solid #374151;
-    }
-
-    .menu-header {
-      border-bottom-color: #1f2937;
-    }
-
-    .menu-title,
-    .cmd-name {
-      color: #f9fafb;
-    }
-
-    .cmd-desc,
-    .menu-close-btn {
-      color: #9ca3af;
-    }
-
-    .sheet-handle {
-      background-color: #4b5563;
-    }
-
-    .cmd-item.active {
-      background-color: #4b5563;
-    }
-
-    .menu.sheet-mode .cmd-item {
-      background-color: #1f2937;
-    }
-
-    .menu.sheet-mode .cmd-item.active,
-    .menu.sheet-mode .cmd-item:active {
-      background-color: #374151;
-    }
-
-    ::-webkit-scrollbar { width: 2px; }
-    ::-webkit-scrollbar-thumb { background-color: #6b7280; }
   }
 
   @media (hover: none), (pointer: coarse) {

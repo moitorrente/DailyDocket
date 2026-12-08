@@ -9,41 +9,46 @@ class ContextualMenu extends HTMLElement {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.4);
+    background: var(--backdrop, rgba(15, 23, 42, 0.45));
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 9998;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
   .menu {
-    background-color: #f9fafb;
-    border: 1px solid #d1d5db;
-    border-radius: 5px;
-    box-shadow: 0 10px 20px rgba(64, 64, 64, 0.15);
+    background-color: var(--surface-card, #ffffff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: var(--radius-md, 10px);
+    box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
     display: none;
     flex-direction: column;
-    font-size: 14px;
-    padding: 2px;
+    font-family: var(--font-family, sans-serif);
+    font-size: 13px;
+    padding: 4px;
     position: fixed;
-    width: 170px;
+    width: 185px;
     z-index: 9999;
   }
 
   .menu-list {
     display: block;
     margin: 0;
-    padding: 4px;
+    padding: 2px;
   }
 
   .menu-list+.menu-list {
-    border-top: 1px solid #9ca3af;
+    border-top: 1px solid var(--border-subtle, #f1f5f9);
+    margin-top: 4px;
+    padding-top: 6px;
   }
 
   .menu-sub-list {
-    background-color: #f9fafb;
-    border: 1px solid #d1d5db;
-    border-radius: 5px;
-    box-shadow: 0 10px 20px rgba(64, 64, 64, 0.15);
+    background-color: var(--surface-card, #ffffff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: var(--radius-md, 10px);
+    box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
     display: none;
     flex-direction: column;
     left: 100%;
@@ -51,7 +56,7 @@ class ContextualMenu extends HTMLElement {
     position: absolute;
     right: 0;
     top: 0;
-    width: 140px;
+    width: 150px;
     z-index: 100;
   }
 
@@ -72,23 +77,24 @@ class ContextualMenu extends HTMLElement {
 
   .menu-button {
     align-items: center;
-    background-color: #f9fafb;
+    background-color: transparent;
     border: 0;
-    border-radius: 5px;
-    color: #374151;
+    border-radius: var(--radius-sm, 8px);
+    color: var(--text-secondary, #374151);
     display: flex;
     font: inherit;
-    padding: 5px;
-    padding-right: 36px;
+    padding: 7px 32px 7px 8px;
     position: relative;
     text-align: left;
     width: 100%;
+    transition: background-color 0.15s ease, color 0.15s ease;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
   .menu-button:hover {
-    background-color: #e5e7eb;
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-primary, #111827);
     cursor: pointer;
   }
 
@@ -115,12 +121,13 @@ class ContextualMenu extends HTMLElement {
   }
 
   .menu-button--delete:hover {
-    color: #ef4444;
+    background-color: var(--danger-soft, #fee2e2);
+    color: var(--danger, #ef4444);
   }
 
   .menu-button--yellow svg {
-    fill: #facc15;
-    stroke: #facc15;
+    fill: #eab308;
+    stroke: #eab308;
   }
 
   .menu-button--green svg:first-of-type {
@@ -139,33 +146,8 @@ class ContextualMenu extends HTMLElement {
   }
 
   .menu-button--white svg:first-of-type {
-    fill: #f9fafb;
-    stroke: #f9fafb;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .menu {
-      background-color: #1f2937;
-      border: 1px solid #4b5563;
-      opacity: .97;
-    }
-
-    .menu-sub-list {
-      background-color: #1f2937;
-      border: 1px solid #4b5563;
-      opacity: .97;
-    }
-
-    .menu-button {
-      background-color: #1f2937;
-      color: #e5e7eb;
-    }
-
-    .menu-button:hover {
-      background-color: #374151;
-      color: #f9fafb;
-      cursor: pointer;
-    }
+    fill: var(--text-muted, #9ca3af);
+    stroke: var(--text-muted, #9ca3af);
   }
 
   @media (max-width: 768px), (hover: none) {
@@ -180,10 +162,14 @@ class ContextualMenu extends HTMLElement {
       bottom: 0;
       top: auto !important;
       width: 100%;
-      max-height: 80dvh;
+      max-height: 82dvh;
       overflow-y: auto;
-      border-radius: 14px 14px 0 0;
-      padding: 8px 8px calc(12px + env(safe-area-inset-bottom)) 8px;
+      border-radius: var(--radius-sheet, 20px) var(--radius-sheet, 20px) 0 0;
+      border-bottom: none;
+      border-left: none;
+      border-right: none;
+      box-shadow: var(--shadow-modal, 0 20px 45px rgba(15, 23, 42, 0.16));
+      padding: 12px 12px calc(16px + env(safe-area-inset-bottom)) 12px;
       box-sizing: border-box;
     }
 
@@ -198,6 +184,7 @@ class ContextualMenu extends HTMLElement {
       width: 100%;
       border: none;
       box-shadow: none;
+      background-color: transparent;
       padding-left: 24px;
       box-sizing: border-box;
       display: none;

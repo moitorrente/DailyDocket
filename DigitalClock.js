@@ -6,21 +6,24 @@ class DigitalClock extends HTMLElement {
         const shadowRoot = this.attachShadow({ mode: "open" });
         const template = `<style>
   .container {
-    font-family: 'Roboto Mono', monospace;
+    font-family: 'Roboto Mono', ui-monospace, monospace;
     width: 200px;
-    height: 40px;
-    background-color: #f3f4f6;
-    color: #6b7280;
-    font-size: 22px;
-    border-radius: 9px;
+    height: 42px;
+    background-color: var(--surface-subtle, #f3f4f6);
+    border: 1px solid var(--border-color, #e5e7eb);
+    color: var(--text-primary, #111827);
+    font-size: 20px;
+    font-weight: 500;
+    border-radius: var(--radius-md, 10px);
     position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: row;
-    gap: 3px;
-    padding: 3px;
+    gap: 4px;
+    padding: 3px 6px;
     text-align: center;
+    box-sizing: border-box;
   }
 
   .close {
@@ -28,50 +31,35 @@ class DigitalClock extends HTMLElement {
   }
 
   button {
+    display: inline-flex;
     align-items: center;
-    background-color: #f3f4f6;
-    color: #6b7280;
+    justify-content: center;
+    background-color: transparent;
+    color: var(--text-muted, #6b7280);
     border: none;
-    font-size: 6px;
-    padding: 5px;
-    border-radius: 7px;
+    padding: 6px;
+    border-radius: var(--radius-sm, 8px);
     cursor: pointer;
-    transition: background-color .3s ease;
+    transition: background-color .15s ease, color .15s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .display {
     flex-grow: 1;
-    padding: 6px;
+    padding: 4px;
     display: flex;
     justify-content: center;
     align-items: center;
   }
 
   button:hover {
-    background-color: #e5e7eb;
-    color: #4b5563;
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
   }
 
   .hidden {
     display: none;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .container {
-      background-color: #374151;
-      color: #f3f4f6;
-    }
-
-    button {
-      background-color: #374151;
-      color: #9ca3af;
-      transition: background-color .3s ease;
-    }
-
-    button:hover {
-      background-color: #4b5563;
-      color: #e5e7eb;
-    }
   }
 </style>
 <div class="container">

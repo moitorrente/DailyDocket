@@ -7,98 +7,7 @@ class WorkspacesModal extends HTMLElement {
     this.editingWorkspace = null;
 
     shadowRoot.innerHTML = `<style>
-  * {
-    box-sizing: border-box;
-  }
-
-  .modal {
-    position: fixed;
-    z-index: 9999;
-    inset: 0;
-    width: 100%;
-    height: 100dvh;
-    padding: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background-color: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-  }
-
-  .modal-content {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 16px;
-    width: 100%;
-    max-width: 440px;
-    max-height: 85dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
-    animation: modal-in 0.18s ease-out;
-  }
-
-  @keyframes modal-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  .sheet-handle {
-    display: none;
-    width: 38px;
-    height: 4px;
-    border-radius: 999px;
-    background-color: #d1d5db;
-    margin: 10px auto 2px auto;
-    flex-shrink: 0;
-  }
-
-  .modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 20px 14px 20px;
-    border-bottom: 1px solid #f1f5f9;
-  }
-
-  .modal-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 16px;
-    font-weight: 600;
-    color: #111827;
-  }
-
-  .close-btn {
-    color: #6b7280;
-    cursor: pointer;
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    border: none;
-    background: transparent;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.15s ease, color 0.15s ease;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .close-btn:hover {
-    background-color: #f3f4f6;
-    color: #111827;
-  }
+  ${MODAL_BASE_CSS}
 
   .search-row {
     display: flex;
@@ -109,12 +18,12 @@ class WorkspacesModal extends HTMLElement {
 
   input[type="text"] {
     padding: 9px 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 10px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: var(--radius-md, 10px);
     width: 100%;
     min-width: 0;
-    background-color: #f8fafc;
-    color: #111827;
+    background-color: var(--surface-input, #f8fafc);
+    color: var(--text-primary, #111827);
     font-family: inherit;
     font-size: 14px;
     outline: none;
@@ -122,19 +31,19 @@ class WorkspacesModal extends HTMLElement {
   }
 
   input[type="text"]:focus {
-    border-color: #2563eb;
-    background-color: #ffffff;
+    border-color: var(--accent, #2563eb);
+    background-color: var(--surface-card, #ffffff);
   }
 
   #add {
     cursor: pointer;
-    border: 1px solid #d1d5db;
-    color: #374151;
+    border: 1px solid var(--border-color, #e5e7eb);
+    color: var(--text-secondary, #374151);
     width: 38px;
     height: 38px;
     flex-shrink: 0;
-    background-color: #f3f4f6;
-    border-radius: 10px;
+    background-color: var(--surface-subtle, #f3f4f6);
+    border-radius: var(--radius-md, 10px);
     display: inline-flex;
     justify-content: center;
     align-items: center;
@@ -144,8 +53,8 @@ class WorkspacesModal extends HTMLElement {
   }
 
   #add:hover {
-    background-color: #e5e7eb;
-    color: #111827;
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
   }
 
   ul {
@@ -159,26 +68,26 @@ class WorkspacesModal extends HTMLElement {
   li.ws-item {
     margin: 4px 0;
     padding: 9px 12px;
-    border-radius: 10px;
+    border-radius: var(--radius-md, 10px);
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 10px;
     font-size: 14px;
-    color: #374151;
+    color: var(--text-secondary, #374151);
     transition: background-color 0.15s ease, color 0.15s ease;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
   li.ws-item:hover {
-    background-color: #f3f4f6;
-    color: #111827;
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-primary, #111827);
   }
 
   li.ws-item.active {
-    background-color: #eff6ff;
-    color: #1d4ed8;
+    background-color: var(--accent-soft, #eff6ff);
+    color: var(--accent, #2563eb);
     font-weight: 600;
   }
 
@@ -191,7 +100,7 @@ class WorkspacesModal extends HTMLElement {
   }
 
   li.ws-item.active .ws-dot {
-    background-color: #2563eb;
+    background-color: var(--accent, #2563eb);
   }
 
   .ws-name {
@@ -210,16 +119,16 @@ class WorkspacesModal extends HTMLElement {
   .ws-count {
     font-size: 11px;
     font-weight: 600;
-    color: #6b7280;
-    background-color: #e5e7eb;
+    color: var(--text-muted, #6b7280);
+    background-color: var(--surface-subtle, #f3f4f6);
     padding: 2px 7px;
     border-radius: 999px;
     flex-shrink: 0;
   }
 
   li.ws-item.active .ws-count {
-    background-color: #dbeafe;
-    color: #1d4ed8;
+    background-color: var(--accent-soft, #eff6ff);
+    color: var(--accent, #2563eb);
   }
 
   .ws-actions {
@@ -236,11 +145,11 @@ class WorkspacesModal extends HTMLElement {
   .ws-action-btn {
     background: transparent;
     border: none;
-    color: #6b7280;
+    color: var(--text-muted, #6b7280);
     cursor: pointer;
     width: 30px;
     height: 30px;
-    border-radius: 7px;
+    border-radius: var(--radius-sm, 8px);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -249,18 +158,19 @@ class WorkspacesModal extends HTMLElement {
   }
 
   .ws-action-btn:hover {
-    background-color: #e5e7eb;
-    color: #111827;
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
   }
 
   .ws-action-btn.delete:hover {
-    color: #ef4444;
+    background-color: var(--danger-soft, #fee2e2);
+    color: var(--danger, #ef4444);
   }
 
   .empty-state {
     margin: 14px 8px;
     font-size: 13px;
-    color: #9ca3af;
+    color: var(--text-muted, #6b7280);
     text-align: center;
   }
 
@@ -285,36 +195,6 @@ class WorkspacesModal extends HTMLElement {
   }
 
   @media (max-width: 768px) {
-    .modal {
-      padding: 0;
-      align-items: flex-end;
-    }
-
-    .modal-content {
-      max-width: 100%;
-      width: 100%;
-      max-height: 88dvh;
-      border-radius: 20px 20px 0 0;
-      border-bottom: none;
-      border-left: none;
-      border-right: none;
-      padding-bottom: env(safe-area-inset-bottom);
-      animation: sheet-in 0.2s ease-out;
-    }
-
-    @keyframes sheet-in {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-
-    .sheet-handle {
-      display: block;
-    }
-
-    .modal-header {
-      padding: 12px 16px;
-    }
-
     .search-row {
       padding: 12px 16px 8px 16px;
     }
@@ -326,98 +206,6 @@ class WorkspacesModal extends HTMLElement {
 
     ul {
       padding: 4px 10px 16px 10px;
-    }
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .modal {
-      background-color: rgba(0, 0, 0, 0.6);
-    }
-
-    .modal-content {
-      background-color: #111827;
-      border-color: #374151;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
-    }
-
-    .sheet-handle {
-      background-color: #4b5563;
-    }
-
-    .modal-header {
-      border-bottom-color: #1f2937;
-    }
-
-    .modal-title {
-      color: #f9fafb;
-    }
-
-    .close-btn {
-      color: #9ca3af;
-    }
-
-    .close-btn:hover {
-      background-color: #1f2937;
-      color: #f9fafb;
-    }
-
-    input[type="text"] {
-      background-color: #1f2937;
-      border-color: #374151;
-      color: #f9fafb;
-    }
-
-    input[type="text"]:focus {
-      border-color: #60a5fa;
-      background-color: #182234;
-    }
-
-    #add {
-      background-color: #1f2937;
-      border-color: #374151;
-      color: #e5e7eb;
-    }
-
-    #add:hover {
-      background-color: #374151;
-      color: #ffffff;
-    }
-
-    li.ws-item {
-      color: #d1d5db;
-    }
-
-    li.ws-item:hover {
-      background-color: #1f2937;
-      color: #f9fafb;
-    }
-
-    li.ws-item.active {
-      background-color: rgba(37, 99, 235, 0.18);
-      color: #93c5fd;
-    }
-
-    li.ws-item.active .ws-dot {
-      background-color: #60a5fa;
-    }
-
-    .ws-count {
-      background-color: #1f2937;
-      color: #9ca3af;
-    }
-
-    li.ws-item.active .ws-count {
-      background-color: rgba(59, 130, 246, 0.25);
-      color: #93c5fd;
-    }
-
-    .ws-action-btn {
-      color: #9ca3af;
-    }
-
-    .ws-action-btn:hover {
-      background-color: #374151;
-      color: #f9fafb;
     }
   }
 </style>

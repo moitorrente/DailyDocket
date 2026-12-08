@@ -12,104 +12,13 @@ class PreferencesModal extends HTMLElement {
     };
 
     shadowRoot.innerHTML = `<style>
-  * {
-    box-sizing: border-box;
-  }
-
-  .modal {
-    position: fixed;
-    z-index: 9999;
-    inset: 0;
-    width: 100%;
-    height: 100dvh;
-    padding: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background-color: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-  }
+  ${MODAL_BASE_CSS}
 
   .modal-content {
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 16px;
-    width: 100%;
     max-width: 460px;
-    max-height: 85dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
-    animation: modal-in 0.18s ease-out;
-  }
-
-  @keyframes modal-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  .sheet-handle {
-    display: none;
-    width: 38px;
-    height: 4px;
-    border-radius: 999px;
-    background-color: #d1d5db;
-    margin: 10px auto 2px auto;
-    flex-shrink: 0;
-  }
-
-  .modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 20px 14px 20px;
-    border-bottom: 1px solid #f1f5f9;
-  }
-
-  .modal-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 16px;
-    font-weight: 600;
-    color: #111827;
-  }
-
-  .close-btn {
-    color: #6b7280;
-    cursor: pointer;
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    border: none;
-    background: transparent;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.15s ease, color 0.15s ease;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .close-btn:hover {
-    background-color: #f3f4f6;
-    color: #111827;
   }
 
   .modal-body {
-    padding: 16px 20px 20px 20px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
     gap: 18px;
   }
 
@@ -118,7 +27,7 @@ class PreferencesModal extends HTMLElement {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #9ca3af;
+    color: var(--text-muted, #6b7280);
     margin-bottom: 8px;
   }
 
@@ -151,12 +60,12 @@ class PreferencesModal extends HTMLElement {
   .pref-label {
     font-size: 14px;
     font-weight: 500;
-    color: #1f2937;
+    color: var(--text-primary, #111827);
   }
 
   .pref-desc {
     font-size: 12px;
-    color: #6b7280;
+    color: var(--text-muted, #6b7280);
   }
 
   .segmented {
@@ -164,9 +73,9 @@ class PreferencesModal extends HTMLElement {
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
     padding: 4px;
-    border-radius: 10px;
-    background-color: #f3f4f6;
-    border: 1px solid #e5e7eb;
+    border-radius: var(--radius-md, 10px);
+    background-color: var(--surface-subtle, #f3f4f6);
+    border: 1px solid var(--border-color, #e5e7eb);
   }
 
   .segmented.two-cols {
@@ -181,9 +90,9 @@ class PreferencesModal extends HTMLElement {
     min-height: 36px;
     padding: 6px 10px;
     border: none;
-    border-radius: 7px;
+    border-radius: var(--radius-sm, 8px);
     background: transparent;
-    color: #4b5563;
+    color: var(--text-muted, #6b7280);
     font-family: inherit;
     font-size: 13px;
     font-weight: 500;
@@ -194,9 +103,9 @@ class PreferencesModal extends HTMLElement {
   }
 
   .seg-btn.active {
-    background-color: #ffffff;
-    color: #111827;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    background-color: var(--surface-card, #ffffff);
+    color: var(--text-primary, #111827);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   }
 
   /* Toggle switch */
@@ -218,7 +127,7 @@ class PreferencesModal extends HTMLElement {
     position: absolute;
     cursor: pointer;
     inset: 0;
-    background-color: #d1d5db;
+    background-color: var(--border-color, #d1d5db);
     transition: background-color 0.2s ease;
     border-radius: 999px;
   }
@@ -237,7 +146,7 @@ class PreferencesModal extends HTMLElement {
   }
 
   .switch input:checked + .slider {
-    background-color: #2563eb;
+    background-color: var(--accent, #2563eb);
   }
 
   .switch input:checked + .slider::before {
@@ -246,7 +155,7 @@ class PreferencesModal extends HTMLElement {
 
   .divider {
     border: none;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--border-subtle, #f1f5f9);
     margin: 0;
   }
 
@@ -264,10 +173,10 @@ class PreferencesModal extends HTMLElement {
     gap: 6px;
     min-height: 60px;
     padding: 10px 8px;
-    border-radius: 10px;
-    border: 1px solid #e5e7eb;
-    background-color: #f9fafb;
-    color: #374151;
+    border-radius: var(--radius-md, 10px);
+    border: 1px solid var(--border-color, #e5e7eb);
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-secondary, #374151);
     font-family: inherit;
     font-size: 12px;
     font-weight: 500;
@@ -278,128 +187,18 @@ class PreferencesModal extends HTMLElement {
   }
 
   .action-btn:hover {
-    background-color: #e5e7eb;
-    color: #111827;
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
   }
 
   @media (prefers-color-scheme: dark) {
-    .modal {
-      background-color: rgba(0, 0, 0, 0.6);
-    }
-
-    .modal-content {
-      background-color: #111827;
-      border-color: #374151;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
-    }
-
-    .sheet-handle {
-      background-color: #4b5563;
-    }
-
-    .modal-header {
-      border-bottom-color: #1f2937;
-    }
-
-    .modal-title {
-      color: #f9fafb;
-    }
-
-    .close-btn {
-      color: #9ca3af;
-    }
-
-    .close-btn:hover {
-      background-color: #1f2937;
-      color: #f9fafb;
-    }
-
-    .pref-label {
-      color: #f3f4f6;
-    }
-
-    .pref-desc {
-      color: #9ca3af;
-    }
-
-    .segmented {
-      background-color: #1f2937;
-      border-color: #374151;
-    }
-
-    .seg-btn {
-      color: #9ca3af;
-    }
-
     .seg-btn.active {
-      background-color: #374151;
-      color: #f9fafb;
+      background-color: var(--surface-hover, #374151);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-    }
-
-    .slider {
-      background-color: #374151;
-    }
-
-    .switch input:checked + .slider {
-      background-color: #3b82f6;
-    }
-
-    .divider {
-      border-top-color: #1f2937;
-    }
-
-    .action-btn {
-      background-color: #1f2937;
-      border-color: #374151;
-      color: #e5e7eb;
-    }
-
-    .action-btn:hover {
-      background-color: #374151;
-      color: #ffffff;
     }
   }
 
   @media (max-width: 768px) {
-    .modal {
-      padding: 0;
-      align-items: flex-end;
-    }
-
-    .modal-content {
-      max-width: 100%;
-      width: 100%;
-      max-height: 90dvh;
-      border-radius: 20px 20px 0 0;
-      border-bottom: none;
-      border-left: none;
-      border-right: none;
-      padding-bottom: env(safe-area-inset-bottom);
-      animation: sheet-in 0.2s ease-out;
-    }
-
-    @keyframes sheet-in {
-      from {
-        transform: translateY(100%);
-      }
-      to {
-        transform: translateY(0);
-      }
-    }
-
-    .sheet-handle {
-      display: block;
-    }
-
-    .modal-header {
-      padding: 12px 16px;
-    }
-
-    .modal-body {
-      padding: 14px 16px 20px 16px;
-    }
-
     .seg-btn {
       min-height: 40px;
     }
@@ -416,11 +215,7 @@ class PreferencesModal extends HTMLElement {
         </svg>
         Preferencias
       </div>
-      <button class="close-btn" type="button" aria-label="Cerrar" title="Cerrar (Esc)">
-        <svg width="16" height="16" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M11.7816 4.03157C12.0062 3.80702 12.0062 3.44295 11.7816 3.2184C11.5571 2.99385 11.193 2.99385 10.9685 3.2184L7.50005 6.68682L4.03164 3.2184C3.80708 2.99385 3.44301 2.99385 3.21846 3.2184C2.99391 3.44295 2.99391 3.80702 3.21846 4.03157L6.68688 7.49999L3.21846 10.9684C2.99391 11.193 2.99391 11.557 3.21846 11.7816C3.44301 12.0061 3.80708 12.0061 4.03164 11.7816L7.50005 8.31316L10.9685 11.7816C11.193 12.0061 11.5571 12.0061 11.7816 11.7816C12.0062 11.557 12.0062 11.193 11.7816 10.9684L8.31322 7.49999L11.7816 4.03157Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
-        </svg>
-      </button>
+      <button class="close-btn" type="button" aria-label="Cerrar" title="Cerrar (Esc)">${ICONS.close(16)}</button>
     </div>
 
     <div class="modal-body">

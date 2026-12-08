@@ -5,29 +5,31 @@ class OverlayComponent extends HTMLElement {
         // Crear el shadow DOM y agregar el contenido HTML y CSS
         const shadow = this.attachShadow({ mode: "open" });
         shadow.innerHTML = `<style>
-    /* Estilos CSS */
     .wrapper {
-        background-color: #f3f4f6;
-        color: #4b5563;
-        padding-left: 30px;
-        padding-right: 30px;
-        padding: 5px;
-        padding-top: 5px;
-        border-radius: 5px;
-        margin-top: 5px;
-        font-size: small;
+        background-color: var(--surface-card, #ffffff);
+        border: 1px solid var(--border-color, #e5e7eb);
+        color: var(--text-secondary, #374151);
+        padding: 10px 14px;
+        border-radius: var(--radius-md, 10px);
+        margin-top: 6px;
+        font-family: var(--font-family, sans-serif);
+        font-size: 13px;
         font-weight: 600;
+        box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
     }
 
     .container {
+        position: relative;
         display: flex;
-        color: #374151;
-        background-color: #e5e7eb;
+        color: var(--text-primary, #111827);
+        background-color: var(--surface-subtle, #f3f4f6);
+        border: 1px solid var(--border-subtle, #f1f5f9);
         align-items: center;
         justify-content: space-around;
-        padding: 0px;
-        border-radius: 5px;
-        margin-top: 5px;
+        padding: 0;
+        border-radius: var(--radius-sm, 8px);
+        margin-top: 8px;
+        overflow: hidden;
     }
 
     .card {
@@ -35,95 +37,65 @@ class OverlayComponent extends HTMLElement {
         text-align: center;
         flex-direction: column;
         align-items: center;
-        padding: 10px;
-        padding-top: 20px;
-        gap: 15px;
+        padding: 16px 12px 12px 12px;
+        gap: 10px;
         width: 100%;
         height: 100%;
+        transition: background-color 0.15s ease;
     }
 
     .separator {
         position: absolute;
-        background-color: #e5e7eb;
+        background-color: var(--surface-subtle, #f3f4f6);
         left: 50%;
-        border-radius: 3px;
+        border-radius: 999px;
         display: flex;
         align-items: center;
+        justify-content: center;
         transform: translateX(-50%);
-        height: 40px;
-        color: #9ca3af;
+        width: 24px;
+        height: 24px;
+        color: var(--text-muted, #6b7280);
     }
 
     .pill {
-        font-size: 8px;
-        color: #4b5563;
-        background-color: #f3f4f6;
-        padding: 5px;
-        padding-top: 2px;
-        padding-bottom: 2px;
-        border-radius: 3px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted, #6b7280);
+        background-color: var(--surface-card, #ffffff);
+        border: 1px solid var(--border-color, #e5e7eb);
+        padding: 2px 8px;
+        border-radius: 999px;
     }
 
     .border-right {
-        border-right: 1px solid #d1d5db;
+        border-right: 1px solid var(--border-color, #e5e7eb);
     }
 
     .title {
-        margin-left: 10px;
+        margin-left: 2px;
+        color: var(--text-primary, #111827);
     }
 
     .output-card:hover {
         cursor: pointer;
-        border-radius: 0 5px 5px 0;
-        background-color: #d1d5db;
+        background-color: var(--surface-hover, #e5e7eb);
     }
 
     .icon {
-        color: #9ca3af;
         font-size: 10px;
-        background-color: #6b7280;
-        color: #f9fafb;
-        padding: 3px;
-        width: 10px;
-        height: 10px;
-        border-radius: 3px;
-        display: flex;
+        background-color: var(--text-muted, #6b7280);
+        color: #ffffff;
+        padding: 4px;
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-    }
-
-    @media (prefers-color-scheme: dark) {
-        .wrapper {
-            background-color: #374151;
-            color: #f3f4f6;
-        }
-
-        .container {
-            color: #f3f4f6;
-            background-color: #1f2937;
-        }
-
-        .border-right {
-            border-right: 1px solid #374151;
-        }
-
-        .pill {
-            color: #d1d5db;
-            background-color: #374151;
-        }
-
-        .separator {
-            position: absolute;
-            background-color: #1f2937;
-            left: 50%;
-            transform: translateX(-50%);
-            color: #f3f4f6;
-        }
-
-        .output-card:hover {
-            background-color: #111827;
-        }
-
+        box-sizing: border-box;
     }
 </style>
 <div class="wrapper">

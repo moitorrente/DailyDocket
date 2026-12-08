@@ -8,66 +8,69 @@ class ToastComponent extends HTMLElement {
         template.innerHTML = `<style>
     .toast {
         position: fixed;
-        top: 0px;
+        top: calc(12px + env(safe-area-inset-top));
         left: 50%;
         transform: translateX(-50%);
         max-width: 450px;
-        width: 100%;
-        /* Esto hace que el div ocupe todo el ancho horizontal disponible */
+        width: calc(100% - 24px);
+        z-index: 10000;
+        pointer-events: none;
         text-align: center;
         margin: auto;
         display: flex;
         align-items: center;
         justify-content: center;
-        animation: slide-up .3s ease-in;
+        font-family: var(--font-family, sans-serif);
+        animation: slide-up .22s ease-out;
     }
 
     @keyframes slide-up {
         0% {
-            transform: translate(-50%, -100%);
+            opacity: 0;
+            transform: translate(-50%, -120%);
         }
 
         100% {
+            opacity: 1;
             transform: translate(-50%, 0);
         }
     }
 
     .toast_message {
-        color: #6b7280;
-        padding: 8px;
-        padding-right: 12px;
-        padding-left: 12px;
+        pointer-events: auto;
+        color: var(--text-primary, #111827);
+        padding: 10px 14px;
         align-items: center;
         display: flex;
         gap: 10px;
-
-
-        background-color: #f9fafb;
-        border: 1px solid #d1d5db;
-        font-size: small;
-        border-radius: 8px;
-        box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+        background-color: var(--surface-card, #ffffff);
+        border: 1px solid var(--border-color, #e5e7eb);
+        font-size: 13px;
+        font-weight: 500;
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
     }
 
     .toast_text {
-        font-size: small;
+        font-size: 13px;
     }
 
     .toast_close {
         cursor: pointer;
-        color: #9ca3af;
-        padding: 2px;
-        border-radius: 5px;
-        transition: background-color .4s ease, color .4s ease;
+        color: var(--text-muted, #6b7280);
+        padding: 3px;
+        border-radius: var(--radius-sm, 8px);
+        flex-shrink: 0;
+        transition: background-color .15s ease, color .15s ease;
     }
 
     .toast_close:hover {
-        color: #6b7280;
-        background-color: #d1d5db;
+        color: var(--text-primary, #111827);
+        background-color: var(--surface-subtle, #f3f4f6);
     }
 
     .hidden {
-        animation: slide-down .5s ease-out;
+        animation: slide-down .3s ease-out;
     }
 
     .hide {
@@ -76,29 +79,13 @@ class ToastComponent extends HTMLElement {
 
     @keyframes slide-down {
         0% {
+            opacity: 1;
             transform: translate(-50%, 0);
         }
 
         100% {
-            transform: translate(-50%, -100%);
-        }
-    }
-
-    @media (prefers-color-scheme: dark) {
-        .toast_message {
-            color: #f9fafb;
-            background-color: #1f2937;
-            border: 1px solid #4b5563;
-        }
-
-        .toast_close {
-            color: #9ca3af;
-            transition: background-color .4s ease, color .4s ease;
-        }
-
-        .toast_close:hover {
-            color: #9ca3af;
-            background-color: #6b7280;
+            opacity: 0;
+            transform: translate(-50%, -120%);
         }
     }
 </style>

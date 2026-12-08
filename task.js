@@ -5,29 +5,17 @@ class TaskList extends HTMLElement {
 
     const template = `<style>
   :host {
-    --bg-color: #f8fafc;
-    --gray-50: #f9fafb;
-    --gray-100: #f3f4f6;
-    --gray-200: #e5e7eb;
-    --gray-300: #d1d5db;
-    --gray-400: #9ca3af;
-    --gray-500: #6b7280;
-    --gray-600: #4b5563;
-    --gray-700: #374151;
-    --gray-800: #1f2937;
-    --gray-900: #111827;
     box-sizing: border-box;
   }
-  
 
   .task {
     display: flex;
     align-items: center;
     gap: .5rem;
-    border-radius: 5px;
-    padding: 0 .5rem 0 .5rem;
-    transition: background-color 0.4s ease;
-    background-color: var(--bg-color);
+    border-radius: var(--radius-sm, 8px);
+    padding: 2px .5rem;
+    transition: background-color 0.2s ease;
+    background-color: var(--surface-page, #f8fafc);
     position: relative;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -36,33 +24,29 @@ class TaskList extends HTMLElement {
   .task::before {
     content: "";
     position: absolute;
-    left: 5%;
+    left: 2%;
     top: -1px;
-    bottom: 0px;
     height: 1px;
-    width: 90%;
-    z-index: 9;
-    /* or 100px */
-    border-bottom: 1px solid var(--gray-100);
+    width: 96%;
+    z-index: 1;
+    border-bottom: 1px solid var(--border-subtle, #f1f5f9);
   }
 
-  /* estilos para el texto */
   .task-text {
-    color: var(--gray-500);
+    color: var(--text-secondary, #374151);
     flex: 1;
-    font-size: var(--task-font-size, medium);
-    padding: .5rem 0 .5rem 0;
+    font-size: var(--task-font-size, 1rem);
+    padding: .5rem 0;
     word-wrap: break-word;
     min-width: 0;
   }
 
-  /* estilos para la fecha */
   .task-date {
     opacity: 0;
-    font-size: xx-small;
-    color: var(--gray-500);
+    font-size: 11px;
+    color: var(--text-muted, #6b7280);
     white-space: nowrap;
-    transition: opacity 0.25s ease;
+    transition: opacity 0.2s ease;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -70,7 +54,7 @@ class TaskList extends HTMLElement {
   }
 
   .task:hover {
-    background-color: var(--gray-100);
+    background-color: var(--surface-subtle, #f3f4f6);
   }
 
   @media (hover: hover) {
@@ -85,14 +69,10 @@ class TaskList extends HTMLElement {
     }
   }
 
-
-
   input[type="checkbox"] {
     display: none;
-    /* ocultar el checkbox real */
   }
 
-  /* estilo del label que lo sustituye */
   label[for="myCheckbox"] {
     display: inline-flex;
     align-items: center;
@@ -109,31 +89,30 @@ class TaskList extends HTMLElement {
   label[for="myCheckbox"]::after {
     content: "";
     display: block;
-    width: 16px;
-    height: 16px;
-    background-color: var(--gray-50);
+    width: 17px;
+    height: 17px;
+    background-color: var(--surface-card, #ffffff);
     border-radius: 5px;
-    border: 1px solid var(--gray-300);
-    box-shadow: 0px 1px 2px rgb(0 0 0 / 10%);
+    border: 1.5px solid var(--border-color, #d1d5db);
     box-sizing: border-box;
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    transition: border 0.2s ease;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
   }
 
   label[for="myCheckbox"]:hover::after {
-    border: 1px solid var(--gray-400);
+    border-color: var(--accent, #2563eb);
   }
 
   input[type="checkbox"]:checked+label::after {
-    background-color: var(--gray-400);
-    border: 1px solid var(--gray-400);
+    background-color: var(--text-muted, #6b7280);
+    border-color: var(--text-muted, #6b7280);
     background-image: url("check.svg");
   }
 
   input[type="checkbox"]:checked:hover+label::after {
-    border: 1px solid var(--gray-500);
+    border-color: var(--text-secondary, #374151);
     background-image: url("check.svg");
   }
 
@@ -146,21 +125,21 @@ class TaskList extends HTMLElement {
     height: 32px;
     padding: 0;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-sm, 8px);
     background: transparent;
-    color: var(--gray-500);
+    color: var(--text-muted, #6b7280);
     font-size: 18px;
     line-height: 1;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    transition: opacity 0.2s ease, background-color 0.15s ease, color 0.15s ease;
   }
 
   .task-menu-btn:hover,
   .task-menu-btn:focus-visible {
-    background-color: var(--gray-200);
-    color: var(--gray-700);
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
   }
 
   @media (hover: hover) {
@@ -184,28 +163,28 @@ class TaskList extends HTMLElement {
     }
   }
 
-
+  .task-priority {
+    color: var(--text-secondary, #374151);
+  }
 
   .task-status {
     display: flex;
     justify-content: center;
-    outline: 1px solid var(--gray-200);
-    color: var(--gray-400);
-    font-size: 9px;
-    font-weight: 400;
+    border: 1px solid var(--border-color, #e5e7eb);
+    color: var(--text-muted, #6b7280);
+    font-size: 10px;
+    font-weight: 500;
     align-items: center;
     gap: 4px;
-    height: 15px;
-    padding: 0px 6px 1px 4px;
+    height: 20px;
+    padding: 0 7px 0 5px;
     flex-shrink: 0;
-    border-radius: 25px;
-    flex-basis: 5%;
-    background-color: var(--bg-color);
+    border-radius: 999px;
+    background-color: var(--surface-subtle, #f3f4f6);
   }
 
   .task-status-desc {
-    height: 10px;
-    line-height: 10px;
+    line-height: 1;
     display: flex;
     align-items: center;
   }
@@ -214,99 +193,13 @@ class TaskList extends HTMLElement {
     width: 6px;
     height: 6px;
     flex-shrink: 0;
-    flex-grow: 0;
     border-radius: 50%;
   }
 
-  .yellow {
-    background: #facc15;
-  }
-
-  .green {
-    background: #16a34a;
-  }
-
-  .red {
-    background: #ef4444;
-  }
-  .blue {
-    background: #2563eb;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :host {
-      --bg-color: #f8fafc;
-      --gray-50: #f9fafb;
-      --gray-100: #f3f4f6;
-      --gray-200: #e5e7eb;
-      --gray-300: #d1d5db;
-      --gray-400: #9ca3af;
-      --gray-500: #6b7280;
-      --gray-600: #4b5563;
-      --gray-700: #374151;
-      --gray-800: #1f2937;
-      --gray-900: #111827;
-    }
-
-    .task::before {
-      border-bottom: 1px solid var(--gray-800);
-    }
-
-    .task {
-      background-color: var(--gray-900);
-    }
-
-    .task:hover {
-      background-color: var(--gray-800);
-    }
-
-    .task::before:hover {
-      border-bottom: 1px solid blue;
-    }
-
-    .task-text {
-      /* box-shadow: inset 0px 1px 0px var(--gray-800); */
-      color: var(--gray-100);
-    }
-
-    .task-date {
-      color: var(--gray-100);
-    }
-
-    .task-status {
-      outline: 1px solid var(--gray-700);
-      color: var(--gray-400);
-      background-color: var(--gray-800);
-    }
-
-    .task-priority {
-      color: var(--gray-200);
-    }
-
-    input[type="checkbox"]+label::after {
-      background-color: var(--gray-600);
-      border: 1px solid var(--gray-600);
-    }
-
-    input[type="checkbox"]:checked+label::after {
-      background-color: var(--gray-600);
-      border: 1px solid var(--gray-600);
-    }
-
-    input[type="checkbox"]:checked:hover+label::after {
-      border: 1px solid var(--gray-500);
-    }
-
-    .task-menu-btn {
-      color: var(--gray-400);
-    }
-
-    .task-menu-btn:hover,
-    .task-menu-btn:focus-visible {
-      background-color: var(--gray-700);
-      color: var(--gray-100);
-    }
-  }
+  .yellow { background: #eab308; }
+  .green { background: #16a34a; }
+  .red { background: #ef4444; }
+  .blue { background: #2563eb; }
 </style>
 
 <div class="task" id="">

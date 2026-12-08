@@ -7,39 +7,47 @@ class AlertComponent extends HTMLElement {
     align-items: center;
     position: relative;
     cursor: pointer;
+    font-family: var(--font-family, sans-serif);
   }
 
   .alert-wrapper {
     position: relative;
     min-width: 36px;
     min-height: 36px;
+    border-radius: 999px;
     display: flex;
     align-items: center;
     justify-content: center;
+    color: var(--text-secondary, #374151);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .alert-wrapper:hover {
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-primary, #111827);
   }
 
   svg {
     width: 18px;
     height: 18px;
-    fill: #4b5563;
   }
 
   .tooltip {
     position: absolute;
-    top: 100%;
+    top: calc(100% + 6px);
     right: 0;
     left: auto;
-    transform: none;
     width: 280px;
     max-width: calc(100vw - 24px);
     z-index: 1000;
     box-sizing: border-box;
-    padding: .8rem;
-    background-color: #f9fafb;
-    border: 1px solid #d1d5db;
-    color: #374151;
-    font-size: 0.7rem;
-    border-radius: 0.2rem;
+    padding: 12px 14px;
+    background-color: var(--surface-card, #ffffff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
+    color: var(--text-secondary, #374151);
+    font-size: 13px;
+    border-radius: var(--radius-md, 10px);
     display: none;
   }
 
@@ -52,45 +60,23 @@ class AlertComponent extends HTMLElement {
       display: block;
     }
   }
-  
+
   .counter {
     position: absolute;
     top: 2px;
     right: 2px;
-    background-color: #1e3a8a;
-    color: #e5e7eb;
-    font-size: 8px;
-    font-weight: 800;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
+    background-color: var(--accent, #2563eb);
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 999px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: bold;
-  }
-
-
-  @media (prefers-color-scheme: dark) {
-    .counter {
-      background-color: #e5e7eb;
-      color: #1f2937;
-    }
-
-    svg {
-      fill: #e5e7eb;
-    }
-
-    svg:hover{
-        fill: #f9fafb;
-    }
-
-    .tooltip {
-        background-color: #111827;
-        border: 1px solid #4b5563;
-        color: #f3f4f6;
-    }
-
+    box-sizing: border-box;
   }
 </style>
 <div class="alert-wrapper">

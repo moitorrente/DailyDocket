@@ -54,56 +54,57 @@ class PopUpInfo extends HTMLElement {
 position: relative;
 display: flex;
 align-items: center;
+font-family: var(--font-family, sans-serif);
 }
 
-.wrapper:hover{
+.wrapper:hover {
 cursor: pointer;
 }
 
-
-.red{
-color: #dc2626;
+.red {
+color: var(--danger, #dc2626);
 }
 
-.orange{
-color: #fb923c;
+.orange {
+color: #f59e0b;
 }
-
 
 .info {
-font-size: 0.5rem;
-width: 110px;
+font-size: 11px;
+width: 130px;
 max-width: 180px;
 display: none;
-background-color: #f9fafb;
-border: 1px solid #d1d5db;
-padding: 6px;
-border-radius: 4px;
+background-color: var(--surface-card, #ffffff);
+border: 1px solid var(--border-color, #e5e7eb);
+color: var(--text-secondary, #374151);
+box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
+padding: 8px 10px;
+border-radius: var(--radius-sm, 8px);
 opacity: 0;
-transition: 0.3s all;
+transition: opacity 0.15s ease;
 position: absolute;
-bottom: 15px;
-left: -95px;
+bottom: 20px;
+left: -105px;
 z-index: 113;
 box-sizing: border-box;
 }
 
-.icon{
+.icon {
 display: flex;
 align-items: center;
+color: var(--text-muted, #6b7280);
+transition: color 0.15s ease;
 }
 
 .due-translated {
-color: #374151;
+color: var(--text-primary, #111827);
 font-weight: 500;
-margin-top: 5px;
+margin-top: 4px;
 }
 
-.icon:hover{
-color: #4b5563;
-font-weight: 500;
+.icon:hover {
+color: var(--text-primary, #111827);
 }
-
 
 @media (hover: hover) {
 .icon:hover + .info, .icon:focus + .info {
@@ -117,38 +118,16 @@ opacity: 1;
 display: inline-block;
 }
 
-.icon.red:hover{
-color: #b91c1c;
-
-}
-.icon.orange:hover{
-color: #ea580c;
+.icon.red:hover {
+color: var(--danger, #ef4444);
 }
 
-@media (prefers-color-scheme: dark) {
-.info {
-background-color: #111827;
-border: 1px solid #4b5563;
-}
-.due-translated {
-color: #f3f4f6;
-}
-.icon:hover{
-color: #f3f4f6;
+.icon.orange:hover {
+color: #d97706;
 }
 
-.icon.red:hover{
-color: #f87171;
-
-}
-.icon.orange:hover{
-color: #fdba74;
-}
-
-.priority-icon{
-    color: #f3f4f6; 
-}
-
+.priority-icon {
+color: var(--text-secondary, #374151);
 }`;
         this.info = info;
         this.handleOutsideClick = (e) => {

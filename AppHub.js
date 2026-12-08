@@ -95,74 +95,16 @@ class AppHub extends HTMLElement {
     // Crear el estilo para los botones
     const style = `
         <style>
+          ${MODAL_BASE_CSS}
 
-        .modal {
-            display: flex;
-            position: fixed;
-            z-index: 999;
-            inset: 0;
-            width: 100%;
-            height: 100dvh;
-            padding: 16px;
-            box-sizing: border-box;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            background-color: rgba(15, 23, 42, 0.45);
-            backdrop-filter: blur(4px);
-          }
-        
           .modal-content {
-            align-items: center;
-            background-color: #f3f4f6;
-            border: 1px solid #9ca3af;
-            margin: 0;
-            padding: 16px;
-            border-radius: 16px;
-            width: 100%;
-            max-width: 410px;
-            height: auto;
-            max-height: 85dvh;
-            overflow-y: auto;
-            box-sizing: border-box;
-          }
-
-          .sheet-handle {
-            display: none;
-            width: 38px;
-            height: 4px;
-            border-radius: 999px;
-            background-color: #cbd5e1;
-            margin: 0 auto 12px auto;
+            max-width: 420px;
           }
 
           .grid-container {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(30%, 1fr)); /* Columnas de ancho flexible */
-            grid-auto-rows: minmax(100px, auto); /* Ajusta la altura de las filas según su contenido, con un mínimo de 100px */
-            gap: 15px; /* Agrega un espacio de 20px entre las celdas */
-          }
-          
-          .grid-item {
-            border-radius: 5px;
-            padding-bottom: 100%; /* Establece una relación de aspecto cuadrada */
-          }
-        
-          .modal-title {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-grow: 1;
-            font-size: medium;
-            font-weight: 500;
-            color: #6b7280;
-            margin-left: 10px;
-            margin-bottom: 10px;
-          }
-        
-          .modal-title-container {
-            display: flex;
-            align-items: center;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
           }
 
           .button {
@@ -170,87 +112,34 @@ class AppHub extends HTMLElement {
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            background-color: #e5e7eb;
-            border: none;
-            font-size: 11px;
-            line-height: 18px;
-            color: #374151;
-            border-radius: 10px;
+            gap: 8px;
+            background-color: var(--surface-subtle, #f3f4f6);
+            border: 1px solid var(--border-color, #e5e7eb);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.3;
+            color: var(--text-secondary, #374151);
+            border-radius: var(--radius-md, 10px);
             cursor: pointer;
             outline: none;
-            padding: 16px 12px;
+            padding: 14px 10px;
             min-height: 84px;
-            box-sizing: border-box;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
           }
-          
-          .button:focus,
+
+          .button:focus-visible,
           .button:hover {
-            background-color: #6b7280;
-            color: #e5e7eb;
+            background-color: var(--surface-hover, #e5e7eb);
+            color: var(--text-primary, #111827);
           }
-          
+
           .button svg {
-            width: 24px;
-            height: 24px;
-          }
-
-          @keyframes sheetUp {
-            from {
-              transform: translateY(24px);
-              opacity: 0.9;
-            }
-            to {
-              transform: translateY(0);
-              opacity: 1;
-            }
-          }
-
-          @media (max-width: 768px) {
-            .modal {
-              padding: 0;
-              align-items: flex-end;
-            }
-
-            .modal-content {
-              max-width: 100%;
-              width: 100%;
-              margin: 0;
-              max-height: 88dvh;
-              overflow-y: auto;
-              border-radius: 20px 20px 0 0;
-              padding-bottom: calc(16px + env(safe-area-inset-bottom));
-              animation: sheetUp 0.2s ease-out;
-            }
-
-            .sheet-handle {
-              display: block;
-            }
-          }
-
-          @media (prefers-color-scheme: dark) {
-            .modal-content {
-                background-color: #111827;
-                border: 1px solid #4b5563;
-              }
-
-              .sheet-handle {
-                background-color: #475569;
-              }
-
-              .modal-title {
-                color: #e5e7eb;
-              }
-
-              .button{
-                background-color: #1f2937;
-                color: #f9fafb;
-              }
-
-              .button:focus,
-              .button:hover {
-                background-color: #374151;
-              }
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
           }
         </style>
       `;
@@ -258,7 +147,7 @@ class AppHub extends HTMLElement {
     // Crear los botones con los iconos y los nombres de las aplicaciones
     const buttons = appList.map((app, index) => {
       const button = `
-          <button class="button grid-element" tabindex="${index + 1}">
+          <button type="button" class="button grid-element" tabindex="${index + 1}">
               ${app.icon}
             <div>${app.name}</div>
           </button>
@@ -271,34 +160,35 @@ class AppHub extends HTMLElement {
 <div class="modal">
   <div class="modal-content">
     <div class="sheet-handle"></div>
-    <div class="modal-title-container">
+    <div class="modal-header">
       <div class="modal-title">
-        <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
             d="M4.75 8L12 4.75L19.25 8L12 11.25L4.75 8Z"></path>
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
             d="M4.75 16L12 19.25L19.25 16"></path>
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.25 8V16">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M19.25 8V16">
           </path>
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.75 8V16">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4.75 8V16">
           </path>
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 11.5V19">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 11.5V19">
           </path>
         </svg>
-
         App hub
       </div>
+      <button class="close-btn" type="button" aria-label="Cerrar" title="Cerrar (Esc)">${ICONS.close(16)}</button>
     </div>
-
-    <div class="grid-container">
-      ${buttons.join('')}
+    <div class="modal-body">
+      <div class="grid-container">
+        ${buttons.join('')}
+      </div>
     </div>
-
   </div>
 </div>`;
 
     // Añadir el evento click a cada botón
     const modal = shadowRoot.querySelector(".modal");
+    shadowRoot.querySelector(".close-btn").addEventListener("click", () => this.closeModal());
     appList.forEach((app, index) => {
       const button = modal.querySelector(`.button:nth-of-type(${index + 1})`);
       button.addEventListener("click", () => {

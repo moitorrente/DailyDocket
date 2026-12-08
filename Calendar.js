@@ -18,115 +18,102 @@ class MyCalendar extends HTMLElement {
 
     const style = `:host {
   display: block;
-  font-family: sans-serif;
+  width: 100%;
+  font-family: var(--font-family, sans-serif);
 }
 
 .calendar {
-  border-radius: 4px;
-  width: 220px;
+  border-radius: var(--radius-md, 10px);
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+  color: var(--text-primary, #111827);
 }
 
 .month-year {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
-  color: #6b7280;
-  font-size: 16px;
+  margin-bottom: 12px;
+  color: var(--text-primary, #111827);
+  font-size: 15px;
+  font-weight: 600;
+}
 
+.nav-arrows {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .prev-month, .next-month {
   cursor: pointer;
-  font-size: 20px;
   user-select: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm, 8px);
+  color: var(--text-muted, #6b7280);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .prev-month:hover, .next-month:hover {
-  color: #374151;
+  background-color: var(--surface-subtle, #f3f4f6);
+  color: var(--text-primary, #111827);
 }
 
 .days-of-week {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  align-items: center;
-  justify-content: center;
   text-align: center;
-  color: #6b7280;
-  font-size: 12px;
-
+  color: var(--text-muted, #6b7280);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 6px;
 }
 
 .days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  justify-content: center;
+  justify-items: center;
   align-items: center;
-  color: #374151;
-  grid-auto-columns: 30px;
-  grid-auto-rows: 30px;
+  gap: 4px 2px;
+  color: var(--text-secondary, #374151);
 }
 
 .day {
-  height: 24px;
-  line-height: 24px;
-  width: 24px;
-  margin: 2px;
+  height: 32px;
+  line-height: 32px;
+  width: 32px;
   text-align: center;
-  font-size: 12px;
-  border-radius: 50%;
+  font-size: 13px;
+  border-radius: var(--radius-sm, 8px);
+  transition: background-color 0.15s ease, color 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.day:hover {
-  background-color: #4b5563;
-  color: #f3f4f6;
+.day[data-date]:hover {
+  background-color: var(--surface-hover, #e5e7eb);
+  color: var(--text-primary, #111827);
   cursor: pointer;
 }
 
 .today {
-  background-color: #e5e7eb;
-  color: #6b7280;
+  background-color: var(--accent-soft, #eff6ff);
+  color: var(--accent, #2563eb);
+  font-weight: 600;
 }
 
 hr {
-  border: 1px solid #e5e7eb;
-}
-
-@media (prefers-color-scheme: dark) {
-
-  .calendar {
-    background-color: #111827;
-    color: #f3f4f6;
-  }
-
-  .month-year {
-    color: #e5e7eb;
-  }
-
-  .days-of-week {
-    color: #e5e7eb;
-  }
-
-  .days {
-    color: #f3f4f6;
-  }
-
-  hr {
-    border: 1px solid #374151;
-  }
-
-  .prev-month, .next-month {
-    color: #d1d5db;
-  }
-
-  .prev-month:hover, .next-month:hover {
-    color: #f3f4f6;
-  }
-
-  .today {
-    background-color: #374151;
-    color: #d1d5db;
-  }
+  border: none;
+  border-top: 1px solid var(--border-subtle, #f1f5f9);
+  margin: 0 0 8px 0;
 }`;
 
 
@@ -134,7 +121,7 @@ hr {
         <div class="calendar">
           <div class="month-year">
             <div>${monthYear}</div>
-            <div style="display: flex; gap: 15px;">
+            <div class="nav-arrows">
             <div class="prev-month">
             <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.81809 4.18179C8.99383 4.35753 8.99383 4.64245 8.81809 4.81819L6.13629 7.49999L8.81809 10.1818C8.99383 10.3575 8.99383 10.6424 8.81809 10.8182C8.64236 10.9939 8.35743 10.9939 8.1817 10.8182L5.1817 7.81819C5.09731 7.73379 5.0499 7.61933 5.0499 7.49999C5.0499 7.38064 5.09731 7.26618 5.1817 7.18179L8.1817 4.18179C8.35743 4.00605 8.64236 4.00605 8.81809 4.18179Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
             </div>
