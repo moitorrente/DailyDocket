@@ -1173,6 +1173,8 @@ if (localStorage.getItem('clock-visible') === 'true') {
             }
         }
 
+        if (e.cancelable) e.preventDefault();
+
         const clamped = Math.max(0, Math.min(84, dy * 0.6));
         const progress = Math.min(1, dy / THRESHOLD);
         const isReady = dy >= THRESHOLD;
@@ -1187,7 +1189,7 @@ if (localStorage.getItem('clock-visible') === 'true') {
         indicator.style.transition = 'background-color 0.15s ease, color 0.15s ease';
         indicator.style.opacity = String(Math.min(1, progress * 1.15));
         indicator.style.transform = `translate(-50%, ${-20 + clamped * 0.52}px) scale(${0.92 + progress * 0.08})`;
-    }, { passive: true });
+    }, { passive: false });
 
     document.addEventListener('touchend', () => {
         if (!tracking) return;
