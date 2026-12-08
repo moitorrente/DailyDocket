@@ -9,33 +9,46 @@ class CalendarView extends HTMLElement {
     display: none;
     position: fixed;
     z-index: 9999;
-    left: 0;
-    top: 0;
+    inset: 0;
     width: 100%;
-    height: 100%;
+    height: 100dvh;
+    padding: 16px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    background-color: rgba(0, 0, 0, 0.4);
+    background-color: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px);
     color: #4b5563;
-
   }
 
   .modal-title {
     font-size: 14px;
-    margin-bottom: 10px;
+    font-weight: 600;
+    margin-bottom: 0;
   }
 
+  .sheet-handle {
+    display: none;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: #cbd5e1;
+    margin: 0 auto 8px auto;
+  }
 
   .close {
     color: #aaa;
     cursor: pointer;
     padding: 3px;
-    border-radius: 4px;
-    width: 16px;
-    height: 16px;
+    border-radius: 8px;
+    min-width: 36px;
+    min-height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-    align-self: baseline;
+    align-self: center;
+    box-sizing: border-box;
   }
 
   .close:hover,
@@ -48,14 +61,17 @@ class CalendarView extends HTMLElement {
 
   .modal-content {
     background-color: #f9fafb;
-    margin: 10vh auto;
+    margin: 0;
     padding: 20px;
-    border-radius: 6px;
+    border-radius: 16px;
     border: 1px solid #9ca3af;
-    /* width: 80%; */
-    height: 280px;
+    width: 100%;
+    height: auto;
+    max-height: 85dvh;
+    overflow-y: auto;
+    box-sizing: border-box;
     gap: 10px;
-    max-width: 280px;
+    max-width: 320px;
     display: flex;
     flex-direction: column;
   }
@@ -63,8 +79,17 @@ class CalendarView extends HTMLElement {
 
   .modal-title-container {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 8px;
+  }
+
+  custom-calendar {
+    display: flex;
+    justify-content: center;
+    align-self: center;
+    width: 100%;
   }
 
   .modal-body {
@@ -79,9 +104,47 @@ class CalendarView extends HTMLElement {
 
 
 
+  @keyframes sheetUp {
+    from {
+      transform: translateY(24px);
+      opacity: 0.9;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .modal {
+      padding: 0;
+      align-items: flex-end;
+    }
+
+    .modal-content {
+      max-width: 100%;
+      width: 100%;
+      margin: 0;
+      max-height: 88dvh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      animation: sheetUp 0.2s ease-out;
+    }
+
+    .sheet-handle {
+      display: block;
+    }
+  }
+
   @media (prefers-color-scheme: dark) {
     .modal-content {
       background-color: #111827;
+      border: 1px solid #4b5563;
+    }
+
+    .sheet-handle {
+      background-color: #475569;
     }
 
 
@@ -110,6 +173,7 @@ class CalendarView extends HTMLElement {
 
 <div class="modal">
   <div class="modal-content">
+    <div class="sheet-handle"></div>
     <div class="modal-title-container">
       <div class="modal-title">Calendario</div>
       <div class="close">

@@ -5,6 +5,62 @@ let closedTasks = JSON.parse(localStorage.getItem('closedTasks')) || [];
 
 window.isCoarsePointer = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
+window.vibrateFeedback = (pattern = 10) => {
+    if (navigator.vibrate) {
+        try {
+            navigator.vibrate(pattern);
+        } catch (e) {}
+    }
+};
+
+window.DailyDocketInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    window.DailyDocketInstallPrompt = e;
+});
+
+window.triggerInstallPrompt = async () => {
+    const promptEvent = window.DailyDocketInstallPrompt;
+    if (!promptEvent) return false;
+    promptEvent.prompt();
+    const choice = await promptEvent.userChoice.catch(() => ({ outcome: 'dismissed' }));
+    window.DailyDocketInstallPrompt = null;
+    if (choice && choice.outcome === 'accepted') {
+        document.dispatchEvent(new CustomEvent('toast-message', {
+            detail: 'DailyDocket instalada'
+        }));
+        return true;
+    }
+    return false;
+};
+
+window.addEventListener('appinstalled', () => {
+    window.DailyDocketInstallPrompt = null;
+    document.dispatchEvent(new CustomEvent('toast-message', {
+        detail: 'DailyDocket instalada'
+    }));
+});
+
+if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+}
+
+const syncOfflineStatus = (notify = false) => {
+    const isOffline = !navigator.onLine;
+    document.body.classList.toggle('is-offline', isOffline);
+    if (notify) {
+        document.dispatchEvent(new CustomEvent('toast-message', {
+            detail: isOffline
+                ? 'Sin conexión — tus datos se guardan en local'
+                : 'Conexión recuperada'
+        }));
+    }
+};
+syncOfflineStatus(false);
+window.addEventListener('offline', () => syncOfflineStatus(true));
+window.addEventListener('online', () => syncOfflineStatus(true));
+
 window.DailyDocketHistory = (() => {
     const stack = [];
     let ignoringPop = 0;
@@ -291,6 +347,28 @@ if (localStorage.getItem('clock-visible') === 'true') {
         widgetsContainer.appendChild(document.createElement('digital-clock'));
     }
 }
+
+// Manejar accesos directos de PWA (?action=new|calendar|workspaces)
+(() => {
+    const params = new URLSearchParams(window.location.search);
+    const action = params.get('action');
+    if (!action) return;
+
+    requestAnimationFrame(() => {
+        if (action === 'new') {
+            const inputComponent = document.querySelector('input-text');
+            const inputEl = inputComponent?.input || inputComponent?.shadowRoot?.querySelector('input');
+            if (inputEl) inputEl.focus();
+        } else if (action === 'calendar') {
+            document.querySelector('input-text')?.calendar();
+        } else if (action === 'workspaces') {
+            document.querySelector('sidebar-navigation')?.showSidebar();
+        }
+        try {
+            history.replaceState({}, '', window.location.pathname);
+        } catch (e) {}
+    });
+})();
 
 async function copyTextToClipboard(text) {
     if (text === undefined || text === null) return;

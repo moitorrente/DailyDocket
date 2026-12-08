@@ -57,6 +57,14 @@ class AppHub extends HTMLElement {
     </svg>
   `;
 
+    const installIcon = `
+    <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
+      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.75V14.25"></path>
+      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.75 11L12 14.25L15.25 11"></path>
+      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5.75 15.75V17.25C5.75 18.3546 6.64543 19.25 7.75 19.25H16.25C17.3546 19.25 18.25 18.3546 18.25 17.25V15.75"></path>
+    </svg>
+  `;
+
     const input = document.querySelector('input-text');
     const appList = [
       { name: "Workspaces", icon: workspaceIcon, action: () => input.sidebar() },
@@ -68,30 +76,56 @@ class AppHub extends HTMLElement {
       { name: "Texto", icon: textIcon, action: () => input.exportText() },
     ];
 
+    if (window.DailyDocketInstallPrompt) {
+      appList.push({
+        name: "Instalar app",
+        icon: installIcon,
+        action: () => window.triggerInstallPrompt?.(),
+      });
+    }
+
     // Crear el estilo para los botones
     const style = `
         <style>
 
         .modal {
+            display: flex;
             position: fixed;
             z-index: 999;
-            left: 0;
-            top: 0;
+            inset: 0;
             width: 100%;
-            height: 100%;
+            height: 100dvh;
+            padding: 16px;
+            box-sizing: border-box;
+            align-items: center;
+            justify-content: center;
             overflow: hidden;
-            background-color: rgba(0, 0, 0, 0.4);
+            background-color: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
           }
         
           .modal-content {
             align-items: center;
             background-color: #f3f4f6;
             border: 1px solid #9ca3af;
-            margin: 10% auto;
-            padding: 15px;
-            border-radius: 5px;
-            width: 80%;
+            margin: 0;
+            padding: 16px;
+            border-radius: 16px;
+            width: 100%;
             max-width: 410px;
+            height: auto;
+            max-height: 85dvh;
+            overflow-y: auto;
+            box-sizing: border-box;
+          }
+
+          .sheet-handle {
+            display: none;
+            width: 38px;
+            height: 4px;
+            border-radius: 999px;
+            background-color: #cbd5e1;
+            margin: 0 auto 12px auto;
           }
 
           .grid-container {
@@ -124,17 +158,22 @@ class AppHub extends HTMLElement {
           }
 
           .button {
+            display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 6px;
             background-color: #e5e7eb;
             border: none;
-            font-size: 10px;
-            line-height: 20px;
+            font-size: 11px;
+            line-height: 18px;
             color: #374151;
-            border-radius: 5px;
+            border-radius: 10px;
             cursor: pointer;
             outline: none;
-            padding: 20px;
+            padding: 16px 12px;
+            min-height: 84px;
+            box-sizing: border-box;
           }
           
           .button:focus,
@@ -148,10 +187,47 @@ class AppHub extends HTMLElement {
             height: 24px;
           }
 
+          @keyframes sheetUp {
+            from {
+              transform: translateY(24px);
+              opacity: 0.9;
+            }
+            to {
+              transform: translateY(0);
+              opacity: 1;
+            }
+          }
+
+          @media (max-width: 768px) {
+            .modal {
+              padding: 0;
+              align-items: flex-end;
+            }
+
+            .modal-content {
+              max-width: 100%;
+              width: 100%;
+              margin: 0;
+              max-height: 88dvh;
+              overflow-y: auto;
+              border-radius: 20px 20px 0 0;
+              padding-bottom: calc(16px + env(safe-area-inset-bottom));
+              animation: sheetUp 0.2s ease-out;
+            }
+
+            .sheet-handle {
+              display: block;
+            }
+          }
+
           @media (prefers-color-scheme: dark) {
             .modal-content {
                 background-color: #111827;
                 border: 1px solid #4b5563;
+              }
+
+              .sheet-handle {
+                background-color: #475569;
               }
 
               .modal-title {
@@ -186,6 +262,7 @@ class AppHub extends HTMLElement {
     shadowRoot.innerHTML = `${style}
 <div class="modal">
   <div class="modal-content">
+    <div class="sheet-handle"></div>
     <div class="modal-title-container">
       <div class="modal-title">
         <svg width="24" height="24" fill="none" viewBox="0 0 24 24">

@@ -6,34 +6,49 @@ class DatePicker extends HTMLElement {
     this.taskId;
     template.innerHTML = `<style>
   .modal {
-    background-color: rgba(0, 0, 0, 0.4);
+    background-color: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px);
     color: #4b5563;
     display: none;
-    height: 100%;
-    left: 0;
+    height: 100dvh;
+    inset: 0;
+    padding: 16px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
     position: fixed;
-    top: 0;
     width: 100%;
     z-index: 9999;
   }
 
   .modal-title {
     font-size: 14px;
-    margin-bottom: 10px;
+    font-weight: 600;
+    margin-bottom: 0;
+  }
+
+  .sheet-handle {
+    display: none;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: #cbd5e1;
+    margin: 0 auto 8px auto;
   }
 
   .close {
     align-items: center;
-    align-self: baseline;
-    border-radius: 4px;
+    align-self: center;
+    border-radius: 8px;
     color: #aaa;
     cursor: pointer;
     display: flex;
-    height: 16px;
+    min-height: 36px;
     justify-content: center;
     padding: 3px;
-    width: 16px;
+    min-width: 36px;
+    box-sizing: border-box;
   }
 
   .close:hover,
@@ -47,20 +62,33 @@ class DatePicker extends HTMLElement {
   .modal-content {
     background-color: #f9fafb;
     border: 1px solid #9ca3af;
-    border-radius: 6px;
+    border-radius: 16px;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    height: 380px;
-    margin: 10vh auto;
-    max-width: 280px;
+    height: auto;
+    max-height: 85dvh;
+    overflow-y: auto;
+    margin: 0;
+    width: 100%;
+    max-width: 320px;
     padding: 20px;
   }
 
   .modal-title-container {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 8px;
+  }
+
+  custom-calendar {
+    display: flex;
+    justify-content: center;
+    align-self: center;
+    width: 100%;
   }
 
   .modal-body {
@@ -76,11 +104,14 @@ class DatePicker extends HTMLElement {
   input {
     background-color: white;
     border: 1px solid #9ca3af;
-    border-radius: 6px;
+    border-radius: 8px;
     color: #6b7280;
-    margin-bottom: 10px;
-    padding: 5px;
-    width: 95%;
+    font-size: 16px;
+    margin-bottom: 6px;
+    padding: 8px 10px;
+    min-height: 44px;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   input::-webkit-calendar-picker-indicator {
@@ -108,10 +139,13 @@ class DatePicker extends HTMLElement {
   button {
     background-color: #6b7280;
     border: 1px solid #9ca3af;
-    border-radius: 5px;
+    border-radius: 8px;
     color: #f3f4f6;
+    font-size: 14px;
     margin-top: 10px;
-    padding: 6px;
+    min-height: 44px;
+    padding: 10px 12px;
+    box-sizing: border-box;
   }
 
   button:hover {
@@ -119,9 +153,47 @@ class DatePicker extends HTMLElement {
     cursor: pointer;
   }
 
+  @keyframes sheetUp {
+    from {
+      transform: translateY(24px);
+      opacity: 0.9;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .modal {
+      padding: 0;
+      align-items: flex-end;
+    }
+
+    .modal-content {
+      max-width: 100%;
+      width: 100%;
+      margin: 0;
+      max-height: 88dvh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      animation: sheetUp 0.2s ease-out;
+    }
+
+    .sheet-handle {
+      display: block;
+    }
+  }
+
   @media (prefers-color-scheme: dark) {
     .modal-content {
       background-color: #111827;
+      border: 1px solid #4b5563;
+    }
+
+    .sheet-handle {
+      background-color: #475569;
     }
 
     .close:hover,
@@ -172,6 +244,7 @@ class DatePicker extends HTMLElement {
 
 <div class="modal">
   <div class="modal-content">
+    <div class="sheet-handle"></div>
     <div class="modal-title-container">
       <div class="modal-title">Selecciona una fecha</div>
       <div class="close">

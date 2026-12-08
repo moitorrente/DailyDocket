@@ -197,6 +197,7 @@ class TimerComponent extends HTMLElement {
         } else {
           clearInterval(this.intervalId);
           this.running = false;
+          window.vibrateFeedback?.([200, 100, 200]);
           document.dispatchEvent(new CustomEvent('toast-message', {
             detail: 'Fin del temporizador'
           }));
@@ -209,7 +210,8 @@ class TimerComponent extends HTMLElement {
                 // Crear la notificación
                 const notification = new Notification("Fin del timer", {
                   body: "Se ha finalizado el timer",
-                  icon: "icon.svg"
+                  icon: "icon.svg",
+                  vibrate: [200, 100, 200]
                 });
 
                 // Mostrar la notificación

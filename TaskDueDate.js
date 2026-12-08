@@ -10,37 +10,54 @@ class TaskDueDate extends HTMLElement {
     display: none;
     position: fixed;
     z-index: 999;
-    left: 0;
-    top: 0;
+    inset: 0;
     width: 100%;
-    height: 100%;
+    height: 100dvh;
+    padding: 16px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    background-color: rgba(0, 0, 0, 0.4);
+    background-color: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px);
     color: #6b7280;
-
   }
 
   .modal-content {
     background-color: #f3f4f6;
-    margin: 20vh auto;
+    margin: 0;
     padding: 20px;
-    border-radius: 10px;
+    border-radius: 16px;
     border: 1px solid #9ca3af;
-    width: 80%;
+    width: 100%;
     max-width: 450px;
+    height: auto;
+    max-height: 85dvh;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+
+  .sheet-handle {
+    display: none;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: #cbd5e1;
+    margin: 0 auto 12px auto;
   }
 
   .close {
     color: #aaa;
     cursor: pointer;
     padding: 3px;
-    border-radius: 4px;
-    width: 16px;
-    height: 16px;
+    border-radius: 8px;
+    min-width: 36px;
+    min-height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-    align-self: baseline;
+    align-self: center;
+    box-sizing: border-box;
   }
 
   .close:hover,
@@ -77,10 +94,12 @@ class TaskDueDate extends HTMLElement {
   .date, .date-picker{
     display: flex;
     align-items: center;
-    padding: 8px;
+    min-height: 44px;
+    padding: 8px 10px;
     gap: 10px;
-    border-radius: 6px;
+    border-radius: 8px;
     font-size: small;
+    box-sizing: border-box;
   }
 
   .date:hover, .date-picker:hover {
@@ -92,10 +111,12 @@ class TaskDueDate extends HTMLElement {
   .remove-date {
     display: flex;
     align-items: center;
-    padding: 8px;
+    min-height: 44px;
+    padding: 8px 10px;
     gap: 10px;
-    border-radius: 6px;
+    border-radius: 8px;
     font-size: small;
+    box-sizing: border-box;
   }
 
   .remove-date:hover {
@@ -105,14 +126,16 @@ class TaskDueDate extends HTMLElement {
   }
 
   .input-date {
-    margin-top: 25px;
+    margin-top: 20px;
     margin-bottom: 10px;
-    font-size: 18px;
+    font-size: 16px;
     color: #6b7280;
     border: 0;
     outline: 0;
     background-color: transparent;
     width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
   }
 
   #date {
@@ -126,10 +149,47 @@ class TaskDueDate extends HTMLElement {
     color: #b91c1c;
   }
 
+  @keyframes sheetUp {
+    from {
+      transform: translateY(24px);
+      opacity: 0.9;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .modal {
+      padding: 0;
+      align-items: flex-end;
+    }
+
+    .modal-content {
+      max-width: 100%;
+      width: 100%;
+      margin: 0;
+      max-height: 88dvh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      animation: sheetUp 0.2s ease-out;
+    }
+
+    .sheet-handle {
+      display: block;
+    }
+  }
+
   @media (prefers-color-scheme: dark) {
     .modal-content {
       background-color: #111827;
       border: 1px solid #4b5563;
+    }
+
+    .sheet-handle {
+      background-color: #475569;
     }
 
     .close:hover,
@@ -160,6 +220,7 @@ class TaskDueDate extends HTMLElement {
 </style>
 <div class="modal">
   <div class="modal-content">
+    <div class="sheet-handle"></div>
     <div class="modal-title-container">
       <div class="modal-title"></div>
       <div class="close">
@@ -304,7 +365,7 @@ class TaskDueDate extends HTMLElement {
   }
 
   show() {
-    this.shadowRoot.querySelector('.modal').style.display = 'block';
+    this.shadowRoot.querySelector('.modal').style.display = 'flex';
   }
 
   hide() {

@@ -137,6 +137,22 @@ class StickyNote extends HTMLElement {
     }
   }
 
+  @media (max-width: 768px) {
+    :host {
+      position: static !important;
+      left: auto !important;
+      top: auto !important;
+    }
+
+    .sticky-note {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      min-height: 120px;
+      box-sizing: border-box;
+    }
+  }
+
 
   @media (prefers-color-scheme: dark) {
     .sticky-note {
@@ -208,7 +224,7 @@ class StickyNote extends HTMLElement {
     header.addEventListener('touchstart', this.onTouchStart.bind(this));
 
     document.addEventListener('mousemove', this.onMouseMove.bind(this));
-    document.addEventListener('touchmove', this.onTouchMove.bind(this));
+    document.addEventListener('touchmove', this.onTouchMove.bind(this), { passive: false });
     document.addEventListener('mouseup', this.onMouseUp.bind(this));
     document.addEventListener('touchend', this.onTouchEnd.bind(this));
   }
@@ -265,9 +281,10 @@ class StickyNote extends HTMLElement {
 
   onMouseMove(event) {
     if (this.dragging) {
-
-      const newX = event.clientX - this.initialX;
-      const newY = event.clientY - this.initialY;
+      const maxX = Math.max(0, window.innerWidth - this.offsetWidth);
+      const maxY = Math.max(0, window.innerHeight - this.offsetHeight);
+      const newX = Math.min(Math.max(0, event.clientX - this.initialX), maxX);
+      const newY = Math.min(Math.max(0, event.clientY - this.initialY), maxY);
 
       this.style.left = newX + 'px';
       this.style.top = newY + 'px';
@@ -276,8 +293,11 @@ class StickyNote extends HTMLElement {
 
   onTouchMove(event) {
     if (this.dragging) {
-      const newX = event.touches[0].clientX - this.initialX;
-      const newY = event.touches[0].clientY - this.initialY;
+      event.preventDefault();
+      const maxX = Math.max(0, window.innerWidth - this.offsetWidth);
+      const maxY = Math.max(0, window.innerHeight - this.offsetHeight);
+      const newX = Math.min(Math.max(0, event.touches[0].clientX - this.initialX), maxX);
+      const newY = Math.min(Math.max(0, event.touches[0].clientY - this.initialY), maxY);
       this.style.left = newX + 'px';
       this.style.top = newY + 'px';
     }

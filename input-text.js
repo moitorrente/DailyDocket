@@ -861,26 +861,28 @@ class InputText extends HTMLElement {
         this.input.value = '';
     }
 
-    exportText() {
+    async exportText() {
         const workspace = getCurrentWorkspace();
         const openTasks = (JSON.parse(localStorage.getItem('openTasks')) || []).filter(t => (t.workspace || DEFAULT_WORKSPACE) === workspace);
         const closedTasks = (JSON.parse(localStorage.getItem('closedTasks')) || []).filter(t => (t.workspace || DEFAULT_WORKSPACE) === workspace);
         const openTasksText = openTasks.map(task => `    - ${task.text}${task.status ? ' · Status: ' + task.status : ''}${task.due ? ' · Fecha planificada: ' + task.due : ''}${task.description ? '\r\n\t' + task.description.replace(/\n/g, '\n\t') : ''}`).join('\r\n');
         const closedTasksText = closedTasks.map(task => `    - ${task.text} [${task.date} - ${task.closed}]${task.description ? '\r\n\t' + task.description.replace(/\n/g, '\n\t') : ''}`).join('\r\n');
         const exporText = `[${workspace}]\r\nTareas abiertas (${openTasks.length}) \r\n${openTasksText} \r\n\r\nTareas cerradas (${closedTasks.length}) \r\n${closedTasksText}`;
-        downloadFile(exporText, `Tareas ${new Date().toLocaleString()}.txt`);
+        const filename = `Tareas ${new Date().toLocaleString()}.txt`;
         this.input.value = '';
+        await shareOrDownload(`DailyDocket - ${workspace}`, exporText, filename);
     }
 
-    exportMD() {
+    async exportMD() {
         const workspace = getCurrentWorkspace();
         const openTasks = (JSON.parse(localStorage.getItem('openTasks')) || []).filter(t => (t.workspace || DEFAULT_WORKSPACE) === workspace);
         const closedTasks = (JSON.parse(localStorage.getItem('closedTasks')) || []).filter(t => (t.workspace || DEFAULT_WORKSPACE) === workspace);
         const openTasksText = openTasks.map(task => `- [ ] ${task.text}${task.status ? '\`' + task.status + '\`' : ''}${task.due ? ' \`' + task.due + '\`' : ''}${task.description ? '\r\n\t\t' + task.description.replace(/\n/g, '\n\t\t') : ''}`).join('\n');
         const closedTasksText = closedTasks.map(task => `- [x] ${task.text} \`${task.date} - ${task.closed}\``).join('\n');
         const exportText = `# ${workspace}\n\n## Tareas abiertas (${openTasks.length})\n\n${openTasksText}\n\n## Tareas cerradas (${closedTasks.length})\n\n${closedTasksText}`;
-        downloadFile(exportText, `Tareas ${new Date().toLocaleString()}.md`);
+        const filename = `Tareas ${new Date().toLocaleString()}.md`;
         this.input.value = '';
+        await shareOrDownload(`DailyDocket - ${workspace}`, exportText, filename);
     }
 
     export() {
@@ -983,6 +985,18 @@ class InputText extends HTMLElement {
             return null;
         }
     }
+}
+
+async function shareOrDownload(title, text, filename) {
+    if (navigator.share && window.isCoarsePointer?.()) {
+        try {
+            await navigator.share({ title, text });
+            return;
+        } catch (err) {
+            if (err && err.name === 'AbortError') return;
+        }
+    }
+    downloadFile(text, filename);
 }
 
 function downloadFile(texto, nombreArchivo) {

@@ -356,6 +356,7 @@ class TaskList extends HTMLElement {
     // Escuchar los cambios en el estado del checkbox
     checkbox.addEventListener('click', (event) => {
       // const { taskId } = this;
+      window.vibrateFeedback?.(10);
       changeStateTask(this.taskId);
       saveTasksToLocalStorage();
     })
