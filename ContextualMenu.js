@@ -241,6 +241,9 @@ class ContextualMenu extends HTMLElement {
   }
 
   .submenu-val {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     font-size: 11px;
     font-weight: 600;
     color: var(--text-muted, #6b7280);
@@ -248,11 +251,28 @@ class ContextualMenu extends HTMLElement {
     padding: 2px 7px;
     border-radius: 999px;
     margin-left: 6px;
-    max-width: 82px;
+    max-width: 92px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
+  .prio-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .prio-dot--blocker { background-color: #ef4444; }
+  .prio-dot--high { background-color: #f97316; }
+  .prio-dot--medium { background-color: #eab308; }
+  .prio-dot--low { background-color: #3b82f6; }
+
+  .menu-button--prio-blocker svg:first-of-type { stroke: #ef4444; }
+  .menu-button--prio-high svg:first-of-type { stroke: #f97316; }
+  .menu-button--prio-medium svg:first-of-type { stroke: #eab308; }
+  .menu-button--prio-low svg:first-of-type { stroke: #3b82f6; }
 
   .submenu-val:empty {
     display: none;
@@ -493,32 +513,32 @@ class ContextualMenu extends HTMLElement {
       </button>
       <ul class="menu-sub-list">
         <li class="menu-item">
-          <button data-action="priority" data-priority="blocker" class="menu-button">
-            <svg xmlns="http://www.w3.org/2000/svg" style="stroke: #facc15;" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+          <button data-action="priority" data-priority="blocker" class="menu-button menu-button--prio-blocker">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
             Blocker
           </button>
         </li>
         <li class="menu-item">
-          <button data-action="priority" data-priority="high" class="menu-button">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l7.5-7.5 7.5 7.5m-15 6l7.5-7.5 7.5 7.5" /></svg>
+          <button data-action="priority" data-priority="high" class="menu-button menu-button--prio-high">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l7.5-7.5 7.5 7.5m-15 6l7.5-7.5 7.5 7.5" /></svg>
             Alta
           </button>
         </li>
         <li class="menu-item">
-          <button data-action="priority" data-priority="medium" class="menu-button">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9h16.5m-16.5 6.75h16.5" /></svg>
+          <button data-action="priority" data-priority="medium" class="menu-button menu-button--prio-medium">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9h16.5m-16.5 6.75h16.5" /></svg>
             Media
           </button>
         </li>
         <li class="menu-item">
-          <button data-action="priority" data-priority="low" class="menu-button">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 5.25l-7.5 7.5-7.5-7.5m15 6l-7.5 7.5-7.5-7.5" /></svg>
+          <button data-action="priority" data-priority="low" class="menu-button menu-button--prio-low">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 5.25l-7.5 7.5-7.5-7.5m15 6l-7.5 7.5-7.5-7.5" /></svg>
             Baja
           </button>
         </li>
         <li class="menu-item">
           <button data-action="priority" data-priority="null" class="menu-button menu-button--white menu-button--checked">
-            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.875 7.5C9.875 8.81168 8.81168 9.875 7.5 9.875C6.18832 9.875 5.125 8.81168 5.125 7.5C5.125 6.18832 6.18832 5.125 7.5 5.125C8.81168 5.125 9.875 6.18832 9.875 7.5Z" fill="#f9fafb"></path></svg>
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="7.5" cy="7.5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"></circle></svg>
             Sin prioridad
           </button>
         </li>
@@ -681,7 +701,10 @@ class ContextualMenu extends HTMLElement {
     }
     if (this.priorityValEl) {
       const prioLabels = { blocker: 'Blocker', high: 'Alta', medium: 'Media', low: 'Baja' };
-      this.priorityValEl.textContent = prioLabels[taskData?.priority] || '';
+      const p = taskData?.priority;
+      this.priorityValEl.innerHTML = p && prioLabels[p]
+        ? `<span class="prio-dot prio-dot--${p}"></span>${prioLabels[p]}`
+        : '';
     }
     this.populateWorkspaceSubmenu();
     this.collapseSubmenus();

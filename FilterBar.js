@@ -165,6 +165,30 @@ class FilterBar extends HTMLElement {
     font-weight: 600;
   }
 
+  #filter-priority[data-priority="blocker"] {
+    background-color: rgba(239, 68, 68, 0.12);
+    border-color: #ef4444;
+    color: #ef4444;
+  }
+
+  #filter-priority[data-priority="high"] {
+    background-color: rgba(249, 115, 22, 0.12);
+    border-color: #f97316;
+    color: #ea580c;
+  }
+
+  #filter-priority[data-priority="medium"] {
+    background-color: rgba(234, 179, 8, 0.14);
+    border-color: #eab308;
+    color: #b45309;
+  }
+
+  #filter-priority[data-priority="low"] {
+    background-color: rgba(59, 130, 246, 0.12);
+    border-color: #3b82f6;
+    color: #2563eb;
+  }
+
   .tags-row {
     display: none;
     flex-wrap: wrap;
@@ -244,10 +268,10 @@ class FilterBar extends HTMLElement {
 
     <select class="filter-select" id="filter-priority" aria-label="Filtrar por prioridad">
       <option value="all">Prioridad: Todas</option>
-      <option value="blocker">Blocker</option>
-      <option value="high">Alta</option>
-      <option value="medium">Media</option>
-      <option value="low">Baja</option>
+      <option value="blocker" style="color: #ef4444;">● Blocker</option>
+      <option value="high" style="color: #f97316;">● Alta</option>
+      <option value="medium" style="color: #ca8a04;">● Media</option>
+      <option value="low" style="color: #3b82f6;">● Baja</option>
     </select>
 
     <select class="filter-select" id="filter-due" aria-label="Filtrar por fecha">
@@ -364,6 +388,11 @@ class FilterBar extends HTMLElement {
 
     this.prioritySelect.value = f.priority || 'all';
     this.prioritySelect.classList.toggle('active', this.prioritySelect.value !== 'all');
+    if (this.prioritySelect.value !== 'all') {
+      this.prioritySelect.dataset.priority = this.prioritySelect.value;
+    } else {
+      delete this.prioritySelect.dataset.priority;
+    }
 
     this.dueSelect.value = f.due || 'all';
     this.dueSelect.classList.toggle('active', this.dueSelect.value !== 'all');

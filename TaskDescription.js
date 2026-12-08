@@ -255,6 +255,21 @@ class TaskDescription extends HTMLElement {
     background-color: var(--accent, #2563eb);
   }
 
+  .prio-pill-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1.75px solid var(--text-muted, #9ca3af);
+    background-color: transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .prio-pill-dot.prio-blocker { background-color: #ef4444; border-color: #ef4444; }
+  .prio-pill-dot.prio-high { background-color: #f97316; border-color: #f97316; }
+  .prio-pill-dot.prio-medium { background-color: #eab308; border-color: #eab308; }
+  .prio-pill-dot.prio-low { background-color: #3b82f6; border-color: #3b82f6; }
+
   .select-chevron {
     margin-left: auto;
     flex-shrink: 0;
@@ -640,15 +655,13 @@ class TaskDescription extends HTMLElement {
         <div class="meta-field">
           <span class="meta-label">Prioridad</span>
           <div class="task-priority">
-            <svg width="13" height="13" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-            </svg>
+            <span class="prio-pill-dot"></span>
             <select class="pill-select priority-select" aria-label="Prioridad">
               <option value="null">Sin prioridad</option>
-              <option value="blocker">Blocker</option>
-              <option value="high">Alta</option>
-              <option value="medium">Media</option>
-              <option value="low">Baja</option>
+              <option value="blocker" style="color: #ef4444;">● Blocker</option>
+              <option value="high" style="color: #f97316;">● Alta</option>
+              <option value="medium" style="color: #ca8a04;">● Media</option>
+              <option value="low" style="color: #3b82f6;">● Baja</option>
             </select>
             <svg class="select-chevron" width="12" height="12" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M4.18179 6.18181C4.35753 6.00608 4.64245 6.00608 4.81819 6.18181L7.49999 8.86362L10.1818 6.18181C10.3575 6.00608 10.6424 6.00608 10.8182 6.18181C10.9939 6.35755 10.9939 6.64247 10.8182 6.81821L7.81819 9.81821C7.73379 9.9026 7.61934 9.95001 7.49999 9.95001C7.38064 9.95001 7.26618 9.9026 7.18179 9.81821L4.18179 6.81821C4.00605 6.64247 4.00605 6.35755 4.18179 6.18181Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
@@ -838,6 +851,7 @@ class TaskDescription extends HTMLElement {
     const prioritySelect = this.shadowRoot.querySelector('.task-priority .priority-select');
     this.shadowRoot.querySelector('.task-priority').style.display = 'flex';
     prioritySelect.value = priority && priority !== 'null' ? priority : 'null';
+    this.renderPriorityDot(prioritySelect.value);
 
     const recurrenceSelect = this.shadowRoot.querySelector('.recurrence-select');
     if (recurrenceSelect) {
@@ -851,6 +865,15 @@ class TaskDescription extends HTMLElement {
       dateText += ` - Cerrada el ${closed}  ·  ${diffDays(date, closed)} días`;
     }
     this.shadowRoot.querySelector('.task-date').textContent = dateText;
+  }
+
+  renderPriorityDot(priority) {
+    const dot = this.shadowRoot.querySelector('.prio-pill-dot');
+    if (!dot) return;
+    dot.classList.remove('prio-blocker', 'prio-high', 'prio-medium', 'prio-low');
+    if (priority && ['blocker', 'high', 'medium', 'low'].includes(priority)) {
+      dot.classList.add(`prio-${priority}`);
+    }
   }
 
   renderWorkspaceSelect(taskWorkspace) {
@@ -1068,6 +1091,7 @@ class TaskDescription extends HTMLElement {
     const prioritySelect = this.shadowRoot.querySelector('.priority-select');
     prioritySelect.addEventListener('change', () => {
       const val = prioritySelect.value === 'null' ? null : prioritySelect.value;
+      this.renderPriorityDot(val);
       changeTaskPriority(this.taskId, val);
       const completeBtnEl = this.shadowRoot.querySelector('.complete-toggle-btn');
       if (completeBtnEl) {

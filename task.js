@@ -106,7 +106,7 @@ class TaskList extends HTMLElement {
 
   .task {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     padding: 12px 8px 12px 12px;
     border-radius: var(--radius-md, 10px);
@@ -116,6 +116,10 @@ class TaskList extends HTMLElement {
     z-index: 2;
     touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .task.has-extra {
+    align-items: flex-start;
   }
 
   .task.completing {
@@ -191,7 +195,11 @@ class TaskList extends HTMLElement {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    padding-top: 2px;
+    padding-top: 0;
+  }
+
+  .task.has-extra .task-main {
+    padding-top: 1px;
   }
 
   .task-text {
@@ -522,7 +530,7 @@ class TaskList extends HTMLElement {
     justify-content: center;
     width: 32px;
     height: 32px;
-    margin: -3px -4px -3px -6px;
+    margin: -4px -4px -4px -6px;
     flex-shrink: 0;
     cursor: pointer;
     touch-action: manipulation;
@@ -586,7 +594,7 @@ class TaskList extends HTMLElement {
     flex-shrink: 0;
     width: 30px;
     height: 30px;
-    margin-top: -2px;
+    margin: -3px 0;
     padding: 0;
     border: none;
     border-radius: var(--radius-sm, 8px);
@@ -1220,6 +1228,8 @@ class TaskList extends HTMLElement {
     }
 
     metaRow.classList.toggle('visible', hasMeta);
+    const hasPreview = Boolean(previewEl && previewEl.classList.contains('visible'));
+    taskEl.classList.toggle('has-extra', hasMeta || hasPreview);
   }
 }
 
@@ -1237,10 +1247,10 @@ const TASK_STATUS_META = {
 };
 
 const TASK_PRIORITY_ICONS = {
-  blocker: `<svg width='12' height='12' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='#facc15'><path stroke-linecap='round' stroke-linejoin='round' d='M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z' /></svg>`,
-  high: `<svg width='12' height='12' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='#ef4444'><path stroke-linecap='round' stroke-linejoin='round' d='M4.5 12.75l7.5-7.5 7.5 7.5m-15 6l7.5-7.5 7.5 7.5' /></svg>`,
-  medium: `<svg width='12' height='12' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='#16a34a'><path stroke-linecap='round' stroke-linejoin='round' d='M3.75 9h16.5m-16.5 6.75h16.5' /></svg>`,
-  low: `<svg width='12' height='12' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='#2563eb'><path stroke-linecap='round' stroke-linejoin='round' d='M19.5 5.25l-7.5 7.5-7.5-7.5m15 6l-7.5 7.5-7.5-7.5' /></svg>`
+  blocker: `<svg width='12' height='12' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='#ef4444'><path stroke-linecap='round' stroke-linejoin='round' d='M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z' /></svg>`,
+  high: `<svg width='12' height='12' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='#f97316'><path stroke-linecap='round' stroke-linejoin='round' d='M4.5 12.75l7.5-7.5 7.5 7.5m-15 6l7.5-7.5 7.5 7.5' /></svg>`,
+  medium: `<svg width='12' height='12' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='#eab308'><path stroke-linecap='round' stroke-linejoin='round' d='M3.75 9h16.5m-16.5 6.75h16.5' /></svg>`,
+  low: `<svg width='12' height='12' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='#3b82f6'><path stroke-linecap='round' stroke-linejoin='round' d='M19.5 5.25l-7.5 7.5-7.5-7.5m15 6l-7.5 7.5-7.5-7.5' /></svg>`
 };
 
 customElements.define("task-list", TaskList);

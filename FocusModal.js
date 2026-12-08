@@ -415,10 +415,12 @@ class FocusModal extends HTMLElement {
       const label = days === 0 ? 'Hoy' : (days === 1 ? 'Mañana' : task.due);
       metaPills.push(`<span class="meta-pill ${cls}">${ICONS.calendar(11)} ${label}</span>`);
     }
+    const prioColors = { blocker: '#ef4444', high: '#f97316', medium: '#eab308', low: '#3b82f6' };
     const prioLabels = { blocker: 'Blocker', high: 'Alta', medium: 'Media', low: 'Baja' };
     if (task.priority && prioLabels[task.priority]) {
       const cls = task.priority === 'blocker' ? 'is-danger' : '';
-      metaPills.push(`<span class="meta-pill ${cls}">${prioLabels[task.priority]}</span>`);
+      const dotColor = prioColors[task.priority];
+      metaPills.push(`<span class="meta-pill ${cls}"><span style="width:7px;height:7px;border-radius:50%;background:${dotColor};flex-shrink:0;"></span>${prioLabels[task.priority]}</span>`);
     }
 
     const descLines = (task.description || '')
