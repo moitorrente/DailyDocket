@@ -4,7 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
     <link rel="shortcut icon" type="image/x-icon" href="icon-512.png">
     <link rel="manifest" href="manifest.json">
     <title>DailyDocket</title>
@@ -69,8 +71,7 @@
                 </div>
             </header>
             <div class="container">
-                <section
-                    style="display: flex; align-items: center; justify-content: space-between; gap: 2px; margin-bottom: 1rem; gap: 20px;">
+                <section class="summary-bar">
                     <my-date style="flex-grow: 1;"></my-date>
                     <timer-component></timer-component>
                     <task-counter class="counter-container" count-id="open" count-text=" tareas abiertas"

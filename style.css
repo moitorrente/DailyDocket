@@ -9,14 +9,17 @@
     box-sizing: border-box;
 }
 
+html,
+body {
+    overflow-x: hidden;
+}
+
 body {
     font-family: var(--font-family);
     -webkit-font-smoothing: antialiased;
     background-color: #f8fafc;
     margin: 0;
-    -webkit-font-smoothing: antialiased;
-
-
+    overscroll-behavior-y: contain;
 }
 
 button,
@@ -61,43 +64,6 @@ a:-webkit-any-link:hover {
     background-color: #4b5563;
 }
 
-@media (prefers-color-scheme: dark) {
-    body {
-        background-color: #111827;
-    }
-
-    a:-webkit-any-link {
-        text-decoration: none;
-        color: #4338ca!important;
-    }
-    a:-webkit-any-link:hover {
-        text-decoration: underline !important;
-        color: #4338ca !important;
-    }
-
-    .workspace-pill {
-        background-color: #1f2937;
-        border-color: #374151;
-        color: #d1d5db;
-    }
-
-    .workspace-pill:hover {
-        background-color: #374151;
-        color: #f9fafb;
-    }
-
-    .header-icon-btn {
-        background-color: #1f2937;
-        border-color: #374151;
-        color: #d1d5db;
-    }
-
-    .header-icon-btn:hover {
-        background-color: #374151;
-        color: #f9fafb;
-    }
-}
-
 .header-actions {
     display: flex;
     align-items: center;
@@ -128,7 +94,8 @@ a:-webkit-any-link:hover {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px;
+    padding: 6px 12px;
+    min-height: 36px;
     border-radius: 999px;
     border: 1px solid #e5e7eb;
     background-color: #f3f4f6;
@@ -143,6 +110,52 @@ a:-webkit-any-link:hover {
 .workspace-pill:hover {
     background-color: #e5e7eb;
     color: #111827;
+}
+
+.summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    body {
+        background-color: #111827;
+    }
+
+    a:-webkit-any-link {
+        text-decoration: none;
+        color: #60a5fa !important;
+    }
+    a:-webkit-any-link:hover {
+        text-decoration: underline !important;
+        color: #93c5fd !important;
+    }
+
+    .workspace-pill {
+        background-color: #1f2937;
+        border-color: #374151;
+        color: #d1d5db;
+    }
+
+    .workspace-pill:hover {
+        background-color: #374151;
+        color: #f9fafb;
+    }
+
+    .header-icon-btn {
+        background-color: #1f2937;
+        border-color: #374151;
+        color: #d1d5db;
+    }
+
+    .header-icon-btn:hover {
+        background-color: #374151;
+        color: #f9fafb;
+    }
 }
 
 
