@@ -195,6 +195,25 @@ class PreferencesModal extends HTMLElement {
     color: var(--text-primary, #111827);
   }
 
+  .version-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: var(--radius-md, 10px);
+    background-color: var(--surface-subtle, #f9fafb);
+    border: 1px solid var(--border-color, #e5e7eb);
+    font-size: 12px;
+    color: var(--text-muted, #6b7280);
+  }
+
+  .version-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary, #374151);
+  }
+
   @media (prefers-color-scheme: dark) {
     .seg-btn.active {
       background-color: var(--surface-hover, #374151);
@@ -327,6 +346,11 @@ class PreferencesModal extends HTMLElement {
             Actualizar
           </button>
         </div>
+      </div>
+
+      <div class="version-meta">
+        <span>Versión instalada</span>
+        <span class="version-badge">${typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'desconocida'}</span>
       </div>
     </div>
   </div>

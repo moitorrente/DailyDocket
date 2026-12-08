@@ -184,26 +184,47 @@ body.is-offline #offline-indicator {
     color: var(--text-primary);
 }
 
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.brand-logo {
+    display: block;
+    background-color: #f8fafc;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
 .workspace-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
+    gap: 8px;
+    padding: 6px 10px 6px 11px;
     min-height: 36px;
-    border-radius: 999px;
+    max-width: 210px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--border-color);
-    background-color: var(--surface-subtle);
-    color: var(--text-secondary);
+    background-color: var(--surface-card);
+    color: var(--text-primary);
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 500;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
 }
 
 .workspace-pill:hover {
-    background-color: var(--surface-hover);
-    color: var(--text-primary);
+    background-color: var(--surface-subtle);
+    box-shadow: var(--shadow-sm);
+}
+
+.workspace-pill:active {
+    transform: scale(0.98);
 }
 
 .workspace-dot {
@@ -211,7 +232,25 @@ body.is-offline #offline-indicator {
     height: 8px;
     border-radius: 50%;
     background-color: var(--accent);
+    box-shadow: 0 0 0 2.5px var(--surface-subtle);
     flex-shrink: 0;
+}
+
+.workspace-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.workspace-chevron {
+    color: var(--text-muted);
+    flex-shrink: 0;
+    margin-left: 2px;
+    transition: color 0.15s ease;
+}
+
+.workspace-pill:hover .workspace-chevron {
+    color: var(--text-secondary);
 }
 
 .summary-bar {

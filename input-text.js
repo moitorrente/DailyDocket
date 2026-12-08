@@ -170,13 +170,13 @@ class InputText extends HTMLElement {
   }
 
   .submit-btn.has-text {
-    background-color: var(--accent, #2563eb);
-    color: #ffffff;
+    background-color: var(--text-primary, #111827);
+    color: var(--surface-card, #ffffff);
   }
 
   .submit-btn.has-text:hover {
-    background-color: var(--accent-hover, #1d4ed8);
-    color: #ffffff;
+    background-color: var(--text-secondary, #374151);
+    color: var(--surface-card, #ffffff);
   }
 
   .submit-btn:active {
@@ -187,37 +187,37 @@ class InputText extends HTMLElement {
     display: none;
     font-size: 13px;
     color: var(--text-secondary, #374151);
-    padding: 6px;
+    padding: 4px;
     width: 100%;
     margin-top: 6px;
     max-height: 45vh;
     overflow: auto;
     background-color: var(--surface-card, #ffffff);
     border: 1px solid var(--border-color, #e5e7eb);
-    border-radius: 12px;
+    border-radius: 10px;
     box-shadow: var(--shadow-modal, 0 20px 45px rgba(15, 23, 42, 0.16));
     z-index: 999;
   }
 
   .cmd-category {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--text-muted, #6b7280);
-    padding: 8px 10px 4px 10px;
+    padding: 6px 8px 2px 8px;
   }
 
   .cmd-category:first-of-type {
-    padding-top: 4px;
+    padding-top: 2px;
   }
 
   .cmd-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 8px 12px;
+    gap: 8px;
+    padding: 5px 8px;
     border-radius: var(--radius-sm, 8px);
     font-size: 13px;
     cursor: pointer;
@@ -303,8 +303,8 @@ class InputText extends HTMLElement {
     }
 
     .menu .cmd-item {
-      min-height: 44px;
-      padding: 10px 12px;
+      min-height: 36px;
+      padding: 6px 8px;
     }
 
     .menu .cmd-desc {
