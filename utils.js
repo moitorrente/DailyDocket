@@ -1,6 +1,6 @@
 // Utilidades compartidas 100% vanilla para DailyDocket
 
-const APP_VERSION = 'version_069';
+const APP_VERSION = 'version_070';
 
 const MODAL_BASE_CSS = `
   * { box-sizing: border-box; }
@@ -21,6 +21,12 @@ const MODAL_BASE_CSS = `
     -webkit-backdrop-filter: blur(4px);
     font-family: var(--font-family, sans-serif);
     color: var(--text-secondary, #374151);
+    animation: dd-backdrop-in 0.18s ease-out;
+  }
+
+  @keyframes dd-backdrop-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   .modal-content {
@@ -34,11 +40,11 @@ const MODAL_BASE_CSS = `
     flex-direction: column;
     overflow: hidden;
     box-shadow: var(--shadow-modal, 0 20px 45px rgba(15, 23, 42, 0.16));
-    animation: dd-modal-in 0.18s ease-out;
+    animation: dd-modal-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   @keyframes dd-modal-in {
-    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
@@ -119,12 +125,12 @@ const MODAL_BASE_CSS = `
       border-left: none;
       border-right: none;
       padding-bottom: env(safe-area-inset-bottom);
-      animation: dd-sheet-in 0.2s ease-out;
+      animation: dd-sheet-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes dd-sheet-in {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+      from { opacity: 0.6; transform: translateY(36px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .sheet-handle {
@@ -137,6 +143,13 @@ const MODAL_BASE_CSS = `
 
     .modal-body {
       padding: 14px 16px 18px 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .modal, .modal-content {
+      animation: none !important;
+      transition: none !important;
     }
   }
 `;

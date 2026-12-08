@@ -16,6 +16,12 @@ class FilterBar extends HTMLElement {
 
   :host(.visible) {
     display: block;
+    animation: filter-reveal 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes filter-reveal {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   .panel {

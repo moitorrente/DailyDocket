@@ -309,6 +309,10 @@ function createSlot(name, html) {
 
 function buildTaskElement(task) {
     const taskList = document.createElement('task-list');
+    if (window.__ddLastCreatedTaskId !== null && window.__ddLastCreatedTaskId === task.id) {
+        taskList.classList.add('task-just-added');
+        window.__ddLastCreatedTaskId = null;
+    }
     taskList.shadowRoot.querySelector('input').checked = Boolean(task.completed);
     taskList.setAttribute('id', task.id);
     taskList.setAttribute('raw', task.raw);
@@ -595,6 +599,7 @@ function getText(id) {
 }
 
 const createOpenTask = (title, raw, text, date, id, meta = {}) => {
+    window.__ddLastCreatedTaskId = id;
     openTasks.push({
         title, raw, text, date, id,
         completed: false,
@@ -1463,7 +1468,7 @@ window.DailyDocketSelection = (() => {
     };
 })();
 
-// Sincronizar altura exacta de la cabecera fija en móvil
+// Sincronizar altura exacta y elevación al hacer scroll en la cabecera fija en móvil
 (() => {
     const topBar = document.querySelector('.top-sticky-bar');
     if (!topBar) return;
@@ -1474,9 +1479,14 @@ window.DailyDocketSelection = (() => {
             document.documentElement.style.removeProperty('--mobile-top-offset');
         }
     };
+    const syncScrollShadow = () => {
+        topBar.classList.toggle('is-scrolled', window.scrollY > 4);
+    };
     syncTopOffset();
+    syncScrollShadow();
     if (typeof ResizeObserver !== 'undefined') {
         new ResizeObserver(syncTopOffset).observe(topBar);
     }
     window.addEventListener('resize', syncTopOffset);
+    window.addEventListener('scroll', syncScrollShadow, { passive: true });
 })();
