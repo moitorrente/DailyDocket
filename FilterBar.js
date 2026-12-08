@@ -139,7 +139,12 @@ class FilterBar extends HTMLElement {
   }
 
   .filter-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
     width: 100%;
+    min-width: 0;
     height: 32px;
     padding: 0 8px;
     border: 1px solid var(--border-color, #e5e7eb);
@@ -149,13 +154,131 @@ class FilterBar extends HTMLElement {
     font-family: inherit;
     font-size: 12px;
     font-weight: 500;
+    text-align: left;
     outline: none;
     cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .filter-select:focus {
+  .filter-select:hover {
+    background-color: var(--surface-hover, #e5e7eb);
+  }
+
+  .filter-select.picker-open {
     border-color: var(--accent, #2563eb);
+  }
+
+  .filter-select-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .filter-select-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: none;
+  }
+
+  .filter-select-dot.visible {
+    display: inline-block;
+  }
+
+  .filter-select-chev {
+    flex-shrink: 0;
+    opacity: 0.65;
+    transition: transform 0.15s ease;
+  }
+
+  .filter-select.picker-open .filter-select-chev {
+    transform: rotate(180deg);
+  }
+
+  .inapp-picker {
+    position: fixed;
+    z-index: 10040;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 158px;
+    max-width: min(240px, calc(100vw - 24px));
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    background-color: var(--surface-card, #ffffff);
+    box-shadow: var(--shadow-modal, 0 16px 36px rgba(15, 23, 42, 0.18));
+    animation: filter-picker-in 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .inapp-picker.open {
+    display: flex;
+  }
+
+  @keyframes filter-picker-in {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .inapp-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 32px;
+    padding: 5px 8px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-primary, #111827);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .inapp-option:hover {
+    background-color: var(--surface-subtle, #f3f4f6);
+  }
+
+  .inapp-option.selected {
+    background-color: var(--accent-soft, #eff6ff);
+    color: var(--accent, #2563eb);
+    font-weight: 600;
+  }
+
+  .inapp-opt-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .inapp-opt-dot.empty {
+    border: 1.6px solid var(--text-muted, #9ca3af);
+    background-color: transparent;
+  }
+
+  .inapp-opt-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .inapp-opt-check {
+    flex-shrink: 0;
+    color: var(--accent, #2563eb);
   }
 
   .filter-select.active {
@@ -258,43 +381,43 @@ class FilterBar extends HTMLElement {
   </div>
 
   <div class="selects-row">
-    <select class="filter-select" id="filter-status" aria-label="Filtrar por estado">
-      <option value="all">Estado: Todos</option>
-      <option value="progress">Progress</option>
-      <option value="pending">Pending</option>
-      <option value="planned">Planned</option>
-      <option value="stopped">Stopped</option>
-    </select>
+    <button type="button" class="filter-select" id="filter-status" aria-haspopup="listbox" aria-expanded="false" aria-label="Filtrar por estado">
+      <span class="filter-select-dot"></span>
+      <span class="filter-select-label">Estado: Todos</span>
+      <svg class="filter-select-chev" width="11" height="11" viewBox="0 0 15 15" fill="none"><path d="M4.18179 6.18181C4.35753 6.00608 4.64245 6.00608 4.81819 6.18181L7.49999 8.86362L10.1818 6.18181C10.3575 6.00608 10.6424 6.00608 10.8182 6.18181C10.9939 6.35755 10.9939 6.64247 10.8182 6.81821L7.81819 9.81821C7.73379 9.9026 7.61934 9.95001 7.49999 9.95001C7.38064 9.95001 7.26618 9.9026 7.18179 9.81821L4.18179 6.81821C4.00605 6.64247 4.00605 6.35755 4.18179 6.18181Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+    </button>
 
-    <select class="filter-select" id="filter-priority" aria-label="Filtrar por prioridad">
-      <option value="all">Prioridad: Todas</option>
-      <option value="blocker" style="color: #ef4444;">● Blocker</option>
-      <option value="high" style="color: #f97316;">● Alta</option>
-      <option value="medium" style="color: #ca8a04;">● Media</option>
-      <option value="low" style="color: #3b82f6;">● Baja</option>
-    </select>
+    <button type="button" class="filter-select" id="filter-priority" aria-haspopup="listbox" aria-expanded="false" aria-label="Filtrar por prioridad">
+      <span class="filter-select-dot"></span>
+      <span class="filter-select-label">Prioridad: Todas</span>
+      <svg class="filter-select-chev" width="11" height="11" viewBox="0 0 15 15" fill="none"><path d="M4.18179 6.18181C4.35753 6.00608 4.64245 6.00608 4.81819 6.18181L7.49999 8.86362L10.1818 6.18181C10.3575 6.00608 10.6424 6.00608 10.8182 6.18181C10.9939 6.35755 10.9939 6.64247 10.8182 6.81821L7.81819 9.81821C7.73379 9.9026 7.61934 9.95001 7.49999 9.95001C7.38064 9.95001 7.26618 9.9026 7.18179 9.81821L4.18179 6.81821C4.00605 6.64247 4.00605 6.35755 4.18179 6.18181Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+    </button>
 
-    <select class="filter-select" id="filter-due" aria-label="Filtrar por fecha">
-      <option value="all">Fecha: Todas</option>
-      <option value="today">Hoy</option>
-      <option value="overdue">Atrasadas</option>
-      <option value="upcoming">Próximas</option>
-    </select>
+    <button type="button" class="filter-select" id="filter-due" aria-haspopup="listbox" aria-expanded="false" aria-label="Filtrar por fecha">
+      <span class="filter-select-label">Fecha: Todas</span>
+      <svg class="filter-select-chev" width="11" height="11" viewBox="0 0 15 15" fill="none"><path d="M4.18179 6.18181C4.35753 6.00608 4.64245 6.00608 4.81819 6.18181L7.49999 8.86362L10.1818 6.18181C10.3575 6.00608 10.6424 6.00608 10.8182 6.18181C10.9939 6.35755 10.9939 6.64247 10.8182 6.81821L7.81819 9.81821C7.73379 9.9026 7.61934 9.95001 7.49999 9.95001C7.38064 9.95001 7.26618 9.9026 7.18179 9.81821L4.18179 6.81821C4.00605 6.64247 4.00605 6.35755 4.18179 6.18181Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+    </button>
   </div>
 
   <div class="tags-row" id="tags-row"></div>
+  <div class="inapp-picker" role="listbox"></div>
 </div>`;
 
     this.searchInput = this.shadowRoot.querySelector('.search-input');
-    this.statusSelect = this.shadowRoot.querySelector('#filter-status');
-    this.prioritySelect = this.shadowRoot.querySelector('#filter-priority');
-    this.dueSelect = this.shadowRoot.querySelector('#filter-due');
+    this.statusBtn = this.shadowRoot.querySelector('#filter-status');
+    this.priorityBtn = this.shadowRoot.querySelector('#filter-priority');
+    this.dueBtn = this.shadowRoot.querySelector('#filter-due');
+    this.pickerEl = this.shadowRoot.querySelector('.inapp-picker');
     this.tagsRow = this.shadowRoot.querySelector('#tags-row');
     this.clearBtn = this.shadowRoot.querySelector('.clear-btn');
     this.closeBtn = this.shadowRoot.querySelector('.close-btn');
+    this.activePickerKey = null;
+    this.activePickerTrigger = null;
 
     this.handleToggle = this.handleToggle.bind(this);
     this.syncUI = this.syncUI.bind(this);
+    this.handleOutsideClick = this.handleOutsideClick.bind(this);
+    this.handleScroll = () => this.closePicker();
 
     this.searchInput.addEventListener('input', () => {
       setTaskFilter({ query: this.searchInput.value.trim() });
@@ -303,23 +426,51 @@ class FilterBar extends HTMLElement {
     this.searchInput.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
+        if (this.activePickerKey) {
+          this.closePicker();
+          return;
+        }
         this.close();
       }
     });
 
-    this.statusSelect.addEventListener('change', () => {
-      setTaskFilter({ status: this.statusSelect.value });
+    this.statusBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const f = window.DailyDocketFilter || {};
+      this.openPicker('status', this.statusBtn, [
+        { value: 'all', label: 'Estado: Todos', color: null },
+        { value: 'progress', label: 'Progress', color: '#16a34a' },
+        { value: 'pending', label: 'Pending', color: '#eab308' },
+        { value: 'planned', label: 'Planned', color: '#2563eb' },
+        { value: 'stopped', label: 'Stopped', color: '#ef4444' }
+      ], f.status || 'all', (val) => setTaskFilter({ status: val }));
     });
 
-    this.prioritySelect.addEventListener('change', () => {
-      setTaskFilter({ priority: this.prioritySelect.value });
+    this.priorityBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const f = window.DailyDocketFilter || {};
+      this.openPicker('priority', this.priorityBtn, [
+        { value: 'all', label: 'Prioridad: Todas', color: null },
+        { value: 'blocker', label: 'Blocker', color: '#ef4444' },
+        { value: 'high', label: 'Alta', color: '#f97316' },
+        { value: 'medium', label: 'Media', color: '#eab308' },
+        { value: 'low', label: 'Baja', color: '#3b82f6' }
+      ], f.priority || 'all', (val) => setTaskFilter({ priority: val }));
     });
 
-    this.dueSelect.addEventListener('change', () => {
-      setTaskFilter({ due: this.dueSelect.value });
+    this.dueBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const f = window.DailyDocketFilter || {};
+      this.openPicker('due', this.dueBtn, [
+        { value: 'all', label: 'Fecha: Todas', noDot: true },
+        { value: 'today', label: 'Hoy', noDot: true },
+        { value: 'overdue', label: 'Atrasadas', noDot: true },
+        { value: 'upcoming', label: 'Próximas', noDot: true }
+      ], f.due || 'all', (val) => setTaskFilter({ due: val }));
     });
 
     this.clearBtn.addEventListener('click', () => {
+      this.closePicker();
       clearTaskFilter();
     });
 
@@ -328,11 +479,87 @@ class FilterBar extends HTMLElement {
     });
   }
 
+  handleOutsideClick(event) {
+    if (!this.activePickerKey) return;
+    if (!event.composedPath().includes(this.pickerEl)) {
+      this.closePicker();
+    }
+  }
+
+  openPicker(key, triggerEl, options, currentVal, onSelect) {
+    if (this.activePickerKey === key) {
+      this.closePicker();
+      return;
+    }
+    this.closePicker();
+    this.activePickerKey = key;
+    this.activePickerTrigger = triggerEl;
+    triggerEl.classList.add('picker-open');
+    triggerEl.setAttribute('aria-expanded', 'true');
+
+    const checkSvg = `<svg class="inapp-opt-check" width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.2L6.5 11.2L12.5 4.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    this.pickerEl.innerHTML = '';
+
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `inapp-option${opt.value === currentVal ? ' selected' : ''}`;
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', String(opt.value === currentVal));
+      const dotHtml = opt.noDot
+        ? ''
+        : (opt.color
+          ? `<span class="inapp-opt-dot" style="background-color: ${opt.color};"></span>`
+          : `<span class="inapp-opt-dot empty"></span>`);
+      btn.innerHTML = `${dotHtml}<span class="inapp-opt-label"></span>${opt.value === currentVal ? checkSvg : ''}`;
+      btn.querySelector('.inapp-opt-label').textContent = opt.label;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.closePicker();
+        onSelect(opt.value);
+        window.vibrateFeedback?.(6);
+      });
+      this.pickerEl.appendChild(btn);
+    });
+
+    this.pickerEl.classList.add('open');
+    const rect = triggerEl.getBoundingClientRect();
+    const width = Math.max(rect.width, 158);
+    this.pickerEl.style.width = `${Math.min(width, window.innerWidth - 24)}px`;
+    const pickerRect = this.pickerEl.getBoundingClientRect();
+
+    let left = rect.left;
+    if (left + pickerRect.width > window.innerWidth - 12) {
+      left = Math.max(12, window.innerWidth - pickerRect.width - 12);
+    }
+    let top = rect.bottom + 5;
+    if (top + pickerRect.height > window.innerHeight - 12 && rect.top - pickerRect.height - 5 > 12) {
+      top = rect.top - pickerRect.height - 5;
+    }
+
+    this.pickerEl.style.left = `${left}px`;
+    this.pickerEl.style.top = `${top}px`;
+  }
+
+  closePicker() {
+    if (!this.activePickerKey) return;
+    this.pickerEl.classList.remove('open');
+    this.pickerEl.innerHTML = '';
+    if (this.activePickerTrigger) {
+      this.activePickerTrigger.classList.remove('picker-open');
+      this.activePickerTrigger.setAttribute('aria-expanded', 'false');
+    }
+    this.activePickerKey = null;
+    this.activePickerTrigger = null;
+  }
+
   connectedCallback() {
     document.addEventListener('toggle-filter-bar', this.handleToggle);
     document.addEventListener('filter-changed', this.syncUI);
     document.addEventListener('updated-storage', this.syncUI);
     document.addEventListener('workspace-changed', this.syncUI);
+    document.addEventListener('click', this.handleOutsideClick);
+    window.addEventListener('scroll', this.handleScroll, { passive: true });
     this.syncUI();
   }
 
@@ -341,6 +568,8 @@ class FilterBar extends HTMLElement {
     document.removeEventListener('filter-changed', this.syncUI);
     document.removeEventListener('updated-storage', this.syncUI);
     document.removeEventListener('workspace-changed', this.syncUI);
+    document.removeEventListener('click', this.handleOutsideClick);
+    window.removeEventListener('scroll', this.handleScroll);
   }
 
   handleToggle() {
@@ -361,6 +590,7 @@ class FilterBar extends HTMLElement {
   }
 
   close() {
+    this.closePicker();
     this.isOpen = false;
     if (typeof hasActiveTaskFilter === 'function' && hasActiveTaskFilter()) {
       clearTaskFilter();
@@ -383,19 +613,38 @@ class FilterBar extends HTMLElement {
       this.searchInput.value = f.query || '';
     }
 
-    this.statusSelect.value = f.status || 'all';
-    this.statusSelect.classList.toggle('active', this.statusSelect.value !== 'all');
-
-    this.prioritySelect.value = f.priority || 'all';
-    this.prioritySelect.classList.toggle('active', this.prioritySelect.value !== 'all');
-    if (this.prioritySelect.value !== 'all') {
-      this.prioritySelect.dataset.priority = this.prioritySelect.value;
+    const statusLabels = { all: 'Estado: Todos', progress: 'Progress', pending: 'Pending', planned: 'Planned', stopped: 'Stopped' };
+    const statusColors = { progress: '#16a34a', pending: '#eab308', planned: '#2563eb', stopped: '#ef4444' };
+    const st = f.status || 'all';
+    this.statusBtn.classList.toggle('active', st !== 'all');
+    this.statusBtn.querySelector('.filter-select-label').textContent = statusLabels[st] || 'Estado: Todos';
+    const stDot = this.statusBtn.querySelector('.filter-select-dot');
+    if (statusColors[st]) {
+      stDot.style.backgroundColor = statusColors[st];
+      stDot.classList.add('visible');
     } else {
-      delete this.prioritySelect.dataset.priority;
+      stDot.classList.remove('visible');
     }
 
-    this.dueSelect.value = f.due || 'all';
-    this.dueSelect.classList.toggle('active', this.dueSelect.value !== 'all');
+    const prioLabels = { all: 'Prioridad: Todas', blocker: 'Blocker', high: 'Alta', medium: 'Media', low: 'Baja' };
+    const prioColors = { blocker: '#ef4444', high: '#f97316', medium: '#eab308', low: '#3b82f6' };
+    const pr = f.priority || 'all';
+    this.priorityBtn.classList.toggle('active', pr !== 'all');
+    this.priorityBtn.querySelector('.filter-select-label').textContent = prioLabels[pr] || 'Prioridad: Todas';
+    const prDot = this.priorityBtn.querySelector('.filter-select-dot');
+    if (prioColors[pr]) {
+      prDot.style.backgroundColor = prioColors[pr];
+      prDot.classList.add('visible');
+      this.priorityBtn.dataset.priority = pr;
+    } else {
+      prDot.classList.remove('visible');
+      delete this.priorityBtn.dataset.priority;
+    }
+
+    const dueLabels = { all: 'Fecha: Todas', today: 'Hoy', overdue: 'Atrasadas', upcoming: 'Próximas' };
+    const du = f.due || 'all';
+    this.dueBtn.classList.toggle('active', du !== 'all');
+    this.dueBtn.querySelector('.filter-select-label').textContent = dueLabels[du] || 'Fecha: Todas';
 
     this.clearBtn.classList.toggle('visible', active);
 

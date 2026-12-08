@@ -218,13 +218,40 @@ class TaskDescription extends HTMLElement {
     border: 1px solid var(--border-color, #e5e7eb);
     background-color: var(--surface-subtle, #f3f4f6);
     color: var(--text-secondary, #374151);
+    font-family: inherit;
     font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
+    text-align: left;
+    cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .task-status.is-readonly {
+    cursor: default;
+  }
+
+  .task-status.picker-open,
+  .task-priority.picker-open,
+  .task-recurrence.picker-open,
+  .task-workspace.picker-open {
+    border-color: var(--accent, #2563eb);
+    background-color: var(--surface-card, #ffffff);
+  }
+
+  .picker-open .select-chevron {
+    transform: rotate(180deg);
+  }
+
+  .pill-value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .task-status:hover,
@@ -275,31 +302,90 @@ class TaskDescription extends HTMLElement {
     flex-shrink: 0;
     color: var(--text-muted, #6b7280);
     pointer-events: none;
+    transition: transform 0.16s ease;
   }
 
-  .pill-select {
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
+  .inapp-picker {
+    position: fixed;
+    z-index: 10050;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 168px;
+    max-width: min(260px, calc(100vw - 24px));
+    max-height: min(260px, 44dvh);
+    overflow-y: auto;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    background-color: var(--surface-card, #ffffff);
+    box-shadow: var(--shadow-modal, 0 16px 36px rgba(15, 23, 42, 0.18));
+    animation: picker-in 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .inapp-picker.open {
+    display: flex;
+  }
+
+  @keyframes picker-in {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .inapp-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 9px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-primary, #111827);
     font-family: inherit;
     font-size: 13px;
     font-weight: 500;
-    color: inherit;
-    background: transparent;
-    border: none;
-    outline: none;
+    text-align: left;
     cursor: pointer;
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0 4px 0 0;
-    text-overflow: ellipsis;
+    transition: background-color 0.12s ease, color 0.12s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .pill-select option {
-    background-color: var(--surface-card, #ffffff);
-    color: var(--text-primary, #111827);
+  .inapp-option:hover {
+    background-color: var(--surface-subtle, #f3f4f6);
+  }
+
+  .inapp-option.selected {
+    background-color: var(--accent-soft, #eff6ff);
+    color: var(--accent, #2563eb);
+    font-weight: 600;
+  }
+
+  .inapp-opt-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .inapp-opt-dot.empty {
+    border: 1.75px solid var(--text-muted, #9ca3af);
+    background-color: transparent;
+  }
+
+  .inapp-opt-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .inapp-opt-check {
+    flex-shrink: 0;
+    color: var(--accent, #2563eb);
   }
 
   .section-label {
@@ -572,8 +658,10 @@ class TaskDescription extends HTMLElement {
       font-size: 14px;
     }
 
-    .pill-select {
+    .inapp-option {
+      min-height: 40px;
       font-size: 14px;
+      padding: 8px 10px;
     }
 
     .subtask-add-input {
@@ -638,35 +726,23 @@ class TaskDescription extends HTMLElement {
       <div class="sub">
         <div class="meta-field">
           <span class="meta-label">Estado</span>
-          <div class="task-status">
+          <button type="button" class="task-status" aria-haspopup="listbox" aria-expanded="false" aria-label="Estado">
             <span class="status-dot"></span>
-            <select class="pill-select status-select" aria-label="Estado">
-              <option value="null">Sin estado</option>
-              <option value="progress">Progress</option>
-              <option value="pending">Pending</option>
-              <option value="planned">Planned</option>
-              <option value="stopped">Stopped</option>
-            </select>
+            <span class="pill-value status-value">Sin estado</span>
             <svg class="select-chevron status-chevron" width="12" height="12" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M4.18179 6.18181C4.35753 6.00608 4.64245 6.00608 4.81819 6.18181L7.49999 8.86362L10.1818 6.18181C10.3575 6.00608 10.6424 6.00608 10.8182 6.18181C10.9939 6.35755 10.9939 6.64247 10.8182 6.81821L7.81819 9.81821C7.73379 9.9026 7.61934 9.95001 7.49999 9.95001C7.38064 9.95001 7.26618 9.9026 7.18179 9.81821L4.18179 6.81821C4.00605 6.64247 4.00605 6.35755 4.18179 6.18181Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
             </svg>
-          </div>
+          </button>
         </div>
         <div class="meta-field">
           <span class="meta-label">Prioridad</span>
-          <div class="task-priority">
+          <button type="button" class="task-priority" aria-haspopup="listbox" aria-expanded="false" aria-label="Prioridad">
             <span class="prio-pill-dot"></span>
-            <select class="pill-select priority-select" aria-label="Prioridad">
-              <option value="null">Sin prioridad</option>
-              <option value="blocker" style="color: #ef4444;">● Blocker</option>
-              <option value="high" style="color: #f97316;">● Alta</option>
-              <option value="medium" style="color: #ca8a04;">● Media</option>
-              <option value="low" style="color: #3b82f6;">● Baja</option>
-            </select>
+            <span class="pill-value priority-value">Sin prioridad</span>
             <svg class="select-chevron" width="12" height="12" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M4.18179 6.18181C4.35753 6.00608 4.64245 6.00608 4.81819 6.18181L7.49999 8.86362L10.1818 6.18181C10.3575 6.00608 10.6424 6.00608 10.8182 6.18181C10.9939 6.35755 10.9939 6.64247 10.8182 6.81821L7.81819 9.81821C7.73379 9.9026 7.61934 9.95001 7.49999 9.95001C7.38064 9.95001 7.26618 9.9026 7.18179 9.81821L4.18179 6.81821C4.00605 6.64247 4.00605 6.35755 4.18179 6.18181Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
             </svg>
-          </div>
+          </button>
         </div>
         <div class="meta-field meta-due">
           <span class="meta-label">Fecha entrega</span>
@@ -676,33 +752,28 @@ class TaskDescription extends HTMLElement {
       <div class="sub-extra">
         <div class="meta-field">
           <span class="meta-label">Recurrencia</span>
-          <div class="task-recurrence">
+          <button type="button" class="task-recurrence" aria-haspopup="listbox" aria-expanded="false" aria-label="Recurrencia">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 2l4 4-4 4"></path>
               <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
               <path d="M7 22l-4-4 4-4"></path>
               <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
             </svg>
-            <select class="pill-select recurrence-select" aria-label="Recurrencia">
-              <option value="null">Sin repetición</option>
-              <option value="daily">Diaria</option>
-              <option value="weekly">Semanal</option>
-              <option value="monthly">Mensual</option>
-            </select>
+            <span class="pill-value recurrence-value">Sin repetición</span>
             <svg class="select-chevron" width="12" height="12" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M4.18179 6.18181C4.35753 6.00608 4.64245 6.00608 4.81819 6.18181L7.49999 8.86362L10.1818 6.18181C10.3575 6.00608 10.6424 6.00608 10.8182 6.18181C10.9939 6.35755 10.9939 6.64247 10.8182 6.81821L7.81819 9.81821C7.73379 9.9026 7.61934 9.95001 7.49999 9.95001C7.38064 9.95001 7.26618 9.9026 7.18179 9.81821L4.18179 6.81821C4.00605 6.64247 4.00605 6.35755 4.18179 6.18181Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
             </svg>
-          </div>
+          </button>
         </div>
         <div class="meta-field">
           <span class="meta-label">Workspace</span>
-          <div class="task-workspace">
+          <button type="button" class="task-workspace" aria-haspopup="listbox" aria-expanded="false" aria-label="Workspace">
             <span class="ws-pill-dot"></span>
-            <select class="pill-select workspace-select" aria-label="Workspace"></select>
+            <span class="pill-value workspace-value">Default</span>
             <svg class="select-chevron" width="12" height="12" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M4.18179 6.18181C4.35753 6.00608 4.64245 6.00608 4.81819 6.18181L7.49999 8.86362L10.1818 6.18181C10.3575 6.00608 10.6424 6.00608 10.8182 6.18181C10.9939 6.35755 10.9939 6.64247 10.8182 6.81821L7.81819 9.81821C7.73379 9.9026 7.61934 9.95001 7.49999 9.95001C7.38064 9.95001 7.26618 9.9026 7.18179 9.81821L4.18179 6.81821C4.00605 6.64247 4.00605 6.35755 4.18179 6.18181Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
             </svg>
-          </div>
+          </button>
         </div>
       </div>
       <div class="subtasks-section">
@@ -737,6 +808,7 @@ class TaskDescription extends HTMLElement {
       </div>
     </div>
   </div>
+  <div class="inapp-picker" role="listbox"></div>
 </div>`;
 
     this.attachShadow({ mode: 'open' });
@@ -745,6 +817,11 @@ class TaskDescription extends HTMLElement {
     this.taskId = null;
     this.descriptionDirty = false;
     this.isOpen = false;
+    this.isCompleted = false;
+    this.currentValues = { status: 'null', priority: 'null', recurrence: 'null', workspace: 'Default' };
+    this.activePickerKey = null;
+    this.activePickerTrigger = null;
+    this.pickerEl = this.shadowRoot.querySelector('.inapp-picker');
     this.handleKeyDown = this.handleKeyDown.bind(this);
     this.handleDetailMessage = this.handleDetailMessage.bind(this);
     this.handleUpdatedStorage = this.handleUpdatedStorage.bind(this);
@@ -767,6 +844,11 @@ class TaskDescription extends HTMLElement {
   handleKeyDown(event) {
     if (!this.isOpen) return;
     if (event.key === 'Escape') {
+      if (this.activePickerKey) {
+        event.preventDefault();
+        this.closePicker();
+        return;
+      }
       const titleInput = this.shadowRoot.querySelector('.modal-title-input');
       if (titleInput.style.display === 'block') {
         this.cancelTitleEdit();
@@ -785,10 +867,7 @@ class TaskDescription extends HTMLElement {
     const updatedTask = getTask(this.taskId);
     if (updatedTask) {
       this.renderDue(updatedTask.due);
-      const recurrenceSelect = this.shadowRoot.querySelector('.recurrence-select');
-      if (recurrenceSelect) {
-        recurrenceSelect.value = updatedTask.recurrence && updatedTask.recurrence !== 'null' ? updatedTask.recurrence : 'null';
-      }
+      this.renderRecurrencePill(updatedTask.recurrence);
       this.renderWorkspaceSelect(updatedTask.workspace);
     }
   }
@@ -827,12 +906,15 @@ class TaskDescription extends HTMLElement {
 
     const statusContainer = this.shadowRoot.querySelector('.task-status');
     const statusDot = this.shadowRoot.querySelector('.status-dot');
-    const statusSelect = this.shadowRoot.querySelector('.status-select');
+    const statusValueEl = this.shadowRoot.querySelector('.status-value');
     const statusChevron = this.shadowRoot.querySelector('.status-chevron');
+    this.isCompleted = Boolean(completed && completed !== 'null');
+    this.closePicker();
 
-    if (completed && completed !== 'null') {
+    if (this.isCompleted) {
       statusContainer.style.display = 'flex';
-      statusSelect.style.display = 'none';
+      statusContainer.classList.add('is-readonly');
+      statusValueEl.style.display = 'none';
       if (statusChevron) statusChevron.style.display = 'none';
       statusDot.innerHTML = createPill('done');
       statusDot.style.display = 'flex';
@@ -840,24 +922,18 @@ class TaskDescription extends HTMLElement {
       statusDot.style.gap = '6px';
     } else {
       statusContainer.style.display = 'flex';
-      statusSelect.style.display = 'block';
+      statusContainer.classList.remove('is-readonly');
+      statusValueEl.style.display = 'block';
       if (statusChevron) statusChevron.style.display = 'block';
-      statusSelect.value = status && status !== 'null' ? status : 'null';
-      this.renderStatusDot(statusSelect.value);
+      const stVal = status && status !== 'null' ? status : 'null';
+      this.renderStatusPill(stVal);
     }
 
     this.renderDue(due);
 
-    const prioritySelect = this.shadowRoot.querySelector('.task-priority .priority-select');
-    this.shadowRoot.querySelector('.task-priority').style.display = 'flex';
-    prioritySelect.value = priority && priority !== 'null' ? priority : 'null';
-    this.renderPriorityDot(prioritySelect.value);
-
-    const recurrenceSelect = this.shadowRoot.querySelector('.recurrence-select');
-    if (recurrenceSelect) {
-      recurrenceSelect.value = recurrence && recurrence !== 'null' ? recurrence : 'null';
-    }
-
+    const prioVal = priority && priority !== 'null' ? priority : 'null';
+    this.renderPriorityPill(prioVal);
+    this.renderRecurrencePill(recurrence);
     this.renderWorkspaceSelect(workspace);
 
     let dateText = `Creada el ${date}`;
@@ -865,6 +941,32 @@ class TaskDescription extends HTMLElement {
       dateText += ` - Cerrada el ${closed}  ·  ${diffDays(date, closed)} días`;
     }
     this.shadowRoot.querySelector('.task-date').textContent = dateText;
+  }
+
+  renderStatusPill(status) {
+    const val = status && status !== 'null' ? status : 'null';
+    this.currentValues.status = val;
+    const labels = { null: 'Sin estado', progress: 'Progress', pending: 'Pending', planned: 'Planned', stopped: 'Stopped' };
+    const valueEl = this.shadowRoot.querySelector('.status-value');
+    if (valueEl) valueEl.textContent = labels[val] || 'Sin estado';
+    this.renderStatusDot(val);
+  }
+
+  renderPriorityPill(priority) {
+    const val = priority && priority !== 'null' ? priority : 'null';
+    this.currentValues.priority = val;
+    const labels = { null: 'Sin prioridad', blocker: 'Blocker', high: 'Alta', medium: 'Media', low: 'Baja' };
+    const valueEl = this.shadowRoot.querySelector('.priority-value');
+    if (valueEl) valueEl.textContent = labels[val] || 'Sin prioridad';
+    this.renderPriorityDot(val);
+  }
+
+  renderRecurrencePill(recurrence) {
+    const val = recurrence && recurrence !== 'null' ? recurrence : 'null';
+    this.currentValues.recurrence = val;
+    const labels = { null: 'Sin repetición', daily: 'Diaria', weekly: 'Semanal', monthly: 'Mensual' };
+    const valueEl = this.shadowRoot.querySelector('.recurrence-value');
+    if (valueEl) valueEl.textContent = labels[val] || 'Sin repetición';
   }
 
   renderPriorityDot(priority) {
@@ -877,23 +979,83 @@ class TaskDescription extends HTMLElement {
   }
 
   renderWorkspaceSelect(taskWorkspace) {
-    const workspaceSelect = this.shadowRoot.querySelector('.workspace-select');
+    const valueEl = this.shadowRoot.querySelector('.workspace-value');
     const wsDot = this.shadowRoot.querySelector('.ws-pill-dot');
-    if (!workspaceSelect) return;
-
     const workspaces = typeof getWorkspaces === 'function' ? getWorkspaces() : ['Default'];
     const current = taskWorkspace || (typeof getCurrentWorkspace === 'function' ? getCurrentWorkspace() : 'Default');
-    workspaceSelect.innerHTML = '';
-    workspaces.forEach(ws => {
-      const opt = document.createElement('option');
-      opt.value = ws;
-      opt.textContent = ws;
-      workspaceSelect.appendChild(opt);
-    });
-    workspaceSelect.value = workspaces.includes(current) ? current : workspaces[0];
+    const resolved = workspaces.includes(current) ? current : workspaces[0];
+    this.currentValues.workspace = resolved;
+    if (valueEl) valueEl.textContent = resolved;
     if (wsDot && typeof getWorkspaceColor === 'function') {
-      wsDot.style.backgroundColor = getWorkspaceColor(workspaceSelect.value);
+      wsDot.style.backgroundColor = getWorkspaceColor(resolved);
     }
+  }
+
+  openPicker(key, triggerEl, options, currentVal, onSelect) {
+    if (this.activePickerKey === key) {
+      this.closePicker();
+      return;
+    }
+    this.closePicker();
+    this.activePickerKey = key;
+    this.activePickerTrigger = triggerEl;
+    triggerEl.classList.add('picker-open');
+    triggerEl.setAttribute('aria-expanded', 'true');
+
+    const checkSvg = `<svg class="inapp-opt-check" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.2L6.5 11.2L12.5 4.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    this.pickerEl.innerHTML = '';
+
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `inapp-option${opt.value === currentVal ? ' selected' : ''}`;
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', String(opt.value === currentVal));
+      const dotHtml = opt.noDot
+        ? ''
+        : (opt.color
+          ? `<span class="inapp-opt-dot" style="background-color: ${opt.color};"></span>`
+          : `<span class="inapp-opt-dot empty"></span>`);
+      btn.innerHTML = `${dotHtml}<span class="inapp-opt-label"></span>${opt.value === currentVal ? checkSvg : ''}`;
+      btn.querySelector('.inapp-opt-label').textContent = opt.label;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.closePicker();
+        onSelect(opt.value);
+        window.vibrateFeedback?.(6);
+      });
+      this.pickerEl.appendChild(btn);
+    });
+
+    this.pickerEl.classList.add('open');
+    const rect = triggerEl.getBoundingClientRect();
+    const width = Math.max(rect.width, 168);
+    this.pickerEl.style.width = `${Math.min(width, window.innerWidth - 24)}px`;
+    const pickerRect = this.pickerEl.getBoundingClientRect();
+
+    let left = rect.left;
+    if (left + pickerRect.width > window.innerWidth - 12) {
+      left = Math.max(12, window.innerWidth - pickerRect.width - 12);
+    }
+    let top = rect.bottom + 5;
+    if (top + pickerRect.height > window.innerHeight - 12 && rect.top - pickerRect.height - 5 > 12) {
+      top = rect.top - pickerRect.height - 5;
+    }
+
+    this.pickerEl.style.left = `${left}px`;
+    this.pickerEl.style.top = `${top}px`;
+  }
+
+  closePicker() {
+    if (!this.activePickerKey) return;
+    this.pickerEl.classList.remove('open');
+    this.pickerEl.innerHTML = '';
+    if (this.activePickerTrigger) {
+      this.activePickerTrigger.classList.remove('picker-open');
+      this.activePickerTrigger.setAttribute('aria-expanded', 'false');
+    }
+    this.activePickerKey = null;
+    this.activePickerTrigger = null;
   }
 
   renderSubtasks() {
@@ -1081,40 +1243,78 @@ class TaskDescription extends HTMLElement {
       }
     });
 
-    const statusSelect = this.shadowRoot.querySelector('.status-select');
-    statusSelect.addEventListener('change', () => {
-      const val = statusSelect.value === 'null' ? null : statusSelect.value;
-      this.renderStatusDot(statusSelect.value);
-      changeTaskStatus(this.taskId, val);
+    const statusBtn = this.shadowRoot.querySelector('.task-status');
+    statusBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.isCompleted) return;
+      this.openPicker('status', statusBtn, [
+        { value: 'null', label: 'Sin estado', color: null },
+        { value: 'progress', label: 'Progress', color: '#16a34a' },
+        { value: 'pending', label: 'Pending', color: '#eab308' },
+        { value: 'planned', label: 'Planned', color: '#2563eb' },
+        { value: 'stopped', label: 'Stopped', color: '#ef4444' }
+      ], this.currentValues.status, (val) => {
+        const next = val === 'null' ? null : val;
+        this.renderStatusPill(val);
+        changeTaskStatus(this.taskId, next);
+      });
     });
 
-    const prioritySelect = this.shadowRoot.querySelector('.priority-select');
-    prioritySelect.addEventListener('change', () => {
-      const val = prioritySelect.value === 'null' ? null : prioritySelect.value;
-      this.renderPriorityDot(val);
-      changeTaskPriority(this.taskId, val);
-      const completeBtnEl = this.shadowRoot.querySelector('.complete-toggle-btn');
-      if (completeBtnEl) {
-        completeBtnEl.classList.remove('prio-blocker', 'prio-high', 'prio-medium', 'prio-low');
-        if (val) completeBtnEl.classList.add(`prio-${val}`);
-      }
+    const priorityBtn = this.shadowRoot.querySelector('.task-priority');
+    priorityBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.openPicker('priority', priorityBtn, [
+        { value: 'null', label: 'Sin prioridad', color: null },
+        { value: 'blocker', label: 'Blocker', color: '#ef4444' },
+        { value: 'high', label: 'Alta', color: '#f97316' },
+        { value: 'medium', label: 'Media', color: '#eab308' },
+        { value: 'low', label: 'Baja', color: '#3b82f6' }
+      ], this.currentValues.priority, (val) => {
+        const next = val === 'null' ? null : val;
+        this.renderPriorityPill(val);
+        changeTaskPriority(this.taskId, next);
+        const completeBtnEl = this.shadowRoot.querySelector('.complete-toggle-btn');
+        if (completeBtnEl) {
+          completeBtnEl.classList.remove('prio-blocker', 'prio-high', 'prio-medium', 'prio-low');
+          if (next) completeBtnEl.classList.add(`prio-${next}`);
+        }
+      });
     });
 
-    const recurrenceSelect = this.shadowRoot.querySelector('.recurrence-select');
-    recurrenceSelect.addEventListener('change', () => {
-      const val = recurrenceSelect.value === 'null' ? null : recurrenceSelect.value;
-      changeTaskRecurrence(this.taskId, val);
+    const recurrenceBtn = this.shadowRoot.querySelector('.task-recurrence');
+    recurrenceBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.openPicker('recurrence', recurrenceBtn, [
+        { value: 'null', label: 'Sin repetición', noDot: true },
+        { value: 'daily', label: 'Diaria', noDot: true },
+        { value: 'weekly', label: 'Semanal', noDot: true },
+        { value: 'monthly', label: 'Mensual', noDot: true }
+      ], this.currentValues.recurrence, (val) => {
+        const next = val === 'null' ? null : val;
+        this.renderRecurrencePill(val);
+        changeTaskRecurrence(this.taskId, next);
+      });
     });
 
-    const workspaceSelect = this.shadowRoot.querySelector('.workspace-select');
-    workspaceSelect.addEventListener('change', () => {
-      const val = workspaceSelect.value;
-      const wsDot = this.shadowRoot.querySelector('.ws-pill-dot');
-      if (wsDot && typeof getWorkspaceColor === 'function') {
-        wsDot.style.backgroundColor = getWorkspaceColor(val);
-      }
-      moveTaskToWorkspace(this.taskId, val);
+    const workspaceBtn = this.shadowRoot.querySelector('.task-workspace');
+    workspaceBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const workspaces = typeof getWorkspaces === 'function' ? getWorkspaces() : ['Default'];
+      const options = workspaces.map(ws => ({
+        value: ws,
+        label: ws,
+        color: typeof getWorkspaceColor === 'function' ? getWorkspaceColor(ws) : '#2563eb'
+      }));
+      this.openPicker('workspace', workspaceBtn, options, this.currentValues.workspace, (val) => {
+        this.renderWorkspaceSelect(val);
+        moveTaskToWorkspace(this.taskId, val);
+      });
     });
+
+    const bodyScroll = this.shadowRoot.querySelector('.modal-body-scroll');
+    if (bodyScroll) {
+      bodyScroll.addEventListener('scroll', () => this.closePicker(), { passive: true });
+    }
 
     const subtaskAddBtn = this.shadowRoot.querySelector('.subtask-add-btn');
     const subtaskAddInput = this.shadowRoot.querySelector('.subtask-add-input');
@@ -1135,6 +1335,10 @@ class TaskDescription extends HTMLElement {
     });
 
     this.shadowRoot.addEventListener('click', (event) => {
+      if (this.activePickerKey && !event.target.closest('.inapp-picker')) {
+        this.closePicker();
+        if (event.target.closest('.modal-content')) return;
+      }
       if (this.isOpen && !event.target.closest('.modal-content')) {
         this.close();
       }
@@ -1155,6 +1359,7 @@ class TaskDescription extends HTMLElement {
 
   close(fromPopState = false) {
     if (!this.isOpen) return;
+    this.closePicker();
     this.commitTitleEdit();
     const description = this.shadowRoot.querySelector('.description');
     if (this.descriptionDirty && this.taskId !== null && this.taskId !== undefined) {
@@ -1172,7 +1377,7 @@ customElements.define('task-description', TaskDescription);
 
 function createPill(value) {
   if (value === 'done') {
-    return `<svg width="15" height="15" viewBox="0 0 15 15" fill="#16a34a" xmlns="http://www.w3.org/2000/svg"><path d="M11.4669 3.72684C11.7558 3.91574 11.8369 4.30308 11.648 4.59198L7.39799 11.092C7.29783 11.2452 7.13556 11.3467 6.95402 11.3699C6.77247 11.3931 6.58989 11.3355 6.45446 11.2124L3.70446 8.71241C3.44905 8.48022 3.43023 8.08494 3.66242 7.82953C3.89461 7.57412 4.28989 7.55529 4.5453 7.78749L6.75292 9.79441L10.6018 3.90792C10.7907 3.61902 11.178 3.53795 11.4669 3.72684Z" fill="#16a34a" fill-rule="evenodd" clip-rule="evenodd"></path></svg><div class="task-status-desc">Finalizada</div>`;
+    return `<svg width="15" height="15" viewBox="0 0 15 15" fill="var(--accent, #2563eb)" xmlns="http://www.w3.org/2000/svg"><path d="M11.4669 3.72684C11.7558 3.91574 11.8369 4.30308 11.648 4.59198L7.39799 11.092C7.29783 11.2452 7.13556 11.3467 6.95402 11.3699C6.77247 11.3931 6.58989 11.3355 6.45446 11.2124L3.70446 8.71241C3.44905 8.48022 3.43023 8.08494 3.66242 7.82953C3.89461 7.57412 4.28989 7.55529 4.5453 7.78749L6.75292 9.79441L10.6018 3.90792C10.7907 3.61902 11.178 3.53795 11.4669 3.72684Z" fill="var(--accent, #2563eb)" fill-rule="evenodd" clip-rule="evenodd"></path></svg><div class="task-status-desc">Finalizada</div>`;
   }
   return '';
 }
