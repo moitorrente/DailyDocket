@@ -12,7 +12,11 @@ class InputText extends HTMLElement {
         this.hubIconSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect></svg>`;
         this.sendArrowSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>`;
         this.checkIconSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        this.micIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10v1a7 7 0 0 0 14 0v-1"></path><line x1="12" y1="18" x2="12" y2="22"></line></svg>`;
         this.mobileMedia = window.matchMedia('(max-width: 768px)');
+        this.speechSupported = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+        this.recognition = null;
+        this.isListening = false;
 
         shadow.innerHTML = `<style>
   * { box-sizing: border-box; }
@@ -129,6 +133,43 @@ class InputText extends HTMLElement {
   .task-input::selection {
     background-color: var(--accent, #2563eb);
     color: #ffffff;
+  }
+
+  .voice-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 9px;
+    background-color: transparent;
+    color: var(--text-muted, #6b7280);
+    cursor: pointer;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  }
+
+  .voice-btn.visible {
+    display: inline-flex;
+  }
+
+  .voice-btn:hover {
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-primary, #111827);
+  }
+
+  .voice-btn.listening {
+    background-color: var(--danger-soft, #fee2e2);
+    color: var(--danger, #dc2626);
+    animation: mic-pulse 1.2s ease-in-out infinite;
+  }
+
+  @keyframes mic-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
   }
 
   .submit-btn {
@@ -320,6 +361,7 @@ class InputText extends HTMLElement {
     <div class="main-row">
       <div class="command-badge"></div>
       <textarea rows="1" class="task-input" name="dd-composer-note" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-autocomplete="none" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="Añadir tarea · / comandos · = calcular"></textarea>
+      <button type="button" class="voice-btn" aria-label="Dictar tarea por voz" title="Dictar por voz (/voz)">${this.micIconSvg}</button>
       <button type="button" class="submit-btn" aria-label="Añadir tarea" title="Añadir tarea">${this.sendArrowSvg}</button>
     </div>
   </div>
@@ -331,6 +373,7 @@ class InputText extends HTMLElement {
         this.editCancelBtn = shadow.querySelector('.edit-cancel-btn');
         this.commandContainer = shadow.querySelector('.command-badge');
         this.input = shadow.querySelector('.task-input');
+        this.voiceBtn = shadow.querySelector('.voice-btn');
         this.submitBtn = shadow.querySelector('.submit-btn');
         this.menu = shadow.querySelector('#menu');
 
@@ -342,6 +385,7 @@ class InputText extends HTMLElement {
             { command: '/pomodoro', label: 'Pomodoro', description: 'Ciclo enfoque 25/5 min', category: 'Herramientas', action: () => this.pomodoro() },
             { command: '/zen', label: 'Modo Zen', description: 'Vista sin distracciones', category: 'Herramientas', action: () => this.zen(), quick: 'Z' },
             { command: '/pad', label: 'Bloc de notas', description: 'Notas rápidas del workspace', category: 'Herramientas', action: () => this.pad(), quick: 'P' },
+            { command: '/voz', label: 'Dictar por voz', description: 'Captura una tarea hablando', category: 'Herramientas', action: () => this.toggleVoiceDictation() },
             { command: '/filter', label: 'Filtrar', description: 'Busca y filtra tareas', category: 'Herramientas', action: () => this.toggleFilter(), quick: 'F' },
             { command: '/stats', label: 'Estadísticas', description: 'Resumen diario y racha', category: 'Herramientas', action: () => this.stats() },
             { command: '/sticky', label: 'Sticky note', description: 'Crea una sticky note', category: 'Herramientas', action: () => this.sticky(), quick: 'S' },
@@ -395,6 +439,11 @@ class InputText extends HTMLElement {
             }
         });
 
+        this.voiceBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.toggleVoiceDictation();
+        });
+
         this.submitBtn.addEventListener('click', (e) => {
             if (this.submitBtn.dataset.mode === 'hub') {
                 e.stopPropagation();
@@ -438,6 +487,80 @@ class InputText extends HTMLElement {
         }
 
         this.editBanner.classList.toggle('visible', Boolean(this.editing));
+        if (this.voiceBtn) {
+            const showVoice = this.speechSupported && (!hasText || this.isListening) && !this.editing && this.state === 'initial';
+            this.voiceBtn.classList.toggle('visible', showVoice);
+            this.voiceBtn.classList.toggle('listening', this.isListening);
+        }
+    }
+
+    toggleVoiceDictation() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+            showToast('Dictado por voz no soportado en este navegador');
+            return;
+        }
+        if (this.isListening && this.recognition) {
+            try { this.recognition.stop(); } catch (e) {}
+            return;
+        }
+
+        const rec = new SpeechRec();
+        rec.lang = navigator.language || 'es-ES';
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+
+        this.recognition = rec;
+        this.isListening = true;
+        this.input.value = '';
+        this.syncComposerUI();
+        window.vibrateFeedback?.(12);
+        showToast('Escuchando… habla para dictar tu tarea');
+
+        let finalTranscript = '';
+
+        rec.onresult = (event) => {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const text = event.results[i][0].transcript;
+                if (event.results[i].isFinal) finalTranscript += text;
+                else interim += text;
+            }
+            const combined = (finalTranscript + interim).trim();
+            this.input.value = combined;
+            this.setState(combined ? 'input-text' : 'initial');
+            this.syncComposerUI();
+        };
+
+        rec.onerror = (event) => {
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                showToast('Permiso de micrófono denegado');
+            } else if (event.error === 'no-speech') {
+                showToast('No se detectó voz');
+            } else if (event.error !== 'aborted') {
+                showToast('Error al dictar por voz');
+            }
+        };
+
+        rec.onend = () => {
+            this.isListening = false;
+            this.recognition = null;
+            this.syncComposerUI();
+            if (this.input.value.trim()) {
+                window.vibrateFeedback?.(8);
+                this.input.focus();
+            }
+        };
+
+        try {
+            rec.start();
+        } catch (e) {
+            this.isListening = false;
+            this.recognition = null;
+            this.syncComposerUI();
+            showToast('No se pudo iniciar el micrófono');
+        }
     }
 
     parseQuickTaskSyntax(rawText) {
@@ -961,7 +1084,7 @@ class InputText extends HTMLElement {
         await shareOrDownload(`DailyDocket - ${workspace}`, output, `DailyDocket-tareas-${formatExportTimestamp()}.md`, 'text/markdown;charset=utf-8');
     }
 
-    export() {
+    async export() {
         const open = readJSON('openTasks', []);
         const closed = readJSON('closedTasks', []);
         const payload = {
@@ -974,9 +1097,28 @@ class InputText extends HTMLElement {
             workspaceMeta: typeof getWorkspaceMeta === 'function' ? getWorkspaceMeta() : {},
             scratchpads: readJSON('dd-scratchpad', {})
         };
+        const filename = `DailyDocket-backup-${formatExportTimestamp()}.json`;
         const data = JSON.stringify(payload, null, 2);
-        const ok = downloadFile(data, `DailyDocket-backup-${formatExportTimestamp()}.json`, 'application/json;charset=utf-8');
         this.input.value = '';
+
+        if (window.isCoarsePointer?.() && navigator.share && typeof File === 'function') {
+            try {
+                const file = new File([data], filename, { type: 'application/json' });
+                if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: 'DailyDocket Backup',
+                        text: `Copia de seguridad (${open.length + closed.length} tareas)`,
+                        files: [file]
+                    });
+                    showToast(`Copia JSON compartida (${open.length + closed.length} tareas)`);
+                    return;
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
+        }
+
+        const ok = downloadFile(data, filename, 'application/json;charset=utf-8');
         if (ok) {
             showToast(`Copia JSON exportada (${open.length + closed.length} tareas)`);
         }
