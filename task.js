@@ -49,13 +49,10 @@ class TaskList extends HTMLElement {
   /* estilos para el texto */
   .task-text {
     color: var(--gray-500);
-    flex-basis: 90%;
-    /* flex-grow: 1; */
+    flex: 1;
     font-size: medium;
-    /* box-shadow: inset 0px 1px 0px var(--gray-100); */
     padding: .5rem 0 .5rem 0;
     word-wrap: break-word;
-    width: 100%;
     min-width: 0;
   }
 
@@ -64,20 +61,28 @@ class TaskList extends HTMLElement {
     opacity: 0;
     font-size: xx-small;
     color: var(--gray-500);
-    width: fit-content;
     white-space: nowrap;
-    transition: opacity 0.4s ease;
-    flex-basis: 10%;
-    display: none;
+    transition: opacity 0.25s ease;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
   }
 
   .task:hover {
     background-color: var(--gray-100);
   }
 
-  .task:hover .task-date {
-    opacity: 1;
-    display: flex;
+  @media (hover: hover) {
+    .task:hover .task-date {
+      opacity: 1;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .task-date {
+      display: none;
+    }
   }
 
 

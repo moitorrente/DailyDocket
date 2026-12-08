@@ -40,6 +40,33 @@ class InputText extends HTMLElement {
   /* Radio de la esquina de la barra de desplazamiento */
 }
 
+.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 5px;
+  background-color: #e5e7eb;
+  color: #4b5563;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.submit-btn:hover,
+.submit-btn:active {
+  background-color: #d1d5db;
+  color: #111827;
+}
+
 @media (prefers-color-scheme: dark) {
   ::-webkit-scrollbar {
     width: 2px;
@@ -71,34 +98,8 @@ class InputText extends HTMLElement {
   .submit-btn:hover,
   .submit-btn:active {
     background-color: #4b5563;
+    color: #ffffff;
   }
-}
-
-.submit-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 5px;
-  background-color: #e5e7eb;
-  color: #4b5563;
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  flex-shrink: 0;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.submit-btn:hover,
-.submit-btn:active {
-  background-color: #d1d5db;
-  color: #111827;
 }
 
 @media (hover: none), (pointer: coarse) {
