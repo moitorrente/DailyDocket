@@ -12,6 +12,7 @@ class TaskList extends HTMLElement {
   .task-swipe-wrap {
     position: relative;
     overflow: hidden;
+    border-radius: var(--radius-md, 10px);
   }
 
   .task-swipe-wrap.touch-dragging {
@@ -35,6 +36,7 @@ class TaskList extends HTMLElement {
     padding: 0 16px;
     font-size: 12px;
     font-weight: 600;
+    border-radius: var(--radius-md, 10px);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.12s ease, background-color 0.15s ease;
