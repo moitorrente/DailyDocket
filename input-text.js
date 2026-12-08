@@ -28,13 +28,14 @@ class InputText extends HTMLElement {
     border: 1px solid var(--border-color, #e5e7eb);
     border-radius: 14px;
     box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     overflow: hidden;
   }
 
   .wrapper.focused .composer-card {
-    border-color: var(--accent, #2563eb);
-    box-shadow: 0 0 0 3px var(--accent-soft, #eff6ff), var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
+    border-color: rgba(59, 130, 246, 0.55);
+    background: linear-gradient(135deg, var(--surface-card, #ffffff) 0%, var(--accent-soft, #eff6ff) 100%);
+    box-shadow: 0 0 0 3px var(--accent-soft, #eff6ff), 0 8px 24px -6px rgba(37, 99, 235, 0.22);
   }
 
   .edit-banner {
@@ -281,16 +282,28 @@ class InputText extends HTMLElement {
       bottom: calc(100% + 6px);
       width: auto;
       margin-top: 0;
-      max-height: 46dvh;
+      padding: 3px;
+      max-height: 44dvh;
+    }
+
+    .menu .cmd-category {
+      padding: 4px 6px 2px 6px;
+      font-size: 9.5px;
     }
 
     .menu .cmd-item {
-      min-height: 36px;
-      padding: 6px 8px;
+      min-height: 28px;
+      padding: 3px 7px;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+
+    .menu .cmd-name {
+      min-width: 78px;
     }
 
     .menu .cmd-desc {
-      font-size: 12px;
+      font-size: 11.5px;
     }
   }
 
@@ -374,6 +387,12 @@ class InputText extends HTMLElement {
         this.input.addEventListener('focus', () => {
             this.wrapperEl.classList.add('focused');
             this.syncComposerUI();
+        });
+
+        this.input.addEventListener('blur', () => {
+            if (!this.editing) {
+                this.wrapperEl.classList.remove('focused');
+            }
         });
 
         this.submitBtn.addEventListener('click', (e) => {

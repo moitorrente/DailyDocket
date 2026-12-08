@@ -33,14 +33,36 @@ class TaskList extends HTMLElement {
 
   .swipe-bg.swipe-right {
     opacity: 1;
-    background-color: #16a34a;
-    color: #ffffff;
+    background-color: rgba(16, 185, 129, 0.13);
+    color: #059669;
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.24);
+  }
+
+  .swipe-bg.swipe-right.swipe-ready {
+    background-color: rgba(16, 185, 129, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.38);
   }
 
   .swipe-bg.swipe-left {
     opacity: 1;
-    background-color: var(--danger, #ef4444);
-    color: #ffffff;
+    background-color: var(--danger-soft, #fee2e2);
+    color: var(--danger, #dc2626);
+    box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.22);
+  }
+
+  .swipe-bg.swipe-left.swipe-ready {
+    background-color: rgba(239, 68, 68, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.36);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .swipe-bg.swipe-right {
+      color: #34d399;
+      background-color: rgba(16, 185, 129, 0.16);
+    }
+    .swipe-bg.swipe-right.swipe-ready {
+      background-color: rgba(16, 185, 129, 0.26);
+    }
   }
 
   .swipe-hint-left,

@@ -598,19 +598,128 @@ const toggleTaskWithUndo = (id) => {
     );
 };
 
-const deleteTaskWithUndo = (id) => {
-    const snapOpen = JSON.parse(JSON.stringify(openTasks));
-    const snapClosed = JSON.parse(JSON.stringify(closedTasks));
-    removeOpenTask(id);
-    removeClosedTask(id);
-    saveTasksToLocalStorage();
-    showToast('Tarea eliminada', {
-        actionLabel: 'Deshacer',
-        onAction: () => {
-            openTasks = snapOpen;
-            closedTasks = snapClosed;
-            saveTasksToLocalStorage();
+function showDeleteTaskConfirm(task, onConfirm) {
+    document.querySelector('.dd-delete-dialog')?.remove();
+
+    const host = document.createElement('div');
+    host.className = 'dd-delete-dialog';
+    const shadow = host.attachShadow({ mode: 'open' });
+
+    shadow.innerHTML = `<style>
+      ${MODAL_BASE_CSS}
+      .modal-content { max-width: 380px; }
+      .task-preview {
+        padding: 10px 12px;
+        border-radius: var(--radius-md, 10px);
+        background-color: var(--surface-subtle, #f3f4f6);
+        border: 1px solid var(--border-color, #e5e7eb);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-primary, #111827);
+        word-break: break-word;
+      }
+      .confirm-desc {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--text-muted, #6b7280);
+      }
+      .confirm-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+      .btn {
+        flex: 1;
+        padding: 10px 14px;
+        border-radius: var(--radius-md, 10px);
+        border: 1px solid var(--border-color, #e5e7eb);
+        background-color: var(--surface-card, #ffffff);
+        color: var(--text-primary, #111827);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color 0.15s ease, opacity 0.15s ease;
+      }
+      .btn:hover { background-color: var(--surface-subtle, #f3f4f6); }
+      .btn-danger {
+        background-color: var(--danger, #dc2626);
+        border-color: transparent;
+        color: #ffffff;
+      }
+      .btn-danger:hover {
+        background-color: var(--danger, #dc2626);
+        opacity: 0.9;
+      }
+    </style>
+    <div class="modal">
+      <div class="modal-content">
+        <div class="sheet-handle"></div>
+        <div class="modal-header">
+          <div class="modal-title">Eliminar tarea</div>
+          <button class="close-btn" type="button" aria-label="Cerrar">${ICONS.close(16)}</button>
+        </div>
+        <div class="modal-body">
+          <div class="task-preview"></div>
+          <p class="confirm-desc">¿Seguro que quieres eliminar esta tarea?</p>
+          <div class="confirm-actions">
+            <button type="button" class="btn" data-action="cancel">Cancelar</button>
+            <button type="button" class="btn btn-danger" data-action="confirm">Eliminar</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+    let closed = false;
+    const close = (fromPopState = false) => {
+        if (closed) return;
+        closed = true;
+        document.removeEventListener('keydown', onKeyDown);
+        if (!fromPopState) {
+            window.DailyDocketHistory?.pop('delete-task-dialog');
         }
+        host.remove();
+    };
+    const onKeyDown = (e) => {
+        if (e.key === 'Escape') close();
+    };
+
+    shadow.querySelector('.task-preview').textContent = task?.text || task?.raw || 'Tarea';
+    shadow.querySelector('.close-btn').addEventListener('click', () => close());
+    shadow.querySelector('[data-action="cancel"]').addEventListener('click', () => close());
+    shadow.querySelector('[data-action="confirm"]').addEventListener('click', () => {
+        close();
+        onConfirm?.();
+    });
+    shadow.addEventListener('click', (e) => {
+        if (!e.target.closest('.modal-content')) close();
+    });
+
+    document.addEventListener('keydown', onKeyDown);
+    window.DailyDocketHistory?.push('delete-task-dialog', () => close(true));
+    document.body.appendChild(host);
+}
+
+const deleteTaskWithUndo = (id) => {
+    const task = getTask(id);
+    if (!task) return;
+    showDeleteTaskConfirm(task, () => {
+        const snapOpen = JSON.parse(JSON.stringify(openTasks));
+        const snapClosed = JSON.parse(JSON.stringify(closedTasks));
+        removeOpenTask(id);
+        removeClosedTask(id);
+        saveTasksToLocalStorage();
+        showToast('Tarea eliminada', {
+            actionLabel: 'Deshacer',
+            onAction: () => {
+                openTasks = snapOpen;
+                closedTasks = snapClosed;
+                saveTasksToLocalStorage();
+            }
+        });
     });
 };
 
