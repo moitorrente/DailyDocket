@@ -178,6 +178,7 @@ class InputText extends HTMLElement {
             { command: "/clock", description: 'Muestra la hora', action: () => this.clock() },
             { command: "/search", description: 'Busca en Google', action: (text) => this.search(text), composable: true, icon: `<svg width="20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 48 48"><defs><path id="a" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></defs><clipPath id="b"><use xlink:href="#a" overflow="visible"/></clipPath><path clip-path="url(#b)" fill="#FBBC05" d="M0 37V11l17 13z"/><path clip-path="url(#b)" fill="#EA4335" d="M0 11l17 13 7-6.1L48 14V0H0z"/><path clip-path="url(#b)" fill="#34A853" d="M0 37l30-23 7.9 1L48 0v48H0z"/><path clip-path="url(#b)" fill="#4285F4" d="M48 48L17 24l-4-3 35-10z"/></svg>` },
             { command: "/sidebar", description: 'Muestra workspaces', action: () => this.sidebar(), quick: 'B' },
+            { command: "/settings", description: 'Abre las preferencias', action: () => this.preferences() },
             // { command: "/stats", description: 'Muestra estadísticas', action: () => this.stats() },
         ];
 
@@ -394,6 +395,36 @@ class InputText extends HTMLElement {
         container.appendChild(mainContainer);
         container.appendChild(menu);
         shadow.appendChild(container);
+
+        this.applyInputTheme(this.isDarkMode());
+        document.addEventListener('theme-changed', (e) => {
+            this.applyInputTheme(Boolean(e.detail?.isDark));
+        });
+    }
+
+    isDarkMode() {
+        if (window.DailyDocketPrefs && typeof window.DailyDocketPrefs.isDark === 'function') {
+            return window.DailyDocketPrefs.isDark();
+        }
+        return this.prefersDarkScheme.matches;
+    }
+
+    applyInputTheme(isDark) {
+        if (isDark) {
+            this.input.style.backgroundColor = '#374151';
+            this.input.style.color = '#f9fafb';
+            this.menu.style.color = '#f9fafb';
+            this.menu.style.backgroundColor = '#374151';
+            this.commandContainer.style.backgroundColor = '#374151';
+            this.commandContainer.style.color = '#f9fafb';
+        } else {
+            this.input.style.backgroundColor = '#e5e7eb';
+            this.input.style.color = '#4b5563';
+            this.menu.style.color = '#6b7280';
+            this.menu.style.backgroundColor = '#f3f4f6';
+            this.commandContainer.style.backgroundColor = '#e5e7eb';
+            this.commandContainer.style.color = '#4b5563';
+        }
     }
 
     connectedCallback() {
@@ -531,7 +562,7 @@ class InputText extends HTMLElement {
         items.forEach((item, index) => {
             const isActive = index === this.selectedCommandIndex;
             item.style.backgroundColor = isActive
-                ? (this.prefersDarkScheme.matches ? '#4b5563' : '#e5e7eb')
+                ? (this.isDarkMode() ? '#4b5563' : '#e5e7eb')
                 : 'transparent';
             if (isActive) {
                 item.scrollIntoView({ block: 'nearest' });
@@ -907,6 +938,14 @@ class InputText extends HTMLElement {
         const container = document.querySelector('.app-hub');
         if (!container.querySelector('app-hub')) {
             container.appendChild(document.createElement('app-hub'));
+        }
+        this.input.value = '';
+    }
+
+    preferences() {
+        const container = document.querySelector('.app-hub');
+        if (!container.querySelector('preferences-modal')) {
+            container.appendChild(document.createElement('preferences-modal'));
         }
         this.input.value = '';
     }

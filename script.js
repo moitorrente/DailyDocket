@@ -6,6 +6,9 @@ let closedTasks = JSON.parse(localStorage.getItem('closedTasks')) || [];
 window.isCoarsePointer = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
 window.vibrateFeedback = (pattern = 10) => {
+    if (window.DailyDocketPrefs && window.DailyDocketPrefs.get().haptics === false) {
+        return;
+    }
     if (navigator.vibrate) {
         try {
             navigator.vibrate(pattern);

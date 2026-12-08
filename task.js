@@ -50,7 +50,7 @@ class TaskList extends HTMLElement {
   .task-text {
     color: var(--gray-500);
     flex: 1;
-    font-size: medium;
+    font-size: var(--task-font-size, medium);
     padding: .5rem 0 .5rem 0;
     word-wrap: break-word;
     min-width: 0;
