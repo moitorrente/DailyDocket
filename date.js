@@ -91,6 +91,13 @@ class MyDate extends HTMLElement {
       display: block;
     }
   }
+
+  @media (max-width: 768px) {
+    .date-btn {
+      font-size: 15px;
+      gap: 6px;
+    }
+  }
 </style>
 <div class="date-wrap">
   <button class="date-btn" type="button" title="Abrir calendario (/calendar · Alt+C)" aria-label="Abrir calendario">

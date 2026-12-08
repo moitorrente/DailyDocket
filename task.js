@@ -115,6 +115,11 @@ class TaskList extends HTMLElement {
     background-color: var(--accent-soft, rgba(37, 99, 235, 0.08));
   }
 
+  :host([bulk-selected]) .task {
+    background-color: var(--accent-soft, #eff6ff);
+    box-shadow: inset 0 0 0 1.5px var(--accent, #2563eb);
+  }
+
   .task::before {
     content: "";
     position: absolute;
@@ -365,9 +370,16 @@ class TaskList extends HTMLElement {
     const swipeHintLeft = shadowRoot.querySelector('.swipe-hint-left');
     const checkbox = shadowRoot.querySelector("input[type='checkbox']");
     this._justSwiped = false;
+    this._justLongPressed = false;
 
     task.addEventListener('click', (e) => {
-      if (this._justSwiped) return;
+      if (this._justSwiped || this._justLongPressed) return;
+      if (window.DailyDocketSelection?.isActive()) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.DailyDocketSelection.toggle(this.taskId);
+        return;
+      }
       const path = e.composedPath();
 
       const tagEl = path.find(el => el instanceof HTMLElement && el.classList && el.classList.contains('task-tag'));
@@ -432,11 +444,19 @@ class TaskList extends HTMLElement {
       window.__ddDraggedTaskId = null;
     });
 
-    // Mobile touch swipe gestures (preserves vertical scrolling)
+    // Mobile touch swipe gestures & long-press multi-select (preserves vertical scrolling)
     let touchStartX = 0;
     let touchStartY = 0;
     let swipeAxis = null;
     let swipeDx = 0;
+    let longPressTimer = null;
+
+    const clearLongPress = () => {
+      if (longPressTimer) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+    };
 
     const resetSwipe = () => {
       task.style.transition = 'transform 0.2s ease';
@@ -454,6 +474,21 @@ class TaskList extends HTMLElement {
       swipeAxis = null;
       swipeDx = 0;
       swipeHintLeft.textContent = checkbox.checked ? '↺ Reabrir' : '✓ Completar';
+
+      clearLongPress();
+      const path = e.composedPath ? e.composedPath() : [];
+      const onControl = path.some(el => el instanceof HTMLElement && (
+        el.id === 'myCheckbox' || el.getAttribute('for') === 'myCheckbox' || el.tagName === 'BUTTON' || el.tagName === 'A'
+      ));
+      if (!onControl) {
+        longPressTimer = setTimeout(() => {
+          longPressTimer = null;
+          this._justLongPressed = true;
+          setTimeout(() => { this._justLongPressed = false; }, 350);
+          window.vibrateFeedback?.(18);
+          window.DailyDocketSelection?.toggle(this.taskId);
+        }, 450);
+      }
     }, { passive: true });
 
     task.addEventListener('touchmove', (e) => {
@@ -461,6 +496,12 @@ class TaskList extends HTMLElement {
       const t = e.touches[0];
       const dx = t.clientX - touchStartX;
       const dy = t.clientY - touchStartY;
+
+      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+        clearLongPress();
+      }
+
+      if (window.DailyDocketSelection?.isActive()) return;
 
       if (swipeAxis === null) {
         if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
@@ -487,6 +528,7 @@ class TaskList extends HTMLElement {
     }, { passive: false });
 
     task.addEventListener('touchend', () => {
+      clearLongPress();
       if (swipeAxis !== 'x') {
         swipeAxis = null;
         return;
@@ -506,6 +548,7 @@ class TaskList extends HTMLElement {
     });
 
     task.addEventListener('touchcancel', () => {
+      clearLongPress();
       if (swipeAxis === 'x') resetSwipe();
       swipeAxis = null;
     });

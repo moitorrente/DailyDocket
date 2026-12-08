@@ -356,6 +356,34 @@ html[data-theme="dark"] #offline-indicator::before {
     transform: scale(0.95);
 }
 
+/* Transición suave al cambiar de workspace */
+@keyframes ws-slide-next {
+    from { opacity: 0.35; transform: translateX(16px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes ws-slide-prev {
+    from { opacity: 0.35; transform: translateX(-16px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes ws-fade-in {
+    from { opacity: 0.45; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.ws-anim-next {
+    animation: ws-slide-next 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ws-anim-prev {
+    animation: ws-slide-prev 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ws-anim-fade {
+    animation: ws-fade-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Indicador Pull-to-Filter en móvil */
 .pull-filter-indicator {
     position: fixed;
@@ -384,6 +412,146 @@ html[data-theme="dark"] #offline-indicator::before {
     background-color: var(--text-primary);
     border-color: transparent;
     color: var(--surface-card);
+}
+
+/* Barra de selección múltiple (long-press) */
+.bulk-action-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 120%);
+    width: min(520px, calc(100% - 20px));
+    z-index: 970;
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--shadow-modal);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    font-family: var(--font-family);
+}
+
+.bulk-action-bar.visible {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+body.has-bulk-selection input-text {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.bulk-bar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.bulk-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.bulk-top-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bulk-link-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.bulk-link-btn:hover {
+    background-color: var(--surface-subtle);
+    color: var(--text-primary);
+}
+
+.bulk-actions-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    gap: 6px;
+}
+
+.bulk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 38px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-subtle);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bulk-btn:hover {
+    background-color: var(--surface-hover);
+}
+
+.bulk-btn.danger {
+    color: var(--danger);
+    border-color: rgba(239, 68, 68, 0.24);
+    background-color: var(--danger-soft);
+}
+
+.bulk-ws-picker {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.bulk-ws-picker.visible {
+    display: flex;
+}
+
+.bulk-ws-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-subtle);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.bulk-ws-chip:hover {
+    background-color: var(--surface-hover);
+}
+
+.bulk-ws-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
 }
 
 /* Modo Zen */

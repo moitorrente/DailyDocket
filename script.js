@@ -104,10 +104,30 @@ function notifyWorkspaceChange(workspace, reason) {
     document.dispatchEvent(new CustomEvent('workspace-changed', { detail: { workspace } }));
 }
 
-function setCurrentWorkspace(name) {
+function playWorkspaceTransition(direction = 0) {
+    const cls = direction > 0 ? 'ws-anim-next' : (direction < 0 ? 'ws-anim-prev' : 'ws-anim-fade');
+    const targets = [
+        document.getElementById('workspace-trigger'),
+        document.getElementById('open'),
+        document.querySelector('details')
+    ].filter(Boolean);
+
+    targets.forEach(el => {
+        el.classList.remove('ws-anim-next', 'ws-anim-prev', 'ws-anim-fade');
+        void el.offsetWidth;
+        el.classList.add(cls);
+        el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+    });
+}
+
+function setCurrentWorkspace(name, direction = 0) {
+    const prev = getCurrentWorkspace();
     const target = getWorkspaces().includes(name) ? name : DEFAULT_WORKSPACE;
     localStorage.setItem('current-workspace', target);
     notifyWorkspaceChange(target, 'workspace-switch');
+    if (target !== prev) {
+        playWorkspaceTransition(direction);
+    }
     return target;
 }
 
@@ -340,6 +360,8 @@ const createTasks = () => {
         note.setAttribute('workspace', sticky.workspace || DEFAULT_WORKSPACE);
         stickyContainer.appendChild(note);
     });
+
+    window.DailyDocketSelection?.syncDOM();
 };
 
 // --- Persistencia y CRUD de tareas ---
@@ -1021,9 +1043,8 @@ if (localStorage.getItem('clock-visible') === 'true') {
                 const nextWs = list[(idx + step + list.length) % list.length];
                 justSwiped = true;
                 setTimeout(() => { justSwiped = false; }, 250);
-                setCurrentWorkspace(nextWs);
+                setCurrentWorkspace(nextWs, step);
                 window.vibrateFeedback?.(10);
-                showToast(`Workspace: ${nextWs}`);
             }
         }
     }, { passive: true });
@@ -1136,4 +1157,205 @@ if (localStorage.getItem('clock-visible') === 'true') {
     document.addEventListener('touchcancel', () => {
         if (tracking || pulling) resetIndicator();
     }, { passive: true });
+})();
+
+// Selección múltiple mediante long-press + barra de acciones en lote
+window.DailyDocketSelection = (() => {
+    const selected = new Set();
+    let historyPushed = false;
+
+    const bar = document.createElement('div');
+    bar.id = 'bulk-action-bar';
+    bar.className = 'bulk-action-bar';
+    bar.innerHTML = `
+      <div class="bulk-bar-top">
+        <span class="bulk-count"></span>
+        <div class="bulk-top-btns">
+          <button type="button" class="bulk-link-btn" data-bulk="all">Todas</button>
+          <button type="button" class="bulk-link-btn" data-bulk="cancel">Cancelar</button>
+        </div>
+      </div>
+      <div class="bulk-actions-row">
+        <button type="button" class="bulk-btn" data-bulk="complete">✓ Completar</button>
+        <button type="button" class="bulk-btn" data-bulk="tomorrow">Mañana</button>
+        <button type="button" class="bulk-btn" data-bulk="move">Mover</button>
+        <button type="button" class="bulk-btn danger" data-bulk="delete">Eliminar</button>
+      </div>
+      <div class="bulk-ws-picker"></div>
+    `;
+    document.body.appendChild(bar);
+
+    const countEl = bar.querySelector('.bulk-count');
+    const moveBtn = bar.querySelector('[data-bulk="move"]');
+    const wsPicker = bar.querySelector('.bulk-ws-picker');
+
+    function syncDOM() {
+        const validIds = new Set([...openTasks, ...closedTasks].map(t => t.id));
+        for (const id of [...selected]) {
+            if (!validIds.has(id)) selected.delete(id);
+        }
+
+        document.querySelectorAll('task-list').forEach(el => {
+            const id = Number(el.getAttribute('id'));
+            if (selected.has(id)) el.setAttribute('bulk-selected', '');
+            else el.removeAttribute('bulk-selected');
+        });
+
+        const n = selected.size;
+        const active = n > 0;
+        bar.classList.toggle('visible', active);
+        document.body.classList.toggle('has-bulk-selection', active);
+
+        if (active) {
+            countEl.textContent = `${n} ${n === 1 ? 'tarea seleccionada' : 'tareas seleccionadas'}`;
+            moveBtn.style.display = getWorkspaces().length > 1 ? '' : 'none';
+            if (!historyPushed) {
+                historyPushed = true;
+                window.DailyDocketHistory?.push('bulk-selection', () => clear(true));
+            }
+        } else {
+            wsPicker.classList.remove('visible');
+            if (historyPushed) {
+                historyPushed = false;
+                window.DailyDocketHistory?.pop('bulk-selection');
+            }
+        }
+    }
+
+    function clear(fromPopState = false) {
+        selected.clear();
+        wsPicker.classList.remove('visible');
+        if (fromPopState) historyPushed = false;
+        syncDOM();
+    }
+
+    function toggle(id) {
+        if (selected.has(id)) selected.delete(id);
+        else selected.add(id);
+        syncDOM();
+    }
+
+    bar.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-bulk]');
+        if (!btn) return;
+        const action = btn.dataset.bulk;
+        const ids = [...selected];
+
+        if (action === 'cancel') {
+            clear();
+            return;
+        }
+        if (action === 'all') {
+            document.querySelectorAll('#open task-list').forEach(el => {
+                const id = Number(el.getAttribute('id'));
+                if (!Number.isNaN(id)) selected.add(id);
+            });
+            syncDOM();
+            return;
+        }
+        if (!ids.length) return;
+
+        if (action === 'complete') {
+            const snapOpen = JSON.parse(JSON.stringify(openTasks));
+            const snapClosed = JSON.parse(JSON.stringify(closedTasks));
+            ids.forEach(id => {
+                const t = getTask(id);
+                if (t) changeStateTask(id);
+            });
+            clear();
+            saveTasksToLocalStorage();
+            window.vibrateFeedback?.(14);
+            showToast(`${ids.length} ${ids.length === 1 ? 'tarea actualizada' : 'tareas actualizadas'}`, {
+                actionLabel: 'Deshacer',
+                onAction: () => {
+                    openTasks = snapOpen;
+                    closedTasks = snapClosed;
+                    saveTasksToLocalStorage();
+                }
+            });
+            return;
+        }
+
+        if (action === 'tomorrow') {
+            const tomorrow = getDateAfterDays(1);
+            ids.forEach(id => {
+                const t = getTask(id);
+                if (t) t.due = tomorrow;
+            });
+            clear();
+            saveTasksToLocalStorage();
+            window.vibrateFeedback?.(10);
+            showToast(`${ids.length} ${ids.length === 1 ? 'tarea pospuesta' : 'tareas pospuestas'} a mañana`);
+            return;
+        }
+
+        if (action === 'move') {
+            const others = getWorkspaces().filter(w => w !== getCurrentWorkspace());
+            if (!others.length) return;
+            wsPicker.innerHTML = '';
+            others.forEach(ws => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'bulk-ws-chip';
+                const dot = document.createElement('span');
+                dot.className = 'bulk-ws-dot';
+                dot.style.backgroundColor = getWorkspaceColor(ws);
+                chip.append(dot, document.createTextNode(ws));
+                chip.addEventListener('click', () => {
+                    ids.forEach(id => {
+                        const t = getTask(id);
+                        if (t) t.workspace = ws;
+                    });
+                    clear();
+                    saveTasksToLocalStorage();
+                    window.vibrateFeedback?.(10);
+                    showToast(`${ids.length} ${ids.length === 1 ? 'tarea movida' : 'tareas movidas'} a "${ws}"`);
+                });
+                wsPicker.appendChild(chip);
+            });
+            wsPicker.classList.toggle('visible');
+            return;
+        }
+
+        if (action === 'delete') {
+            const fakeTask = { text: `${ids.length} ${ids.length === 1 ? 'tarea seleccionada' : 'tareas seleccionadas'}` };
+            showDeleteTaskConfirm(fakeTask, () => {
+                const snapOpen = JSON.parse(JSON.stringify(openTasks));
+                const snapClosed = JSON.parse(JSON.stringify(closedTasks));
+                ids.forEach(id => {
+                    removeOpenTask(id);
+                    removeClosedTask(id);
+                });
+                clear();
+                saveTasksToLocalStorage();
+                window.vibrateFeedback?.(16);
+                showToast(`${ids.length} ${ids.length === 1 ? 'tarea eliminada' : 'tareas eliminadas'}`, {
+                    actionLabel: 'Deshacer',
+                    onAction: () => {
+                        openTasks = snapOpen;
+                        closedTasks = snapClosed;
+                        saveTasksToLocalStorage();
+                    }
+                });
+            });
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && selected.size > 0) {
+            e.preventDefault();
+            clear();
+        }
+    });
+
+    document.addEventListener('workspace-changed', () => {
+        if (selected.size > 0) clear();
+    });
+
+    return {
+        isActive: () => selected.size > 0,
+        toggle,
+        clear,
+        syncDOM
+    };
 })();
