@@ -341,9 +341,28 @@ const createTasks = () => {
     const visibleOpen = sortOpenTasksForDisplay(
         readJSON('openTasks', []).filter(inWorkspace).filter(matchesTaskFilter)
     );
-    visibleOpen.forEach(task => {
-        openContainer.prepend(buildTaskElement(task));
-    });
+    openContainer.classList.toggle('is-empty', visibleOpen.length === 0);
+    if (visibleOpen.length === 0) {
+        const filtering = hasActiveTaskFilter();
+        const empty = document.createElement('div');
+        empty.className = 'empty-tasks-state';
+        empty.innerHTML = `
+          <div class="empty-tasks-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              ${filtering
+                ? '<circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>'
+                : '<polyline points="20 6 9 17 4 12"></polyline>'}
+            </svg>
+          </div>
+          <div class="empty-tasks-title">${filtering ? 'Sin tareas que coincidan' : 'Todo al día'}</div>
+          <div class="empty-tasks-sub">${filtering ? 'Prueba a cambiar o limpiar los filtros activos' : 'Escribe abajo para añadir tu próxima tarea'}</div>
+        `;
+        openContainer.appendChild(empty);
+    } else {
+        visibleOpen.forEach(task => {
+            openContainer.prepend(buildTaskElement(task));
+        });
+    }
 
     closedContainer.innerHTML = '';
     readJSON('closedTasks', []).filter(inWorkspace).filter(matchesTaskFilter).forEach(task => {

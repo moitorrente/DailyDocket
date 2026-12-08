@@ -12,7 +12,6 @@ class TaskList extends HTMLElement {
   .task-swipe-wrap {
     position: relative;
     overflow: hidden;
-    border-radius: var(--radius-sm, 8px);
   }
 
   .swipe-bg {
@@ -21,10 +20,9 @@ class TaskList extends HTMLElement {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 14px;
+    padding: 0 16px;
     font-size: 12px;
     font-weight: 600;
-    border-radius: var(--radius-sm, 8px);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.12s ease, background-color 0.15s ease;
@@ -94,16 +92,20 @@ class TaskList extends HTMLElement {
 
   .task {
     display: flex;
-    align-items: center;
-    gap: .5rem;
-    border-radius: var(--radius-sm, 8px);
-    padding: 2px .5rem;
-    transition: background-color 0.2s ease, opacity 0.15s ease;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 8px 10px 10px;
+    border-radius: var(--radius-md, 10px);
+    transition: background-color 0.18s ease, opacity 0.15s ease;
     background-color: var(--surface-page, #f8fafc);
     position: relative;
     z-index: 2;
     touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .task.is-completed {
+    opacity: 0.62;
   }
 
   .task.dragging {
@@ -123,28 +125,52 @@ class TaskList extends HTMLElement {
   .task::before {
     content: "";
     position: absolute;
-    left: 2%;
-    top: -1px;
+    left: 44px;
+    right: 12px;
+    top: 0;
     height: 1px;
-    width: 96%;
     z-index: 1;
-    border-bottom: 1px solid var(--border-subtle, #f1f5f9);
+    background-color: var(--border-subtle, #f1f5f9);
+  }
+
+  :host(:first-child) .task::before {
+    display: none;
+  }
+
+  .task-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: 2px;
   }
 
   .task-text {
-    color: var(--text-secondary, #374151);
-    flex: 1;
-    font-size: var(--task-font-size, 1rem);
-    padding: .5rem 0;
+    color: var(--text-primary, #111827);
+    font-size: var(--task-font-size, 0.96rem);
+    line-height: 1.42;
     word-wrap: break-word;
     min-width: 0;
   }
 
-  .task-badges {
+  .task.is-completed .task-text {
+    color: var(--text-muted, #6b7280);
+  }
+
+  .task-meta {
     display: none;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
+    gap: 5px;
+    margin-top: 5px;
+  }
+
+  .task-meta.visible {
+    display: flex;
+  }
+
+  .task-badges {
+    display: contents;
   }
 
   .task-badge {
@@ -152,12 +178,12 @@ class TaskList extends HTMLElement {
     align-items: center;
     gap: 3px;
     height: 20px;
-    padding: 0 6px;
+    padding: 0 7px;
     border-radius: 999px;
     border: 1px solid var(--border-color, #e5e7eb);
     background-color: var(--surface-subtle, #f3f4f6);
     color: var(--text-muted, #6b7280);
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
@@ -165,17 +191,45 @@ class TaskList extends HTMLElement {
   }
 
   .task-badge--done {
-    color: #16a34a;
-    border-color: rgba(22, 163, 74, 0.3);
-    background-color: rgba(22, 163, 74, 0.08);
+    color: #059669;
+    border-color: rgba(16, 185, 129, 0.28);
+    background-color: rgba(16, 185, 129, 0.1);
   }
 
   .task-badge--recurrence {
     font-size: 11px;
-    padding: 0 5px;
+    padding: 0 6px;
     color: var(--accent, #2563eb);
-    border-color: var(--border-color, #e5e7eb);
+    border-color: transparent;
     background-color: var(--accent-soft, rgba(37, 99, 235, 0.08));
+  }
+
+  .task-badge--due {
+    cursor: pointer;
+    border-color: var(--border-color, #e5e7eb);
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-secondary, #374151);
+  }
+
+  .task-badge--due.is-today {
+    background-color: var(--accent-soft, #eff6ff);
+    border-color: transparent;
+    color: var(--accent, #2563eb);
+    font-weight: 600;
+  }
+
+  .task-badge--due.is-overdue {
+    background-color: var(--danger-soft, #fee2e2);
+    border-color: transparent;
+    color: var(--danger, #dc2626);
+    font-weight: 600;
+  }
+
+  .task-badge--blocker {
+    background-color: var(--danger-soft, #fee2e2);
+    border-color: transparent;
+    color: var(--danger, #dc2626);
+    font-weight: 600;
   }
 
   .task-date {
@@ -187,11 +241,12 @@ class TaskList extends HTMLElement {
     flex-shrink: 0;
     display: flex;
     align-items: center;
+    padding-top: 5px;
     pointer-events: none;
   }
 
   .task:hover {
-    background-color: var(--surface-subtle, #f3f4f6);
+    background-color: var(--surface-subtle, #f9fafb);
   }
 
   @media (hover: hover) {
@@ -214,9 +269,9 @@ class TaskList extends HTMLElement {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
-    margin: -4px -4px -4px -6px;
+    width: 32px;
+    height: 32px;
+    margin: -3px -4px -3px -6px;
     flex-shrink: 0;
     cursor: pointer;
     touch-action: manipulation;
@@ -226,31 +281,70 @@ class TaskList extends HTMLElement {
   label[for="myCheckbox"]::after {
     content: "";
     display: block;
-    width: 17px;
-    height: 17px;
-    background-color: var(--surface-card, #ffffff);
-    border-radius: 5px;
-    border: 1.5px solid var(--border-color, #d1d5db);
+    width: 19px;
+    height: 19px;
+    background-color: transparent;
+    border-radius: 50%;
+    border: 1.75px solid var(--text-muted, #9ca3af);
     box-sizing: border-box;
-    background-size: cover;
+    background-size: 13px 13px;
     background-position: center;
     background-repeat: no-repeat;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+  }
+
+  .task.prio-blocker label[for="myCheckbox"]::after {
+    border-color: #ef4444;
+    background-color: rgba(239, 68, 68, 0.08);
+  }
+
+  .task.prio-high label[for="myCheckbox"]::after {
+    border-color: #f97316;
+    background-color: rgba(249, 115, 22, 0.07);
+  }
+
+  .task.prio-medium label[for="myCheckbox"]::after {
+    border-color: #eab308;
+    background-color: rgba(234, 179, 8, 0.07);
+  }
+
+  .task.prio-low label[for="myCheckbox"]::after {
+    border-color: #3b82f6;
+    background-color: rgba(59, 130, 246, 0.07);
   }
 
   label[for="myCheckbox"]:hover::after {
-    border-color: var(--accent, #2563eb);
+    border-color: var(--text-primary, #111827);
   }
 
   input[type="checkbox"]:checked+label::after {
-    background-color: var(--text-muted, #6b7280);
-    border-color: var(--text-muted, #6b7280);
-    background-image: url("check.svg");
+    background-color: #111827;
+    border-color: #111827;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
   input[type="checkbox"]:checked:hover+label::after {
-    border-color: var(--text-secondary, #374151);
-    background-image: url("check.svg");
+    background-color: #374151;
+    border-color: #374151;
+  }
+
+  :host-context(html[data-theme="dark"]) input[type="checkbox"]:checked+label::after {
+    background-color: #e5e7eb;
+    border-color: #e5e7eb;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23111827' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :host-context(html:not([data-theme="light"])) input[type="checkbox"]:checked+label::after {
+      background-color: #e5e7eb;
+      border-color: #e5e7eb;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23111827' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+
+    :host-context(html:not([data-theme="light"])) input[type="checkbox"]:checked:hover+label::after {
+      background-color: #ffffff;
+      border-color: #ffffff;
+    }
   }
 
   .task-menu-btn {
@@ -258,14 +352,15 @@ class TaskList extends HTMLElement {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
+    margin-top: -2px;
     padding: 0;
     border: none;
     border-radius: var(--radius-sm, 8px);
     background: transparent;
     color: var(--text-muted, #6b7280);
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1;
     cursor: pointer;
     touch-action: manipulation;
@@ -277,44 +372,41 @@ class TaskList extends HTMLElement {
   .task-menu-btn:focus-visible {
     background-color: var(--surface-hover, #e5e7eb);
     color: var(--text-primary, #111827);
+    opacity: 1;
   }
 
   @media (hover: hover) {
     .task-menu-btn {
-      opacity: 0.35;
+      opacity: 0.24;
     }
 
     .task:hover .task-menu-btn,
     .task-menu-btn:focus-visible {
-      opacity: 1;
+      opacity: 0.9;
     }
   }
 
   @media (hover: none), (pointer: coarse) {
     .task-menu-btn {
-      opacity: 1;
-      min-width: 36px;
-      min-height: 36px;
-      width: 36px;
-      height: 36px;
+      opacity: 0.36;
+      min-width: 32px;
+      min-height: 32px;
+      width: 32px;
+      height: 32px;
     }
   }
 
-  .task-priority {
-    color: var(--text-secondary, #374151);
-  }
-
   .task-status {
-    display: flex;
+    display: none;
     justify-content: center;
     border: 1px solid var(--border-color, #e5e7eb);
     color: var(--text-muted, #6b7280);
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 500;
     align-items: center;
     gap: 4px;
     height: 20px;
-    padding: 0 7px 0 5px;
+    padding: 0 7px 0 6px;
     flex-shrink: 0;
     border-radius: 999px;
     background-color: var(--surface-subtle, #f3f4f6);
@@ -347,19 +439,22 @@ class TaskList extends HTMLElement {
   <div class="task" id="">
     <input type="checkbox" id="myCheckbox">
     <label for="myCheckbox"></label>
-    <div name="priority" class="task-priority" style="visibility: hidden"></div>
     <slot name="priority" style="display: none"></slot>
-    <div class="task-text">
-      <slot name="title"></slot>
-    </div>
     <slot name="status" style="display: none"></slot>
     <slot name="due" style="display: none"></slot>
     <slot name="description" style="display: none"></slot>
-    <div class="task-badges"></div>
+    <div class="task-main">
+      <div class="task-text">
+        <slot name="title"></slot>
+      </div>
+      <div class="task-meta">
+        <div name="status" class="task-status"></div>
+        <div class="task-badges"></div>
+      </div>
+    </div>
     <div class="task-date">
       <slot name="date"></slot>
     </div>
-    <div name="status" style="display: none" class="task-status"></div>
     <button type="button" class="task-menu-btn" aria-label="Opciones de tarea">⋮</button>
   </div>
 </div>`;
@@ -584,18 +679,65 @@ class TaskList extends HTMLElement {
 
     const taskEl = this.shadowRoot.querySelector('.task');
     const checkbox = this.shadowRoot.querySelector("input[type='checkbox']");
+    taskEl.classList.toggle('is-completed', checkbox.checked);
+    taskEl.classList.remove('prio-blocker', 'prio-high', 'prio-medium', 'prio-low');
+    if (this.taskPriority && ['blocker', 'high', 'medium', 'low'].includes(this.taskPriority)) {
+      taskEl.classList.add(`prio-${this.taskPriority}`);
+    }
     if (!checkbox.checked) {
       taskEl.setAttribute('draggable', 'true');
     } else {
       taskEl.removeAttribute('draggable');
     }
 
-    // Subtask progress & recurrence badges
+    // Sub-line metadata: due date, status, subtasks, recurrence, blocker
+    const metaRow = this.shadowRoot.querySelector('.task-meta');
     const badgesContainer = this.shadowRoot.querySelector('.task-badges');
+    const statusEl = this.shadowRoot.querySelector('div[name="status"]');
     badgesContainer.innerHTML = '';
+    statusEl.innerHTML = '';
+    statusEl.style.display = 'none';
+    let hasMeta = false;
+
+    const statusMeta = TASK_STATUS_META[this.taskStatus];
+    if (statusMeta) {
+      statusEl.style.display = 'inline-flex';
+      statusEl.innerHTML = `<div class="point ${statusMeta.color}"></div><div class="task-status-desc">${statusMeta.label}</div>`;
+      this.statusContainer = statusEl.innerHTML;
+      hasMeta = true;
+    }
+
+    if (this.taskDue && this.taskDue !== 'undefined' && this.taskDue !== 'null') {
+      const { texto, dias } = calculateDateDifferenceText(new Date().toLocaleDateString('es-ES'), this.taskDue);
+      const dueBtn = document.createElement('button');
+      dueBtn.type = 'button';
+      dueBtn.className = `task-badge task-badge--due${dias === 0 ? ' is-today' : (dias < 0 ? ' is-overdue' : '')}`;
+      dueBtn.title = `Fecha planificada: ${this.taskDue}`;
+      dueBtn.innerHTML = `${ICONS.calendar(10)} <span>${texto}</span>`;
+      dueBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const container = document.getElementById('mix-container') || document.body;
+        if (!container.querySelector('task-due-date')) {
+          container.append(document.createElement('task-due-date'));
+        }
+        document.dispatchEvent(new CustomEvent('due-date-message', {
+          detail: { id: this.taskId, title: this.taskText || this.taskTitle || '' }
+        }));
+      });
+      badgesContainer.appendChild(dueBtn);
+      hasMeta = true;
+    }
+
+    if (this.taskPriority === 'blocker') {
+      const pill = document.createElement('span');
+      pill.className = 'task-badge task-badge--blocker';
+      pill.textContent = 'Blocker';
+      badgesContainer.appendChild(pill);
+      hasMeta = true;
+    }
+
     const subtasksAttr = this.getAttribute('subtasks');
     const recurrenceAttr = this.getAttribute('recurrence');
-    let hasBadges = false;
 
     if (subtasksAttr) {
       const [doneStr, totalStr] = subtasksAttr.split('/');
@@ -605,7 +747,7 @@ class TaskList extends HTMLElement {
       pill.title = `Subtareas completadas: ${subtasksAttr}`;
       pill.textContent = `☑ ${subtasksAttr}`;
       badgesContainer.appendChild(pill);
-      hasBadges = true;
+      hasMeta = true;
     }
 
     if (recurrenceAttr && TASK_RECURRENCE_LABELS[recurrenceAttr]) {
@@ -614,39 +756,10 @@ class TaskList extends HTMLElement {
       pill.title = `Recurrente: ${TASK_RECURRENCE_LABELS[recurrenceAttr]}`;
       pill.textContent = '↻';
       badgesContainer.appendChild(pill);
-      hasBadges = true;
+      hasMeta = true;
     }
 
-    badgesContainer.style.display = hasBadges ? 'flex' : 'none';
-
-    const contenedor = this.shadowRoot.querySelector('div[name="status"]');
-    const contenedorPriority = this.shadowRoot.querySelector('div[name="priority"]');
-
-    const statusMeta = TASK_STATUS_META[this.taskStatus];
-    if (statusMeta) {
-      contenedor.style.display = 'flex';
-      contenedor.innerHTML = `<div class="point ${statusMeta.color}"></div><div class="task-status-desc">${statusMeta.label}</div>`;
-      this.statusContainer = contenedor.innerHTML;
-    }
-
-    if (this.taskDue && this.taskDue !== 'undefined' && this.taskDue !== 'null') {
-      contenedor.style.display = 'flex';
-      const { texto, dias } = calculateDateDifferenceText(new Date().toLocaleDateString('es-ES'), this.taskDue);
-      const icon = ICONS.calendar(10).replace(/"/g, "'");
-      contenedor.innerHTML += `<popup-info data-icon="${icon}" data-type="date" data-number-days="${dias}" data-task-id="${this.taskId}" data-text="Fecha planificada: ${this.taskDue}<div class='due-translated'>${texto}</div>"></popup-info>`;
-    }
-
-    const priorityIcon = TASK_PRIORITY_ICONS[this.taskPriority];
-    if (!priorityIcon) {
-      contenedorPriority.style.visibility = 'hidden';
-      contenedorPriority.style.display = 'none';
-      contenedorPriority.style.width = '12px';
-      contenedorPriority.style.flexShrink = '0';
-    } else {
-      contenedorPriority.style.visibility = 'visible';
-      contenedorPriority.style.width = '12px';
-      contenedorPriority.innerHTML += `<popup-info data-icon="${priorityIcon}" data-number-days="2" data-text="Prioridad: ${this.taskPriority}"></popup-info>`;
-    }
+    metaRow.classList.toggle('visible', hasMeta);
   }
 }
 
