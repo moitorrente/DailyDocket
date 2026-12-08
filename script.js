@@ -1462,3 +1462,21 @@ window.DailyDocketSelection = (() => {
         syncDOM
     };
 })();
+
+// Sincronizar altura exacta de la cabecera fija en móvil
+(() => {
+    const topBar = document.querySelector('.top-sticky-bar');
+    if (!topBar) return;
+    const syncTopOffset = () => {
+        if (window.innerWidth <= 768) {
+            document.documentElement.style.setProperty('--mobile-top-offset', `${topBar.offsetHeight}px`);
+        } else {
+            document.documentElement.style.removeProperty('--mobile-top-offset');
+        }
+    };
+    syncTopOffset();
+    if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(syncTopOffset).observe(topBar);
+    }
+    window.addEventListener('resize', syncTopOffset);
+})();
