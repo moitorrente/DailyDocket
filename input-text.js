@@ -361,7 +361,6 @@ class InputText extends HTMLElement {
             { command: '/filter', label: 'Filtrar', description: 'Busca y filtra tareas', category: 'Herramientas', action: () => this.toggleFilter(), quick: 'F' },
             { command: '/stats', label: 'Estadísticas', description: 'Resumen diario y racha', category: 'Herramientas', action: () => this.stats() },
             { command: '/sticky', label: 'Sticky note', description: 'Crea una sticky note', category: 'Herramientas', action: () => this.sticky(), quick: 'S' },
-            { command: '/counter', label: 'Contador', description: 'Crea un contador', category: 'Herramientas', action: () => this.counter() },
             { command: '/clock', label: 'Reloj', description: 'Muestra la hora', category: 'Herramientas', action: () => this.clock() },
             { command: '/workspaces', label: 'Workspaces', description: 'Gestiona workspaces', category: 'Herramientas', action: () => this.workspaces(), quick: 'B' },
             { command: '/hub', label: 'Comandos y hub', description: 'Lanza el hub de apps', category: 'Herramientas', action: () => this.hub(), quick: 'H' },
@@ -928,11 +927,6 @@ class InputText extends HTMLElement {
             container.appendChild(document.createElement('digital-clock'));
         }
         localStorage.setItem('clock-visible', 'true');
-        this.input.value = '';
-    }
-
-    counter() {
-        document.querySelector('my-counter')?.setAttribute('show', 'true');
         this.input.value = '';
     }
 

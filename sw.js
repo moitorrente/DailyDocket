@@ -1,5 +1,5 @@
 const APP_PREFIX = 'DailyDocket_';
-const VERSION = 'version_071';
+const VERSION = 'version_072';
 const CACHE_NAME = APP_PREFIX + VERSION;
 
 const URLS = [
@@ -18,7 +18,6 @@ const URLS = [
   './timer.js',
   './AppHub.js',
   './OverlayComponent.js',
-  './MyCounter.js',
   './StickyNote.js',
   './Calendar.js',
   './CalendarView.js',
