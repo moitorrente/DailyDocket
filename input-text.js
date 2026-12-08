@@ -352,9 +352,11 @@ class InputText extends HTMLElement {
         const waIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`;
         const mapsIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
 
+        this.defaultPlaceholder = 'Añadir tarea · / comandos · = calcular';
+
         this.apps = [
             { command: '/calendar', label: 'Calendario', description: 'Muestra el calendario', category: 'Herramientas', action: () => this.calendar(), quick: 'C' },
-            { command: '/timer', label: 'Temporizador', description: 'Crea un temporizador', category: 'Herramientas', action: (time) => this.timer(time), quick: 'T', composable: true },
+            { command: '/timer', label: 'Temporizador', description: 'Crea un temporizador', category: 'Herramientas', action: (time) => this.timer(time), quick: 'T', composable: true, placeholder: 'Minutos para el temporizador (ej. 15, 25)…', submitLabel: 'Iniciar temporizador', inputMode: 'decimal' },
             { command: '/pomodoro', label: 'Pomodoro', description: 'Ciclo enfoque 25/5 min', category: 'Herramientas', action: () => this.pomodoro() },
             { command: '/focus', label: 'Solo 1 tarea', description: 'Vista de enfoque una a una', category: 'Herramientas', action: () => this.focusMode() },
             { command: '/zen', label: 'Modo Zen', description: 'Vista sin distracciones', category: 'Herramientas', action: () => this.zen(), quick: 'Z' },
@@ -367,14 +369,14 @@ class InputText extends HTMLElement {
             { command: '/workspaces', label: 'Workspaces', description: 'Gestiona workspaces', category: 'Herramientas', action: () => this.workspaces(), quick: 'B' },
             { command: '/hub', label: 'Comandos y hub', description: 'Lanza el hub de apps', category: 'Herramientas', action: () => this.hub(), quick: 'H' },
             { command: '/settings', label: 'Preferencias', description: 'Abre las preferencias', category: 'Herramientas', action: () => this.preferences() },
-            { command: '/search', label: 'Buscar', description: 'Busca en Google', category: 'Texto y búsqueda', action: (text) => this.search(text), composable: true, icon: googleIcon },
-            { command: '/wa', label: 'WhatsApp', description: 'Abre chat sin guardar contacto', category: 'Texto y búsqueda', action: (text) => this.whatsapp(text), composable: true, icon: waIcon },
-            { command: '/maps', label: 'Google Maps', description: 'Busca un lugar en Maps', category: 'Texto y búsqueda', action: (text) => this.maps(text), composable: true, icon: mapsIcon },
-            { command: '/upper', label: 'MAYÚSCULAS', description: 'Texto a MAYÚSCULAS', category: 'Texto y búsqueda', action: (text) => this.toUpper(text), composable: true, overlay: true },
-            { command: '/lower', label: 'minúsculas', description: 'Texto a minúsculas', category: 'Texto y búsqueda', action: (text) => this.toLower(text), composable: true, overlay: true },
-            { command: '/title', label: 'Title Case', description: 'Texto a Title Case', category: 'Texto y búsqueda', action: (text) => this.toTitleCase(text), composable: true, overlay: true },
-            { command: '/words', label: 'Contar palabras', description: 'Cuenta las palabras', category: 'Texto y búsqueda', action: (text) => this.countWords(text), composable: true, overlay: true },
-            { command: '/len', label: 'Longitud', description: 'Longitud del texto', category: 'Texto y búsqueda', action: (text) => this.len(text), composable: true, overlay: true },
+            { command: '/search', label: 'Buscar', description: 'Busca en Google', category: 'Texto y búsqueda', action: (text) => this.search(text), composable: true, icon: googleIcon, placeholder: 'Buscar en Google…', submitLabel: 'Buscar en Google' },
+            { command: '/wa', label: 'WhatsApp', description: 'Abre chat sin guardar contacto', category: 'Texto y búsqueda', action: (text) => this.whatsapp(text), composable: true, icon: waIcon, placeholder: 'Teléfono y mensaje opcional (ej. 612345678 Hola)…', submitLabel: 'Abrir en WhatsApp' },
+            { command: '/maps', label: 'Google Maps', description: 'Busca un lugar en Maps', category: 'Texto y búsqueda', action: (text) => this.maps(text), composable: true, icon: mapsIcon, placeholder: 'Lugar o dirección en Google Maps…', submitLabel: 'Buscar en Google Maps' },
+            { command: '/upper', label: 'MAYÚSCULAS', description: 'Texto a MAYÚSCULAS', category: 'Texto y búsqueda', action: (text) => this.toUpper(text), composable: true, overlay: true, placeholder: 'Escribe el texto para convertir a MAYÚSCULAS…', submitLabel: 'Copiar resultado' },
+            { command: '/lower', label: 'minúsculas', description: 'Texto a minúsculas', category: 'Texto y búsqueda', action: (text) => this.toLower(text), composable: true, overlay: true, placeholder: 'Escribe el texto para convertir a minúsculas…', submitLabel: 'Copiar resultado' },
+            { command: '/title', label: 'Title Case', description: 'Texto a Title Case', category: 'Texto y búsqueda', action: (text) => this.toTitleCase(text), composable: true, overlay: true, placeholder: 'Escribe el texto para pasar a Title Case…', submitLabel: 'Copiar resultado' },
+            { command: '/words', label: 'Contar palabras', description: 'Cuenta las palabras', category: 'Texto y búsqueda', action: (text) => this.countWords(text), composable: true, overlay: true, placeholder: 'Escribe o pega texto para contar palabras…', submitLabel: 'Copiar resultado' },
+            { command: '/len', label: 'Longitud', description: 'Longitud del texto', category: 'Texto y búsqueda', action: (text) => this.len(text), composable: true, overlay: true, placeholder: 'Escribe o pega texto para medir su longitud…', submitLabel: 'Copiar resultado' },
             { command: '/export', label: 'Exportar JSON', description: 'Exporta copia JSON', category: 'Datos', action: () => this.export(), quick: 'E' },
             { command: '/import', label: 'Importar JSON', description: 'Importa copia JSON', category: 'Datos', action: () => this.import() },
             { command: '/text', label: 'Exportar TXT', description: 'Exporta / comparte TXT', category: 'Datos', action: () => this.exportText() },
@@ -442,10 +444,27 @@ class InputText extends HTMLElement {
 
     syncComposerUI() {
         const hasText = this.input.value.trim().length > 0;
+        const activeCmd = (this.state === 'command' || this.state === 'overlay') && this.command
+            ? this.apps.find(a => a.command === this.command)
+            : null;
         const showHub = !hasText && !this.editing && !this.isListening && this.state === 'initial';
         this.submitBtn.dataset.mode = this.isListening ? 'listening' : (showHub ? 'hub' : 'submit');
         this.submitBtn.classList.toggle('listening', this.isListening);
         this.submitBtn.classList.toggle('has-text', !this.isListening && !showHub && (hasText || Boolean(this.editing)));
+
+        if (this.isListening) {
+            this.input.placeholder = 'Escuchando… habla para dictar tu tarea';
+            this.input.inputMode = 'text';
+        } else if (this.editing) {
+            this.input.placeholder = 'Edita el texto de la tarea…';
+            this.input.inputMode = 'text';
+        } else if (activeCmd) {
+            this.input.placeholder = activeCmd.placeholder || `Escribe para ${activeCmd.label || activeCmd.command}…`;
+            this.input.inputMode = activeCmd.inputMode || 'text';
+        } else {
+            this.input.placeholder = this.defaultPlaceholder;
+            this.input.inputMode = 'text';
+        }
 
         if (this.isListening) {
             this.submitBtn.innerHTML = this.micIconSvg;
@@ -460,9 +479,10 @@ class InputText extends HTMLElement {
             this.submitBtn.setAttribute('aria-label', 'Guardar cambios');
             this.submitBtn.title = 'Guardar cambios';
         } else {
+            const label = activeCmd?.submitLabel || 'Añadir tarea';
             this.submitBtn.innerHTML = this.sendArrowSvg;
-            this.submitBtn.setAttribute('aria-label', 'Añadir tarea');
-            this.submitBtn.title = 'Añadir tarea';
+            this.submitBtn.setAttribute('aria-label', label);
+            this.submitBtn.title = label;
         }
 
         this.editBanner.classList.toggle('visible', Boolean(this.editing));
@@ -728,6 +748,11 @@ class InputText extends HTMLElement {
                 document.querySelector('.overlay-container').innerHTML = '';
             }
             this.syncComposerUI();
+            return;
+        }
+
+        if (state === 'overlay') {
+            this.syncComposerUI();
         }
     }
 
@@ -942,7 +967,7 @@ class InputText extends HTMLElement {
     timer(time) {
         if (!time) {
             this.commandContainer.textContent = '/timer';
-            this.commandContainer.style.display = 'flex';
+            this.setState('command', '/timer');
             return;
         }
         if (Number.isNaN(Number(time)) || Number(time) <= 0) {
