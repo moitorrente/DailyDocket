@@ -156,8 +156,8 @@ class FocusModal extends HTMLElement {
   }
 
   .sub-cb:checked {
-    background-color: #10b981;
-    border-color: #10b981;
+    background-color: var(--accent, #2563eb);
+    border-color: var(--accent, #2563eb);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
@@ -241,13 +241,13 @@ class FocusModal extends HTMLElement {
   }
 
   .act-btn.done-btn {
-    background-color: #10b981;
+    background-color: var(--accent, #2563eb);
     border-color: transparent;
     color: #ffffff;
   }
 
   .act-btn.done-btn:hover {
-    background-color: #059669;
+    background-color: var(--accent-hover, #1d4ed8);
   }
 
   .empty-done {
@@ -264,8 +264,8 @@ class FocusModal extends HTMLElement {
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background-color: rgba(16, 185, 129, 0.14);
-    color: #10b981;
+    background-color: var(--accent-soft, rgba(37, 99, 235, 0.14));
+    color: var(--accent, #2563eb);
     display: inline-flex;
     align-items: center;
     justify-content: center;

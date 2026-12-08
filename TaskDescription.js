@@ -96,8 +96,8 @@ class TaskDescription extends HTMLElement {
   .complete-toggle-btn.prio-low { border-color: #3b82f6; background-color: rgba(59, 130, 246, 0.07); }
 
   .complete-toggle-btn.is-done {
-    background-color: #10b981;
-    border-color: #10b981;
+    background-color: var(--accent, #2563eb);
+    border-color: var(--accent, #2563eb);
     color: #ffffff;
   }
 
@@ -368,8 +368,8 @@ class TaskDescription extends HTMLElement {
   }
 
   .subtask-checkbox:checked {
-    background-color: #10b981;
-    border-color: #10b981;
+    background-color: var(--accent, #2563eb);
+    border-color: var(--accent, #2563eb);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 

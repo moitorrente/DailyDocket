@@ -211,7 +211,7 @@ class PreferencesModal extends HTMLElement {
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
     .switch input:checked + .slider {
-      background-color: #10b981;
+      background-color: var(--accent, #3b82f6);
     }
   }
 

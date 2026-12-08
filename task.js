@@ -45,14 +45,14 @@ class TaskList extends HTMLElement {
 
   .swipe-bg.swipe-right {
     opacity: 1;
-    background-color: rgba(16, 185, 129, 0.13);
-    color: #059669;
-    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.24);
+    background-color: var(--accent-soft, rgba(37, 99, 235, 0.13));
+    color: var(--accent, #2563eb);
+    box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.24);
   }
 
   .swipe-bg.swipe-right.swipe-ready {
-    background-color: rgba(16, 185, 129, 0.22);
-    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.38);
+    background-color: rgba(37, 99, 235, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.38);
   }
 
   .swipe-bg.swipe-left {
@@ -69,11 +69,11 @@ class TaskList extends HTMLElement {
 
   @media (prefers-color-scheme: dark) {
     .swipe-bg.swipe-right {
-      color: #34d399;
-      background-color: rgba(16, 185, 129, 0.16);
+      color: #60a5fa;
+      background-color: rgba(59, 130, 246, 0.18);
     }
     .swipe-bg.swipe-right.swipe-ready {
-      background-color: rgba(16, 185, 129, 0.26);
+      background-color: rgba(59, 130, 246, 0.28);
     }
   }
 
@@ -238,7 +238,7 @@ class TaskList extends HTMLElement {
   }
 
   .task-badge--done .subtask-fill {
-    background-color: #10b981;
+    background-color: var(--accent, #2563eb);
   }
 
   .task.is-completed .task-text {
@@ -279,9 +279,9 @@ class TaskList extends HTMLElement {
   }
 
   .task-badge--done {
-    color: #059669;
-    border-color: rgba(16, 185, 129, 0.28);
-    background-color: rgba(16, 185, 129, 0.1);
+    color: var(--accent, #2563eb);
+    border-color: rgba(37, 99, 235, 0.28);
+    background-color: var(--accent-soft, rgba(37, 99, 235, 0.1));
   }
 
   .task-badge--subtasks {
@@ -369,8 +369,8 @@ class TaskList extends HTMLElement {
   }
 
   .inline-sub-cb:checked {
-    background-color: #10b981;
-    border-color: #10b981;
+    background-color: var(--accent, #2563eb);
+    border-color: var(--accent, #2563eb);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
@@ -569,14 +569,14 @@ class TaskList extends HTMLElement {
   }
 
   input[type="checkbox"]:checked+label::after {
-    background-color: #10b981;
-    border-color: #10b981;
+    background-color: var(--accent, #2563eb);
+    border-color: var(--accent, #2563eb);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
   input[type="checkbox"]:checked:hover+label::after {
-    background-color: #059669;
-    border-color: #059669;
+    background-color: var(--accent-hover, #1d4ed8);
+    border-color: var(--accent-hover, #1d4ed8);
   }
 
   .task-menu-btn {
