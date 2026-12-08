@@ -84,6 +84,12 @@ html {
     overscroll-behavior-y: none;
 }
 
+html.modal-open,
+body.modal-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
 body {
     font-family: var(--font-family);
     -webkit-font-smoothing: antialiased;

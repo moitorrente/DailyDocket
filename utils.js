@@ -1,6 +1,6 @@
 // Utilidades compartidas 100% vanilla para DailyDocket
 
-const APP_VERSION = 'version_070';
+const APP_VERSION = 'version_071';
 
 const MODAL_BASE_CSS = `
   * { box-sizing: border-box; }
@@ -105,6 +105,7 @@ const MODAL_BASE_CSS = `
   .modal-body {
     padding: 16px 20px 20px 20px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -323,6 +324,12 @@ window.DailyDocketHistory = (() => {
   let ignoringPop = 0;
   let pendingBack = 0;
 
+  function syncScrollLock() {
+    const hasModal = stack.some(item => item.key !== 'bulk-selection');
+    document.documentElement.classList.toggle('modal-open', hasModal);
+    document.body?.classList.toggle('modal-open', hasModal);
+  }
+
   function flushPendingBack() {
     if (pendingBack <= 0) return;
     const delta = pendingBack;
@@ -342,6 +349,7 @@ window.DailyDocketHistory = (() => {
     }
     if (stack.length > 0) {
       const entry = stack.pop();
+      syncScrollLock();
       try {
         entry.onBack();
       } catch (e) {}
@@ -352,9 +360,11 @@ window.DailyDocketHistory = (() => {
     push(key, onBack) {
       if (stack.length > 0 && stack[stack.length - 1].key === key) {
         stack[stack.length - 1].onBack = onBack;
+        syncScrollLock();
         return;
       }
       stack.push({ key, onBack });
+      syncScrollLock();
       if (pendingBack > 0) {
         pendingBack--;
         try {
@@ -370,6 +380,7 @@ window.DailyDocketHistory = (() => {
       if (stack.length === 0) return;
       if (stack[stack.length - 1].key === key) {
         stack.pop();
+        syncScrollLock();
         pendingBack++;
         if (pendingBack === 1) {
           queueMicrotask(flushPendingBack);
@@ -379,6 +390,7 @@ window.DailyDocketHistory = (() => {
       const idx = stack.findIndex(item => item.key === key);
       if (idx !== -1) {
         stack.splice(idx, 1);
+        syncScrollLock();
       }
     }
   };
