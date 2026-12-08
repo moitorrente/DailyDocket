@@ -13,6 +13,7 @@ class WorkspacesModal extends HTMLElement {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin: 0;
     padding: 14px 20px 10px 20px;
   }
 
@@ -221,18 +222,20 @@ class WorkspacesModal extends HTMLElement {
       </div>
       <button class="close-btn" type="button" aria-label="Cerrar" title="Cerrar (Esc)">${ICONS.close(16)}</button>
     </div>
-    <div class="search-row">
-      <input type="text" placeholder="Buscar o crear workspace...">
-      <button id="add" type="button" title="Crear workspace" aria-label="Crear workspace">
+    <form class="search-row">
+      <input type="text" enterkeyhint="done" placeholder="Buscar o crear workspace...">
+      <button id="add" type="submit" title="Crear workspace" aria-label="Crear workspace">
         <svg width="16" height="16" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M8 2.75C8 2.47386 7.77614 2.25 7.5 2.25C7.22386 2.25 7 2.47386 7 2.75V7H2.75C2.47386 7 2.25 7.22386 2.25 7.5C2.25 7.77614 2.47386 8 2.75 8H7V12.25C7 12.5261 7.22386 12.75 7.5 12.75C7.77614 12.75 8 12.5261 8 12.25V8H12.25C12.5261 8 12.75 7.77614 12.75 7.5C12.75 7.22386 12.5261 7 12.25 7H8V2.75Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
         </svg>
       </button>
-    </div>
+    </form>
     <ul></ul>
   </div>
 </div>`;
 
+    this.modalEl = shadowRoot.querySelector('.modal');
+    this.searchForm = shadowRoot.querySelector('.search-row');
     this.input = shadowRoot.querySelector('input');
     this.listContainer = shadowRoot.querySelector('ul');
     this.addBtn = shadowRoot.querySelector('#add');
@@ -240,21 +243,18 @@ class WorkspacesModal extends HTMLElement {
     this.renderList = this.renderList.bind(this);
 
     shadowRoot.querySelector('.close-btn').addEventListener('click', () => this.closeModal());
-    this.addBtn.addEventListener('click', () => this.addWorkspace());
+    this.searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.addWorkspace();
+    });
 
     this.input.addEventListener('input', () => {
       this.filterText = this.input.value.trim().toLowerCase();
       this.renderList();
     });
-    this.input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        this.addWorkspace();
-      }
-    });
 
     shadowRoot.addEventListener('click', (event) => {
-      if (!event.target.closest('.modal-content')) {
+      if (event.target === this.modalEl) {
         this.closeModal();
       }
     });

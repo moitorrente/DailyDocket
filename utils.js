@@ -230,6 +230,19 @@ async function copyTextToClipboard(text) {
 window.DailyDocketHistory = (() => {
   const stack = [];
   let ignoringPop = 0;
+  let pendingBack = 0;
+
+  function flushPendingBack() {
+    if (pendingBack <= 0) return;
+    const delta = pendingBack;
+    pendingBack = 0;
+    ignoringPop++;
+    try {
+      history.go(-delta);
+    } catch (e) {
+      ignoringPop = Math.max(0, ignoringPop - 1);
+    }
+  }
 
   window.addEventListener('popstate', () => {
     if (ignoringPop > 0) {
@@ -251,6 +264,13 @@ window.DailyDocketHistory = (() => {
         return;
       }
       stack.push({ key, onBack });
+      if (pendingBack > 0) {
+        pendingBack--;
+        try {
+          history.replaceState({ ddModal: key }, '');
+        } catch (e) {}
+        return;
+      }
       try {
         history.pushState({ ddModal: key }, '');
       } catch (e) {}
@@ -259,11 +279,9 @@ window.DailyDocketHistory = (() => {
       if (stack.length === 0) return;
       if (stack[stack.length - 1].key === key) {
         stack.pop();
-        ignoringPop++;
-        try {
-          history.back();
-        } catch (e) {
-          ignoringPop = Math.max(0, ignoringPop - 1);
+        pendingBack++;
+        if (pendingBack === 1) {
+          queueMicrotask(flushPendingBack);
         }
         return;
       }
