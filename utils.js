@@ -1,6 +1,6 @@
 // Utilidades compartidas 100% vanilla para DailyDocket
 
-const APP_VERSION = 'version_062';
+const APP_VERSION = 'version_063';
 
 const MODAL_BASE_CSS = `
   * { box-sizing: border-box; }
@@ -268,13 +268,19 @@ function getDateAfterDays(days) {
 
 window.isCoarsePointer = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
-window.vibrateFeedback = (pattern = 10) => {
+window.vibrateFeedback = (pattern = 25) => {
   if (window.DailyDocketPrefs && window.DailyDocketPrefs.get().haptics === false) {
     return;
   }
   if (navigator.vibrate) {
     try {
-      navigator.vibrate(pattern);
+      let scaled = pattern;
+      if (typeof pattern === 'number') {
+        if (pattern <= 10) scaled = 25;
+        else if (pattern <= 16) scaled = 40;
+        else scaled = Math.max(55, pattern);
+      }
+      navigator.vibrate(scaled);
     } catch (e) {}
   }
 };
