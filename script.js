@@ -80,6 +80,36 @@ const createTasks = () => {
 }
 createTasks();
 
+// Restaurar widgets persistidos
+if (localStorage.getItem('clock-visible') === 'true') {
+    const widgetsContainer = document.querySelector('.widgets');
+    if (widgetsContainer && !widgetsContainer.querySelector('digital-clock')) {
+        widgetsContainer.appendChild(document.createElement('digital-clock'));
+    }
+}
+
+async function copyTextToClipboard(text) {
+    if (text === undefined || text === null) return;
+    const value = String(text);
+    if (navigator.clipboard && window.isSecureContext) {
+        try {
+            await navigator.clipboard.writeText(value);
+            return;
+        } catch (err) {
+            // Fallback si el navegador bloquea el acceso a Clipboard API
+        }
+    }
+    const tempElement = document.createElement("textarea");
+    tempElement.value = value;
+    tempElement.setAttribute("readonly", "");
+    tempElement.style.position = "fixed";
+    tempElement.style.left = "-9999px";
+    document.body.appendChild(tempElement);
+    tempElement.select();
+    document.execCommand("copy");
+    document.body.removeChild(tempElement);
+}
+
 // Función para guardar las tareas en el localStorage
 const saveTasksToLocalStorage = () => {
     localStorage.setItem('openTasks', JSON.stringify(openTasks));
@@ -89,6 +119,36 @@ const saveTasksToLocalStorage = () => {
     });
     document.dispatchEvent(event);
     createTasks();
+
+// Restaurar widgets persistidos
+if (localStorage.getItem('clock-visible') === 'true') {
+    const widgetsContainer = document.querySelector('.widgets');
+    if (widgetsContainer && !widgetsContainer.querySelector('digital-clock')) {
+        widgetsContainer.appendChild(document.createElement('digital-clock'));
+    }
+}
+
+async function copyTextToClipboard(text) {
+    if (text === undefined || text === null) return;
+    const value = String(text);
+    if (navigator.clipboard && window.isSecureContext) {
+        try {
+            await navigator.clipboard.writeText(value);
+            return;
+        } catch (err) {
+            // Fallback si el navegador bloquea el acceso a Clipboard API
+        }
+    }
+    const tempElement = document.createElement("textarea");
+    tempElement.value = value;
+    tempElement.setAttribute("readonly", "");
+    tempElement.style.position = "fixed";
+    tempElement.style.left = "-9999px";
+    document.body.appendChild(tempElement);
+    tempElement.select();
+    document.execCommand("copy");
+    document.body.removeChild(tempElement);
+}
 };
 
 const rewriteTasksToLocalStorage = (openTasks, closedTasks, stickyNotes) => {
@@ -100,6 +160,36 @@ const rewriteTasksToLocalStorage = (openTasks, closedTasks, stickyNotes) => {
     });
     document.dispatchEvent(event);
     createTasks();
+
+// Restaurar widgets persistidos
+if (localStorage.getItem('clock-visible') === 'true') {
+    const widgetsContainer = document.querySelector('.widgets');
+    if (widgetsContainer && !widgetsContainer.querySelector('digital-clock')) {
+        widgetsContainer.appendChild(document.createElement('digital-clock'));
+    }
+}
+
+async function copyTextToClipboard(text) {
+    if (text === undefined || text === null) return;
+    const value = String(text);
+    if (navigator.clipboard && window.isSecureContext) {
+        try {
+            await navigator.clipboard.writeText(value);
+            return;
+        } catch (err) {
+            // Fallback si el navegador bloquea el acceso a Clipboard API
+        }
+    }
+    const tempElement = document.createElement("textarea");
+    tempElement.value = value;
+    tempElement.setAttribute("readonly", "");
+    tempElement.style.position = "fixed";
+    tempElement.style.left = "-9999px";
+    document.body.appendChild(tempElement);
+    tempElement.select();
+    document.execCommand("copy");
+    document.body.removeChild(tempElement);
+}
 };
 
 const changeStateTask = (id, state) => {
@@ -138,10 +228,16 @@ const getTaskDescription = (id) => {
     return task.description;
 }
 
-const editDescription = (id, description) => {
+const editDescription = (id, description, skipRender = false) => {
     const task = getTask(id);
+    if (!task) return;
     task.description = description;
-    saveTasksToLocalStorage();
+    if (skipRender) {
+        localStorage.setItem('openTasks', JSON.stringify(openTasks));
+        localStorage.setItem('closedTasks', JSON.stringify(closedTasks));
+    } else {
+        saveTasksToLocalStorage();
+    }
 }
 
 const taskEditDue = (id, value) => {

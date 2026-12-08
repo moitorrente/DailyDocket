@@ -187,7 +187,7 @@ class OverlayComponent extends HTMLElement {
     changeOverlay(event) {
         const { input, output } = event.detail;
         this.input.textContent = input;
-        if (output) this.output.textContent = output;
+        this.output.textContent = (output !== undefined && output !== null) ? output : '';
     }
 
     connectedCallback() {
@@ -201,21 +201,3 @@ class OverlayComponent extends HTMLElement {
     }
 }
 customElements.define('overlay-component', OverlayComponent);
-
-function copyTextToClipboard(text) {
-    // Create a temporary text element
-    const tempElement = document.createElement("textarea");
-    tempElement.value = text;
-
-    // Add the element to the document
-    document.body.appendChild(tempElement);
-
-    // Select the text
-    tempElement.select();
-
-    // Copy the text to the clipboard
-    document.execCommand("copy");
-
-    // Remove the temporary element from the document
-    document.body.removeChild(tempElement);
-}

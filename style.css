@@ -135,7 +135,23 @@ a:-webkit-any-link:hover {
 } */
 
 @media only screen and (max-width: 768px) {
-    .column1, .column3 {
+    .column1 {
         display: none;
+    }
+
+    .column2 {
+        flex-basis: 100%;
+    }
+
+    .column3 {
+        flex-basis: 100%;
+        margin-top: 1rem !important;
+        margin-bottom: 1.5rem;
+    }
+
+    .column3 .widgets {
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        justify-content: center;
     }
 }

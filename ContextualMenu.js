@@ -13,7 +13,7 @@ class ContextualMenu extends HTMLElement {
     flex-direction: column;
     font-size: 14px;
     padding: 2px;
-    position: absolute;
+    position: fixed;
     width: 170px;
     z-index: 9999;
   }
@@ -46,6 +46,11 @@ class ContextualMenu extends HTMLElement {
 
   .menu-sub-list:hover {
     display: flex;
+  }
+
+  .menu.flip-left .menu-sub-list {
+    left: auto;
+    right: 100%;
   }
 
   .menu-item {
@@ -371,13 +376,33 @@ class ContextualMenu extends HTMLElement {
     const x = event.clientX;
     const y = event.clientY;
     const targetElement = document.elementFromPoint(x, y);
-    const closestTaskList = targetElement.closest('task-list');
+    const closestTaskList = targetElement ? targetElement.closest('task-list') : null;
     if (closestTaskList) {
       event.preventDefault();
       this.lastTaskClicked = closestTaskList;
-      this.menu.style.left = `${event.pageX}px`;
-      this.menu.style.top = `${event.pageY}px`;
+      this.menu.classList.remove('flip-left');
+      this.menu.style.left = `${x}px`;
+      this.menu.style.top = `${y}px`;
       this.menu.style.display = 'block';
+
+      const padding = 8;
+      const rect = this.menu.getBoundingClientRect();
+      let left = x;
+      let top = y;
+
+      if (left + rect.width + padding > window.innerWidth) {
+        left = Math.max(padding, window.innerWidth - rect.width - padding);
+      }
+      if (top + rect.height + padding > window.innerHeight) {
+        top = Math.max(padding, window.innerHeight - rect.height - padding);
+      }
+
+      if (left + rect.width + 150 > window.innerWidth) {
+        this.menu.classList.add('flip-left');
+      }
+
+      this.menu.style.left = `${left}px`;
+      this.menu.style.top = `${top}px`;
     }
   }
 
@@ -426,7 +451,7 @@ class ContextualMenu extends HTMLElement {
 
   copyTask() {
     const text = getText(Number(this.lastTaskClicked.id));
-    copyTextToClipboard();
+    copyTextToClipboard(text);
     const event = new CustomEvent('toast-message', {
       detail: `"${text}" copiado a portapapeles`
     });
@@ -442,21 +467,3 @@ class ContextualMenu extends HTMLElement {
   }
 }
 customElements.define('contextual-menu', ContextualMenu);
-
-function copyTextToClipboard(text) {
-  // Create a temporary text element
-  const tempElement = document.createElement("textarea");
-  tempElement.value = text;
-
-  // Add the element to the document
-  document.body.appendChild(tempElement);
-
-  // Select the text
-  tempElement.select();
-
-  // Copy the text to the clipboard
-  document.execCommand("copy");
-
-  // Remove the temporary element from the document
-  document.body.removeChild(tempElement);
-}

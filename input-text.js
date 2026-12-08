@@ -187,19 +187,112 @@ class InputText extends HTMLElement {
             }
         });
 
+        this.selectedCommandIndex = -1;
+        this.matchedCommands = [];
+
         input.addEventListener('keydown', (event) => {
-            if ((event.keyCode === 46 || event.which === 46 || event.keyCode === 8 || event.which === 8) && commandContainer.innerHTML && input.value.length === 0) {
-                this.setState('initial')
+            if ((event.key === 'Backspace' || event.key === 'Delete') && commandContainer.innerHTML && input.value.length === 0) {
+                this.setState('initial');
+                return;
+            }
+
+            if (event.key === 'Escape') {
+                if (this.editing || this.state !== 'initial' || this.menu.style.display === 'block') {
+                    event.preventDefault();
+                    if (this.editing) {
+                        this.editing = false;
+                        this.toastTest('Edición cancelada');
+                    }
+                    this.setState('initial');
+                }
+                return;
+            }
+
+            if (this.menu.style.display === 'block' && this.matchedCommands.length > 0) {
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    this.selectedCommandIndex = (this.selectedCommandIndex + 1) % this.matchedCommands.length;
+                    this.highlightCommandItem();
+                    return;
+                }
+                if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    this.selectedCommandIndex = this.selectedCommandIndex <= 0
+                        ? this.matchedCommands.length - 1
+                        : this.selectedCommandIndex - 1;
+                    this.highlightCommandItem();
+                    return;
+                }
+                if (event.key === 'Tab' || event.key === 'Enter') {
+                    const targetIndex = this.selectedCommandIndex >= 0 ? this.selectedCommandIndex : 0;
+                    const chosen = this.matchedCommands[targetIndex];
+                    if (chosen) {
+                        event.preventDefault();
+                        this.activateCommandOption(chosen);
+                        return;
+                    }
+                }
+            }
+
+            if (this.state === 'initial' && event.key === 'ArrowUp') {
+                const lastCommand = localStorage.getItem('last-command');
+                if (lastCommand) {
+                    event.preventDefault();
+                    input.value = lastCommand;
+                    input.dispatchEvent(new Event('input'));
+                }
+                return;
+            }
+
+            if (event.key === 'Enter') {
+                const text = input.value.trim();
+
+                if (this.state === 'input-calculator') {
+                    event.preventDefault();
+                    const expr = text.slice(1);
+                    const result = this.calculadora(expr);
+                    if (result === null || result === undefined || result === 'Error') {
+                        this.toastTest('Expresión matemática no válida');
+                        return;
+                    }
+                    localStorage.setItem('last-command', text);
+                    const inputText = `\`${expr} = == ${result} ==\``;
+                    const openDate = new Date().toLocaleDateString('es-ES').toString();
+                    this.createTask(this.taskId++, inputText, openDate);
+                    this.setState('initial');
+                    return;
+                }
+
+                if (this.state === 'input-text' && text.length > 0) {
+                    event.preventDefault();
+                    localStorage.setItem('last-command', text);
+                    const openDate = new Date().toLocaleDateString('es-ES').toString();
+                    this.gestionaTask(this.editing, text, openDate);
+                    this.setState('initial');
+                    return;
+                }
+
+                if (this.state === 'command' || this.state === 'overlay') {
+                    event.preventDefault();
+                    const app = apps.find(app => app.command === this.command);
+                    if (app) {
+                        localStorage.setItem('last-command', `${this.command} ${text}`.trim());
+                        const result = app.action(text);
+                        if (this.state === 'overlay' && result !== undefined && result !== null) {
+                            copyTextToClipboard(String(result));
+                            this.toastTest(`Resultado copiado: ${result}`);
+                        }
+                    }
+                    this.setState('initial');
+                }
             }
         });
 
-        input.addEventListener('keyup', (event) => {
+        input.addEventListener('input', (event) => {
             const text = event.target.value.trim();
             const firstChar = text.charAt(0);
 
-            if (this.state === 'command' || this.state === 'overlay') {
-
-            } else {
+            if (this.state !== 'command' && this.state !== 'overlay') {
                 if (text.length === 0) {
                     this.setState('initial');
                 } else if (firstChar === '/') {
@@ -212,102 +305,42 @@ class InputText extends HTMLElement {
             }
 
             if (this.state === 'input-calculator') {
+                const expr = text.slice(1);
                 const calculatorOverlayContainer = document.querySelector('.overlay-container');
                 const overlayComponent = document.createElement('overlay-component');
                 overlayComponent.setAttribute('title', 'Calculadora');
                 if (!calculatorOverlayContainer.innerHTML) calculatorOverlayContainer.appendChild(overlayComponent);
-                const event = new CustomEvent('change-overlay', {
+                const result = this.calculadora(expr);
+                const changeEvent = new CustomEvent('change-overlay', {
                     detail: {
-                        input: separateNumbersAndCharacters(text.slice(1)),
-                        output: this.calculadora(text.slice(1))
+                        input: separateNumbersAndCharacters(expr),
+                        output: result === null || result === undefined ? '' : result
                     }
                 });
-                document.dispatchEvent(event);
-            }
-
-            if (this.state === 'input-calculator' && event.keyCode === 13) {
-                const inputText = `\`${text.slice(1)} = == ${this.calculadora(text.slice(1))} ==\``;
-                const openDate = new Date().toLocaleDateString('es-ES').toString();
-                this.createTask(this.taskId++, inputText, openDate);
-                this.setState('initial');
-            }
-
-            //Si no hay ningún input y se pulsa la flecha hacía arriba
-            if (this.state === 'initial' && event.keyCode === 38) {
-                const lastCommand = localStorage.getItem('last-command');
-                if (lastCommand) input.value = lastCommand;
-            }
-
-            //Si se pulsa enter y estamos en modo texto
-            if (this.state === 'input-text' && event.keyCode === 13) {
-                const openDate = new Date().toLocaleDateString('es-ES').toString();
-
-                // if (this.editing) {
-                this.gestionaTask(this.editing, text, openDate);
-                // } else {
-                //     this.createTask(this.taskId++, input.value, openDate);
-                // }
-                this.setState('initial')
-            }
-
-
-            //Si estamos en modo comando y se pulsa enter
-            if ((this.state === 'command' || this.state === 'overlay') && event.keyCode === 13) {
-                const app = apps.find(app => app.command === this.command);
-                if (app) app.action(text);
-                this.setState('initial');
+                document.dispatchEvent(changeEvent);
+                return;
             }
 
             if (this.state === 'overlay') {
                 const app = apps.find(app => app.command === this.command);
-                const event = new CustomEvent('change-overlay', {
+                const output = app ? app.action(text) : '';
+                const changeEvent = new CustomEvent('change-overlay', {
                     detail: {
                         input: text,
-                        output: app.action(text)
+                        output: output === undefined || output === null ? '' : output
                     }
                 });
-                document.dispatchEvent(event);
+                document.dispatchEvent(changeEvent);
+                return;
             }
 
-            //Si estamos introduciendo el comando
             if (this.state === 'input-command') {
-                const exactMatch = apps.find(option => option.command === (text));
-
+                const exactMatch = apps.find(option => option.command === text);
                 this.showCommandList(text);
-                //Si hay un comando que es el entrado
                 if (exactMatch) {
-                    //Si el comando es composable
-                    if (exactMatch?.composable) {
-                        commandContainer.textContent = exactMatch.command;
-                        // commandContainer.setAttribute('command', exactMatch.command);
-                        if (exactMatch.icon) commandContainer.innerHTML = exactMatch.icon;
-                        this.setState('command', exactMatch.command)
-
-                        if (exactMatch.overlay) {
-                            this.setState('overlay')
-
-                            const calculatorOverlayContainer = document.querySelector('.overlay-container');
-                            const overlayComponent = document.createElement('overlay-component');
-                            overlayComponent.setAttribute('title', exactMatch.description);
-                            if (!calculatorOverlayContainer.innerHTML) calculatorOverlayContainer.appendChild(overlayComponent);
-                            const event = new CustomEvent('change-overlay', {
-                                detail: {
-                                    input: '',
-                                    output: ''
-                                }
-                            });
-                            document.dispatchEvent(event);
-                        }
-                        return;
-                    } else {
-                        //Si el comando no es composable se ejecuta
-                        exactMatch.action();
-                        this.setState('initial');
-                        return;
-                    }
+                    this.activateCommandOption(exactMatch);
                 }
             }
-
         });
 
         window.addEventListener('click', (event) => {
@@ -344,6 +377,8 @@ class InputText extends HTMLElement {
         document.addEventListener('input-edit', (event) => {
             this.editing = event.detail.id;
             this.input.value = event.detail.raw;
+            this.setState('input-text');
+            this.input.focus();
         });
     }
 
@@ -353,6 +388,8 @@ class InputText extends HTMLElement {
         if (state === 'initial') {
             document.querySelector('.overlay-container').innerHTML = '';
             this.command = null;
+            this.selectedCommandIndex = -1;
+            this.matchedCommands = [];
             this.input.value = '';
             this.menu.style.display = 'none';
             this.commandContainer.style.display = 'none';
@@ -362,6 +399,8 @@ class InputText extends HTMLElement {
         if (state === 'command') {
             this.command = command;
             document.querySelector('.overlay-container').innerHTML = '';
+            this.selectedCommandIndex = -1;
+            this.matchedCommands = [];
             this.input.value = '';
             this.menu.style.display = 'none';
             this.commandContainer.style.display = 'flex';
@@ -374,14 +413,67 @@ class InputText extends HTMLElement {
             this.commandContainer.style.display = 'none';
             this.input.focus();
         }
+
+        if (state === 'input-text' || state === 'input-calculator') {
+            this.selectedCommandIndex = -1;
+            this.matchedCommands = [];
+            this.menu.style.display = 'none';
+            if (state === 'input-text') {
+                document.querySelector('.overlay-container').innerHTML = '';
+            }
+        }
+    }
+
+    activateCommandOption(option) {
+        if (option.composable) {
+            this.commandContainer.textContent = option.command;
+            this.setState('command', option.command);
+
+            if (option.icon) this.commandContainer.innerHTML = option.icon;
+            if (option.overlay) {
+                this.setState('overlay');
+
+                const calculatorOverlayContainer = document.querySelector('.overlay-container');
+                const overlayComponent = document.createElement('overlay-component');
+                overlayComponent.setAttribute('title', option.description);
+                if (!calculatorOverlayContainer.innerHTML) calculatorOverlayContainer.appendChild(overlayComponent);
+                const changeEvent = new CustomEvent('change-overlay', {
+                    detail: {
+                        input: '',
+                        output: ''
+                    }
+                });
+                document.dispatchEvent(changeEvent);
+            }
+        } else {
+            localStorage.setItem('last-command', option.command);
+            option.action();
+            this.setState('initial');
+        }
+    }
+
+    highlightCommandItem() {
+        const items = this.menu.querySelectorAll('[data-command-item]');
+        items.forEach((item, index) => {
+            const isActive = index === this.selectedCommandIndex;
+            item.style.backgroundColor = isActive
+                ? (this.prefersDarkScheme.matches ? '#4b5563' : '#e5e7eb')
+                : 'transparent';
+            if (isActive) {
+                item.scrollIntoView({ block: 'nearest' });
+            }
+        });
     }
 
     showCommandList(text) {
         const matchedCommands = this.apps.filter(option => option.command.startsWith(text));
+        this.matchedCommands = matchedCommands;
+        this.selectedCommandIndex = matchedCommands.length > 0 ? 0 : -1;
         if (matchedCommands.length > 0) {
             this.menu.innerHTML = '';
-            matchedCommands.forEach((option) => {
+            matchedCommands.forEach((option, index) => {
                 const item = document.createElement('div');
+                item.setAttribute('data-command-item', index);
                 item.style.display = 'flex';
                 item.style.alignItems = 'center';
                 item.style.justifyContent = 'space-between';
@@ -445,44 +537,25 @@ class InputText extends HTMLElement {
                 item.style.fontSize = '13px';
 
                 item.addEventListener('click', () => {
-                    if (option.composable) {
-                        this.commandContainer.textContent = option.command;
-                        this.setState('command', option.command)
-
-                        if (option.icon) this.commandContainer.innerHTML = option.icon;
-                        if (option.overlay) {
-                            this.setState('overlay');
-
-                            const calculatorOverlayContainer = document.querySelector('.overlay-container');
-                            const overlayComponent = document.createElement('calculator-overlay');
-                            overlayComponent.setAttribute('title', option.description);
-                            if (!calculatorOverlayContainer.innerHTML) calculatorOverlayContainer.appendChild(overlayComponent);
-                            const event = new CustomEvent('change-calculator-overlay', {
-                                detail: {
-                                    input: '',
-                                    output: ''
-                                }
-                            });
-                            document.dispatchEvent(event);
-                        }
-                    } else {
-                        option.action();
-                    }
+                    this.activateCommandOption(option);
                     this.menu.style.display = 'none';
                     this.input.focus();
                 });
                 item.addEventListener('mouseenter', () => {
-                    item.style.backgroundColor = '#e5e7eb';
-                    if (this.prefersDarkScheme) item.style.backgroundColor = '#4b5563';
+                    this.selectedCommandIndex = index;
+                    this.highlightCommandItem();
                     item.style.cursor = 'pointer';
                 });
 
                 item.addEventListener('mouseleave', () => {
-                    item.style.backgroundColor = 'transparent';
+                    if (this.selectedCommandIndex !== index) {
+                        item.style.backgroundColor = 'transparent';
+                    }
                 });
                 this.menu.appendChild(item);
             });
             this.menu.style.display = 'block';
+            this.highlightCommandItem();
         } else {
             this.menu.style.display = 'none';
         }
@@ -519,8 +592,11 @@ class InputText extends HTMLElement {
 
     clock() {
         const container = document.querySelector('.widgets');
-        const clock = document.createElement('digital-clock');
-        container.appendChild(clock);
+        if (!container.querySelector('digital-clock')) {
+            const clock = document.createElement('digital-clock');
+            container.appendChild(clock);
+        }
+        localStorage.setItem('clock-visible', 'true');
         this.input.value = '';
     }
 
@@ -754,44 +830,44 @@ class InputText extends HTMLElement {
     }
 
     calculadora(str) {
-        // Validar que la entrada sea una cadena de texto
         if (typeof str !== 'string') {
-            throw new Error('La entrada debe ser una cadena de texto');
+            return null;
         }
 
-        // Validar que la entrada solo contenga caracteres permitidos (números, operadores y paréntesis)
-        if (!/^[0-9+\-*/().\s]*$/.test(str)) {
+        const trimmed = str.trim();
+        if (!trimmed) {
+            return '';
+        }
+
+        // Solo permitir números, decimales, operadores aritméticos, paréntesis y espacios
+        if (!/^[0-9+\-*/().\s]*$/.test(trimmed)) {
             const event = new CustomEvent('toast-message', {
                 detail: ' La entrada contiene caracteres no permitidos'
             });
             document.dispatchEvent(event);
-            // throw new Error('La entrada contiene caracteres no permitidos');
-
+            return null;
         }
 
-        // Validar que los paréntesis estén correctamente balanceados
+        // Validar paréntesis balanceados antes de parsear
         let parens = 0;
-        for (let i = 0; i < str.length; i++) {
-            if (str[i] === '(') {
-                parens++;
-            } else if (str[i] === ')') {
-                parens--;
-            }
-            if (parens < 0) {
-                // throw new Error('Los paréntesis no están balanceados');
-            }
+        for (let i = 0; i < trimmed.length; i++) {
+            if (trimmed[i] === '(') parens++;
+            else if (trimmed[i] === ')') parens--;
+            if (parens < 0) return null;
         }
         if (parens !== 0) {
-            // throw new Error('Los paréntesis no están balanceados');
+            return null;
         }
-        // Si la entrada es segura, evaluar la expresión y devolver el resultado
 
         try {
-            return eval(str)
+            const result = evaluateMathExpression(trimmed);
+            if (typeof result !== 'number' || !Number.isFinite(result)) {
+                return null;
+            }
+            return Number.parseFloat(result.toPrecision(12));
         } catch (e) {
-
+            return null;
         }
-        return;
     }
 }
 
@@ -813,6 +889,102 @@ async function forceReload() {
         .then(() => {
             window.location.reload(true);
         });
+}
+
+/**
+ * Evalúa expresiones aritméticas (+, -, *, /, paréntesis y signo unario) sin usar eval.
+ */
+function evaluateMathExpression(expression) {
+    const tokens = [];
+    let i = 0;
+
+    while (i < expression.length) {
+        const ch = expression[i];
+        if (/\s/.test(ch)) {
+            i++;
+            continue;
+        }
+        if (/[0-9.]/.test(ch)) {
+            let numStr = '';
+            let dotCount = 0;
+            while (i < expression.length && /[0-9.]/.test(expression[i])) {
+                if (expression[i] === '.') dotCount++;
+                if (dotCount > 1) throw new Error('Número inválido');
+                numStr += expression[i];
+                i++;
+            }
+            if (numStr === '.') throw new Error('Número inválido');
+            tokens.push({ type: 'number', value: Number(numStr) });
+            continue;
+        }
+        if ('+-*/()'.includes(ch)) {
+            tokens.push({ type: 'op', value: ch });
+            i++;
+            continue;
+        }
+        throw new Error('Carácter no permitido');
+    }
+
+    if (tokens.length === 0) return null;
+
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const consume = () => tokens[pos++];
+
+    function parseExpression() {
+        let value = parseTerm();
+        while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const right = parseTerm();
+            value = op === '+' ? value + right : value - right;
+        }
+        return value;
+    }
+
+    function parseTerm() {
+        let value = parseFactor();
+        while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+            const op = consume().value;
+            const right = parseFactor();
+            if (op === '/' && right === 0) throw new Error('División por cero');
+            value = op === '*' ? value * right : value / right;
+        }
+        return value;
+    }
+
+    function parseFactor() {
+        const token = peek();
+        if (!token) throw new Error('Expresión incompleta');
+        if (token.type === 'op' && (token.value === '+' || token.value === '-')) {
+            consume();
+            const val = parseFactor();
+            return token.value === '-' ? -val : val;
+        }
+        return parsePrimary();
+    }
+
+    function parsePrimary() {
+        const token = peek();
+        if (!token) throw new Error('Expresión incompleta');
+        if (token.type === 'number') {
+            consume();
+            return token.value;
+        }
+        if (token.type === 'op' && token.value === '(') {
+            consume();
+            const val = parseExpression();
+            if (!peek() || peek().type !== 'op' || peek().value !== ')') {
+                throw new Error('Paréntesis sin cerrar');
+            }
+            consume();
+            return val;
+        }
+        throw new Error('Token inesperado');
+    }
+
+    const result = parseExpression();
+    if (pos !== tokens.length) throw new Error('Expresión inválida');
+    return result;
 }
 
 customElements.define('input-text', InputText);

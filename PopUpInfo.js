@@ -94,7 +94,7 @@ align-items: center;
 .due-translated {
 color: #374151;
 font-weight: 500;
-margin-top: 5px;'
+margin-top: 5px;
 }
 
 .icon:hover{

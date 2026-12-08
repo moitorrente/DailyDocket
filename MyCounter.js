@@ -154,40 +154,58 @@ class MyCounter extends HTMLElement {
     this.resetBtn.addEventListener("click", this.reset.bind(this));
     this.stopBtn.addEventListener('click', this.hide.bind(this));
 
+    const savedValue = localStorage.getItem('counter-value');
+    if (savedValue !== null && !Number.isNaN(parseInt(savedValue, 10))) {
+      this.valueEl.value = parseInt(savedValue, 10);
+    }
+
+    if (localStorage.getItem('counter-visible') === 'true') {
+      this.show();
+    }
   }
 
   // Decrement the value
   decrement() {
-    let value = parseInt(this.valueEl.value);
+    let value = parseInt(this.valueEl.value, 10) || 0;
     value--;
     this.valueEl.value = value;
+    localStorage.setItem('counter-value', String(value));
   }
 
   // Increment the value
   increment() {
-    let value = parseInt(this.valueEl.value);
+    let value = parseInt(this.valueEl.value, 10) || 0;
     value++;
     this.valueEl.value = value;
+    localStorage.setItem('counter-value', String(value));
   }
 
   // Reset the value
   reset() {
     this.valueEl.value = "0";
+    localStorage.setItem('counter-value', "0");
   }
 
 
   attributeChangedCallback(name, oldValue, newValue) {
-    if (name === 'show') {
+    if (name === 'show' && newValue !== null) {
       this.show();
     }
   }
 
   hide() {
-    this.container.classList.add("hidden");
+    if (this.container) {
+      this.container.classList.add("hidden");
+    }
+    this.removeAttribute('show');
+    localStorage.setItem('counter-visible', 'false');
   }
 
   show() {
-    this.container.classList.remove("hidden");
+    if (this.container) {
+      this.container.classList.remove("hidden");
+    }
+    localStorage.setItem('counter-visible', 'true');
   }
 }
 

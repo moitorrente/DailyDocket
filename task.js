@@ -257,21 +257,18 @@ class TaskList extends HTMLElement {
 </div>`;
     shadowRoot.innerHTML = template;
 
-    // const task = shadowRoot.querySelector('.task');
-    // task.addEventListener('click', (e) => {
-    //   e.stopPropagation();
-    //   if (!e.target.matches('#myCheckbox')) {
-    //     const event = new CustomEvent('modal-message', {
-    //       detail: {
-    //         id: this.taskId,
-    //         title: this.taskTitle,
-    //         status: this.statusContainer ? this.statusContainer : '',
-    //         date: this.taskDate
-    //       }
-    //     });
-    //     document.dispatchEvent(event);
-    //   }
-    // })
+    const task = shadowRoot.querySelector('.task');
+    task.addEventListener('click', (e) => {
+      const path = e.composedPath();
+      const isInteractive = path.some(el =>
+        el instanceof HTMLElement &&
+        (el.id === 'myCheckbox' || el.getAttribute('for') === 'myCheckbox' || el.tagName === 'A' || el.tagName === 'POPUP-INFO')
+      );
+      if (isInteractive) return;
+      const taskData = getTask(this.taskId);
+      if (!taskData) return;
+      document.dispatchEvent(new CustomEvent('detail-message', { detail: taskData }));
+    });
 
     const checkbox = shadowRoot.querySelector("input[type='checkbox']");
 

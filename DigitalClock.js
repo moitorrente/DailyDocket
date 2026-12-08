@@ -94,8 +94,10 @@ class DigitalClock extends HTMLElement {
         this.container = this.shadowRoot.querySelector(".display");
         this.close = this.shadowRoot.querySelector(".close");
         this.close.addEventListener('click', () => {
+            localStorage.setItem('clock-visible', 'false');
             this.remove();
         });
+        localStorage.setItem('clock-visible', 'true');
         this.updateClock();
         this.intervalID = setInterval(() => {
             this.updateClock();

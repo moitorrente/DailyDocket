@@ -6,7 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="shortcut icon" type="image/x-icon" href="icon-512.png">
-    <link rel="manifest" href="/DailyDocket/manifest.json">
+    <link rel="manifest" href="manifest.json">
     <title>DailyDocket</title>
     <link rel="stylesheet" href="style.css">
     <script defer src="task.js"></script>
@@ -99,11 +99,8 @@
     <!-- <task-due-date></task-due-date> -->
     <toast-component text=""></toast-component>
     <script>
-        if (navigator.serviceWorker) {
-            navigator.serviceWorker.register(
-                '/DailyDocket/sw.js',
-                { scope: '/DailyDocket/' }
-            )
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js', { scope: './' });
         }
     </script>
 </body>

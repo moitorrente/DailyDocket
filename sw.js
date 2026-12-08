@@ -1,57 +1,81 @@
-const GHPATH = '/DailyDocket';
 const APP_PREFIX = 'DailyDocket_';
-const VERSION = 'version_001e';
-const RUNTIME = 'runtime';
-
-const URLS = [
-  `${GHPATH}/`
-];
-
+const VERSION = 'version_002';
 const CACHE_NAME = APP_PREFIX + VERSION;
 
-self.addEventListener('fetch', event => {
-  // Skip cross-origin requests, like those for Google Analytics.
-  if (event.request.url.startsWith(self.location.origin)) {
-    event.respondWith(
-      caches.match(event.request).then(cachedResponse => {
-        if (cachedResponse) {
-          return cachedResponse;
-        }
-
-        return caches.open(RUNTIME).then(cache => {
-          return fetch(event.request).then(response => {
-            // Put a copy of the response in the runtime cache.
-            return cache.put(event.request, response.clone()).then(() => {
-              return response;
-            });
-          });
-        });
-      })
-    );
-  }
-});
+const URLS = [
+  './',
+  './index.html',
+  './style.css',
+  './manifest.json',
+  './icon.svg',
+  './icon-512.png',
+  './check.svg',
+  './task.js',
+  './timer.js',
+  './AppHub.js',
+  './OverlayComponent.js',
+  './MyCounter.js',
+  './MovableElement.js',
+  './StickyNote.js',
+  './Calendar.js',
+  './CalendarView.js',
+  './DatePicker.js',
+  './DigitalClock.js',
+  './input-text.js',
+  './date.js',
+  './toast.js',
+  './TaskCounter.js',
+  './AlertComponent.js',
+  './PopUpInfo.js',
+  './TaskDueDate.js',
+  './ContextualMenu.js',
+  './sidebar.js',
+  './TaskDescription.js',
+  './script.js'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(URLS))
-      .then(self.skipWaiting())
+      .then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener('activate', function (e) {
-  e.waitUntil(
-    caches.keys().then(function (keyList) {
-      var cacheWhitelist = keyList.filter(function (key) {
-        return key.indexOf(APP_PREFIX)
-      })
-      cacheWhitelist.push(CACHE_NAME);
-      return Promise.all(keyList.map(function (key, i) {
-        if (cacheWhitelist.indexOf(key) === -1) {
-          console.log('Deleting cache : ' + keyList[i]);
-          return caches.delete(keyList[i])
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keyList => {
+      return Promise.all(
+        keyList.map(key => {
+          if (key !== CACHE_NAME && (key.startsWith(APP_PREFIX) || key === 'runtime')) {
+            return caches.delete(key);
+          }
+        })
+      );
+    }).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  if (!event.request.url.startsWith(self.location.origin)) return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then(response => {
+        if (response && response.ok && response.type === 'basic') {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone));
         }
-      }))
-    })
-  )
-})
+        return response;
+      })
+      .catch(() => {
+        return caches.match(event.request).then(cachedResponse => {
+          if (cachedResponse) return cachedResponse;
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+        });
+      })
+  );
+});
