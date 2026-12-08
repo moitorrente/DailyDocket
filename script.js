@@ -181,7 +181,7 @@ const createTasks = () => {
     const closedFiltered = closedTasks.filter(task => (task.workspace || DEFAULT_WORKSPACE) === workspace);
     closedFiltered.forEach(task => {
         const taskList = document.createElement('task-list');
-        taskList.shadowRoot.querySelector('input').checked = task.completed
+        taskList.shadowRoot.querySelector('input').checked = task.completed;
         taskList.setAttribute('id', task.id);
         taskList.setAttribute('raw', task.raw);
         taskList.setAttribute('text', task.text);
@@ -191,8 +191,25 @@ const createTasks = () => {
         const date = document.createElement('span');
         date.setAttribute('slot', 'date');
         date.innerHTML = task.date;
+        const status = document.createElement('span');
+        status.setAttribute('slot', 'status');
+        status.innerHTML = task.status ?? 'null';
+        const priority = document.createElement('span');
+        priority.setAttribute('slot', 'priority');
+        priority.innerHTML = task.priority ?? 'null';
+        const due = document.createElement('span');
+        due.setAttribute('slot', 'due');
+        due.innerHTML = task.due ?? '';
+        const description = document.createElement('span');
+        description.setAttribute('slot', 'description');
+        description.innerHTML = task.description ?? '';
+
         taskList.appendChild(title);
+        taskList.appendChild(description);
         taskList.appendChild(date);
+        taskList.appendChild(status);
+        taskList.appendChild(priority);
+        taskList.appendChild(due);
         document.querySelector('.closed').prepend(taskList);
     });
 
@@ -273,17 +290,20 @@ const rewriteTasksToLocalStorage = (nextOpenTasks, nextClosedTasks, nextStickyNo
 };
 
 const changeStateTask = (id, state) => {
-    const task = getTask(id)
+    const task = getTask(id);
+    if (!task) return;
     if (task.completed) {
         task.completed = false;
-        task.closed = new Date().toLocaleDateString('es-ES');
-        removeClosedTask(id)
+        task.closed = null;
+        removeClosedTask(id);
         openTasks.push(task);
+        logTaskEvent('TO_OPEN', id);
     } else {
         task.completed = true;
-        task.closed = null;
-        removeOpenTask(id)
+        task.closed = new Date().toLocaleDateString('es-ES');
+        removeOpenTask(id);
         closedTasks.push(task);
+        logTaskEvent('TO_CLOSE', id);
     }
 }
 

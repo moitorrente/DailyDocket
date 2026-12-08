@@ -222,15 +222,28 @@ class AppHub extends HTMLElement {
       });
     });
 
-    this.shadowRoot.addEventListener('click', function (event) {
+    this.handleKeyDown = this.handleKeyDown.bind(this);
+
+    this.shadowRoot.addEventListener('click', (event) => {
       if (!event.target.closest('.modal-content')) {
-        modal.style.display = 'none';
+        this.remove();
       }
     });
   }
 
+  handleKeyDown(event) {
+    if (event.key === 'Escape') {
+      this.remove();
+    }
+  }
+
   connectedCallback() {
+    document.addEventListener('keydown', this.handleKeyDown);
     this.focus();
+  }
+
+  disconnectedCallback() {
+    document.removeEventListener('keydown', this.handleKeyDown);
   }
 }
 // Definir el elemento personalizado

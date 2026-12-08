@@ -224,10 +224,14 @@ class TaskDueDate extends HTMLElement {
     this.taskId;
 
     this.handleKeyDown = this.handleKeyDown.bind(this);
+    this.handleCloseTaskDue = this.handleCloseTaskDue.bind(this);
+    this.handleDueDateMessage = this.handleDueDateMessage.bind(this);
   }
 
   disconnectedCallback() {
     document.removeEventListener('keydown', this.handleKeyDown);
+    document.removeEventListener('close-task-due', this.handleCloseTaskDue);
+    document.removeEventListener('due-date-message', this.handleDueDateMessage);
   }
 
   handleKeyDown(event) {
@@ -237,46 +241,37 @@ class TaskDueDate extends HTMLElement {
     }
   }
 
+  handleCloseTaskDue() {
+    this.remove();
+  }
+
+  handleDueDateMessage(event) {
+    const { id, title } = event.detail;
+    this.taskId = id;
+    this.shadowRoot.querySelector('.modal-title').innerHTML = title;
+    this.show();
+  }
+
   connectedCallback() {
-    let taskId;
     document.addEventListener('keydown', this.handleKeyDown);
+    document.addEventListener('close-task-due', this.handleCloseTaskDue);
+    document.addEventListener('due-date-message', this.handleDueDateMessage);
 
-    document.addEventListener('close-task-due', (event) => {
-      this.hide();
-    })
-
-    document.addEventListener('due-date-message', (event) => {
-      const { id, title, status, date, description, closed, completed } = event.detail;
-
-      taskId = id;
-      this.taskId = id;
-
-      this.shadowRoot.querySelector('.modal-title').innerHTML = title;
-
-      this.show();
-      const _this = this.shadowRoot.querySelector('.modal');
-
-      this.shadowRoot.querySelector('.remove-date').addEventListener('click', () => {
-        updateDue(taskId, null);
-        _this.remove();
-
-      })
-
-      const dateDiv = [...this.shadowRoot.querySelectorAll('.date')];
-      // Agregar el event listener
-      dateDiv.forEach(div => div.addEventListener('click', function () {
-        // Obtener el elemento del input
-        //const dateInput = div.querySelector('input[type="date"]');
-        const dateValue = div.querySelector('.date-value').textContent;
-
-        if (dateValue) {
-          updateDue(taskId, dateValue);
-          _this.remove();
-        }
-      }));
+    this.shadowRoot.querySelector('.remove-date').addEventListener('click', () => {
+      if (this.taskId !== undefined && this.taskId !== null) {
+        updateDue(this.taskId, null);
+      }
+      this.remove();
     });
 
-    const _this = this;
+    const dateDiv = [...this.shadowRoot.querySelectorAll('.date')];
+    dateDiv.forEach(div => div.addEventListener('click', () => {
+      const dateValue = div.querySelector('.date-value').textContent;
+      if (dateValue && this.taskId !== undefined && this.taskId !== null) {
+        updateDue(this.taskId, dateValue);
+        this.remove();
+      }
+    }));
 
     this.shadowRoot.querySelector('#datepicker').addEventListener('click', () => {
       const datePicker = document.createElement('date-picker');
@@ -290,11 +285,9 @@ class TaskDueDate extends HTMLElement {
       document.dispatchEvent(event);
     });
 
-    const modal = this.shadowRoot.querySelector('.modal');
-    this.shadowRoot.addEventListener('click', function (event) {
+    this.shadowRoot.addEventListener('click', (event) => {
       if (!event.target.closest('.modal-content')) {
-        // updateDescription(taskId, description.value);
-        _this.remove();
+        this.remove();
       }
     });
   }

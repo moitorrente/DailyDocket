@@ -183,7 +183,7 @@ class TimerComponent extends HTMLElement {
   }
 
   startTimer() {
-    const pie = document.querySelector('.pie');
+    const pie = this.querySelector('.pie');
     if (this.running) {
       clearInterval(this.intervalId);
     } else {
@@ -191,12 +191,15 @@ class TimerComponent extends HTMLElement {
         if (this.time > 0) {
           this.time--;
           this.timerEl.textContent = secondsToTime(this.time);
-
-
-          pie.style.setProperty('--p', ((this.originalTime - this.time) / this.originalTime * 100));
+          if (pie && this.originalTime > 0) {
+            pie.style.setProperty('--p', ((this.originalTime - this.time) / this.originalTime * 100));
+          }
         } else {
           clearInterval(this.intervalId);
           this.running = false;
+          document.dispatchEvent(new CustomEvent('toast-message', {
+            detail: 'Fin del temporizador'
+          }));
           if ('Notification' in window) {
             // Pedir permiso para mostrar notificaciones
             Notification.requestPermission().then(function (permission) {
@@ -225,13 +228,17 @@ class TimerComponent extends HTMLElement {
 
   attributeChangedCallback(name, oldValue, newValue) {
     if (name === 'time') {
+      const minutes = parseInt(newValue, 10);
+      if (Number.isNaN(minutes) || minutes <= 0) return;
       this.stopTimer();
-      this.time = parseInt(newValue) * 60;
+      this.time = minutes * 60;
+      this.originalTime = this.time;
       this.timerEl.textContent = secondsToTime(this.time);
+      const pie = this.querySelector('.pie');
+      if (pie) pie.style.setProperty('--p', 0);
       this.running = false;
       this.show();
       this.startTimer();
-      this.originalTime = this.time;
     }
   }
 

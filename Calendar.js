@@ -148,7 +148,7 @@ hr {
           </div>
           <hr>
           <div class="days">
-            ${days.map(day => day.date ? `<div data-date="${this.currentYear}-${(this.currentMonth + 1).toString().padStart(2, '0')}-${day.date.toString().padStart(2, '0')}" class="day ${day.isToday ? 'today' : ''}">${day.date}</div>` : '<div class"day"></div>').join('')}
+            ${days.map(day => day.date ? `<div data-date="${this.currentYear}-${(this.currentMonth + 1).toString().padStart(2, '0')}-${day.date.toString().padStart(2, '0')}" class="day ${day.isToday ? 'today' : ''}">${day.date}</div>` : '<div class="day"></div>').join('')}
           </div>
         </div>
       `;
@@ -198,7 +198,8 @@ hr {
       days.push({ date: i, isToday: this.isToday(date) });
     }
 
-    for (let i = 0; i < firstDayOfWeek - 1; i++) {
+    const offset = (firstDayOfWeek + 6) % 7;
+    for (let i = 0; i < offset; i++) {
       days.unshift({});
     }
 

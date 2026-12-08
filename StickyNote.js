@@ -187,7 +187,6 @@ class StickyNote extends HTMLElement {
     const closeButton = shadowRoot.querySelector('.close-btn');
     closeButton.addEventListener('click', () => {
       this.removeSticky();
-      this.remove()
     });
 
     const header = shadowRoot.querySelector('.header');
@@ -229,9 +228,13 @@ class StickyNote extends HTMLElement {
   }
 
   convert() {
-    document.querySelector('input-text').shadowRoot.querySelector('input').value = this.shadowRoot.querySelector('.content').textContent;
+    const mainInput = document.querySelector('input-text')?.shadowRoot?.querySelector('input');
+    if (mainInput) {
+      mainInput.value = this.shadowRoot.querySelector('.content').textContent;
+      mainInput.dispatchEvent(new Event('input'));
+      mainInput.focus();
+    }
     this.removeSticky();
-
   }
 
   onMouseDown(event) {

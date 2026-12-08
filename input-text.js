@@ -722,29 +722,64 @@ class InputText extends HTMLElement {
     }
 
     import() {
-        const input = document.getElementById("json_file_input");
-        input.click();
-        input.addEventListener("change", function () {
-            const file = input.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.readAsText(file);
-                reader.onload = function () {
-                    const tasks = JSON.parse(reader.result);
-                    //TODO validar el fichero
-                    const acc = confirm('Si continuas se borrará las tareas actuales');
-                    if (acc) {
-                        rewriteTasksToLocalStorage(tasks.openTasks, tasks.closedTasks, tasks.stickyNotes, tasks.workspaces);
-                    }
-                };
-                reader.onerror = function () {
-                    const event = new CustomEvent('toast-message', {
-                        detail: 'Error al leer el archivo'
-                    });
-                    document.dispatchEvent(event);
-                };
-            }
-        });
+        const fileInput = document.getElementById("json_file_input");
+        fileInput.value = '';
+        fileInput.onchange = () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.readAsText(file);
+            reader.onload = () => {
+                let data;
+                try {
+                    data = JSON.parse(reader.result);
+                } catch (e) {
+                    document.dispatchEvent(new CustomEvent('toast-message', {
+                        detail: 'El archivo no contiene un JSON válido'
+                    }));
+                    return;
+                }
+
+                if (!data || typeof data !== 'object' || !Array.isArray(data.openTasks) || !Array.isArray(data.closedTasks)) {
+                    document.dispatchEvent(new CustomEvent('toast-message', {
+                        detail: 'Estructura de archivo no válida'
+                    }));
+                    return;
+                }
+
+                const stickyNotes = Array.isArray(data.stickyNotes) ? data.stickyNotes : [];
+                const workspaces = Array.isArray(data.workspaces) ? data.workspaces : null;
+
+                const acc = confirm('Si continuas se borrarán las tareas actuales');
+                if (acc) {
+                    const allTasks = [...data.openTasks, ...data.closedTasks];
+                    const maxTaskId = allTasks.reduce((max, t) => {
+                        const idNum = Number(t.id);
+                        return Number.isFinite(idNum) && idNum >= max ? idNum + 1 : max;
+                    }, 0);
+                    this.taskId = maxTaskId;
+                    localStorage.setItem('maxId', maxTaskId);
+
+                    const maxStickyId = stickyNotes.reduce((max, s) => {
+                        const idNum = Number(s.id);
+                        return Number.isFinite(idNum) && idNum > max ? idNum : max;
+                    }, 0);
+                    localStorage.setItem('sticky-counter', maxStickyId);
+
+                    rewriteTasksToLocalStorage(data.openTasks, data.closedTasks, stickyNotes, workspaces);
+                    document.dispatchEvent(new CustomEvent('toast-message', {
+                        detail: 'Tareas importadas correctamente'
+                    }));
+                }
+            };
+            reader.onerror = () => {
+                document.dispatchEvent(new CustomEvent('toast-message', {
+                    detail: 'Error al leer el archivo'
+                }));
+            };
+        };
+        fileInput.click();
         this.input.value = '';
     }
 

@@ -197,36 +197,38 @@ class DatePicker extends HTMLElement {
     closeButton.addEventListener('click', () => this.remove());
 
     this.handleKeyDown = this.handleKeyDown.bind(this);
+    this.handleDateSelected = this.handleDateSelected.bind(this);
+    this.handleLaunchDatepicker = this.handleLaunchDatepicker.bind(this);
 
   }
 
   disconnectedCallback() {
     document.removeEventListener('keydown', this.handleKeyDown);
+    document.removeEventListener('date-selected', this.handleDateSelected);
+    document.removeEventListener('launch-datepicker', this.handleLaunchDatepicker);
   }
 
   handleKeyDown(event) {
     if (event.key === 'Escape') this.remove();
   }
 
+  handleDateSelected(event) {
+    this.shadowRoot.querySelector('input').value = event.detail;
+    taskEditDue(this.taskid, formatDate(event.detail));
+    const eventClose = new CustomEvent('close-task-due', {});
+    document.dispatchEvent(eventClose);
+    this.remove();
+  }
+
+  handleLaunchDatepicker(event) {
+    this.taskid = event.detail.id;
+    this.shadowRoot.querySelector('.modal').style.display = 'flex';
+  }
+
   connectedCallback() {
     document.addEventListener('keydown', this.handleKeyDown);
-
-    document.addEventListener('date-selected', (event) => {
-      this.shadowRoot.querySelector('input').value = event.detail;
-      taskEditDue(this.taskid, formatDate(event.detail));
-      const eventClose = new CustomEvent('close-task-due', {});
-      document.dispatchEvent(eventClose);
-      this.remove();
-
-    });
-
-    // document.addEventListener('keydown', (event) => {
-    //     if (event.key === 'Escape') {
-    //         // Se ha pulsado la tecla "Escape"
-    //         this.remove();
-    //     }
-    // });
-
+    document.addEventListener('date-selected', this.handleDateSelected);
+    document.addEventListener('launch-datepicker', this.handleLaunchDatepicker);
 
     const datepickerText = this.shadowRoot.querySelector('#date-picker-text');
     const selectButton = this.shadowRoot.querySelector('.select');
@@ -243,21 +245,12 @@ class DatePicker extends HTMLElement {
         const eventClose = new CustomEvent('close-task-due', {});
         document.dispatchEvent(eventClose);
         this.remove();
-
       }
-    })
-
-    document.addEventListener('launch-datepicker', (event) => {
-      this.taskid = event.detail.id;
-      this.shadowRoot.querySelector('.modal').style.display = 'flex';
     });
 
-    const _this = this;
-
-    const modal = this.shadowRoot.querySelector('.modal');
-    this.shadowRoot.addEventListener('click', function (event) {
+    this.shadowRoot.addEventListener('click', (event) => {
       if (!event.target.closest('.modal-content')) {
-        _this.remove();
+        this.remove();
       }
     });
   }

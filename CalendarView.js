@@ -130,30 +130,31 @@ class CalendarView extends HTMLElement {
         closeButton.addEventListener('click', () => this.remove());
 
         this.handleKeyDown = this.handleKeyDown.bind(this);
+        this.handleDateSelected = this.handleDateSelected.bind(this);
 
     }
 
     disconnectedCallback() {
         document.removeEventListener('keydown', this.handleKeyDown);
+        document.removeEventListener('date-selected', this.handleDateSelected);
     }
 
     handleKeyDown(event) {
         if (event.key === 'Escape') this.remove();
     }
 
+    handleDateSelected() {
+        this.remove();
+    }
+
     connectedCallback() {
         this.shadowRoot.querySelector('.modal').style.display = 'flex';
         document.addEventListener('keydown', this.handleKeyDown);
+        document.addEventListener('date-selected', this.handleDateSelected);
 
-        document.addEventListener('date-selected', (event) => {
-            this.remove();
-        });
-
-        const _this = this;
-
-        this.shadowRoot.addEventListener('click', function (event) {
+        this.shadowRoot.addEventListener('click', (event) => {
             if (!event.target.closest('.modal-content')) {
-                _this.remove();
+                this.remove();
             }
         });
     }
