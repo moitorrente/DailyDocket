@@ -20,64 +20,58 @@ class PreferencesModal extends HTMLElement {
   ${MODAL_BASE_CSS}
 
   .modal-content {
-    max-width: 460px;
+    max-width: 440px;
+  }
+
+  .modal-header {
+    padding: 12px 18px;
   }
 
   .modal-body {
-    gap: 18px;
+    padding: 12px 18px 16px 18px;
+    gap: 12px;
   }
 
   .section-title {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--text-muted, #6b7280);
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   .pref-group {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
   }
 
   .pref-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    min-height: 40px;
+    gap: 10px;
+    min-height: 32px;
   }
 
   .pref-row.column {
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
-  }
-
-  .pref-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    gap: 5px;
   }
 
   .pref-label {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 500;
     color: var(--text-primary, #111827);
-  }
-
-  .pref-desc {
-    font-size: 12px;
-    color: var(--text-muted, #6b7280);
   }
 
   .segmented {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-    padding: 4px;
+    gap: 3px;
+    padding: 3px;
     border-radius: var(--radius-md, 10px);
     background-color: var(--surface-subtle, #f3f4f6);
     border: 1px solid var(--border-color, #e5e7eb);
@@ -87,21 +81,25 @@ class PreferencesModal extends HTMLElement {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .segmented.five-cols {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
   .seg-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 6px 10px;
+    min-height: 30px;
+    padding: 4px 6px;
     border: none;
-    border-radius: var(--radius-sm, 8px);
+    border-radius: 7px;
     background: transparent;
     color: var(--text-muted, #6b7280);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     cursor: pointer;
+    white-space: nowrap;
     transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -117,8 +115,8 @@ class PreferencesModal extends HTMLElement {
   .switch {
     position: relative;
     display: inline-block;
-    width: 44px;
-    height: 26px;
+    width: 40px;
+    height: 22px;
     flex-shrink: 0;
   }
 
@@ -140,8 +138,8 @@ class PreferencesModal extends HTMLElement {
   .slider::before {
     position: absolute;
     content: "";
-    height: 20px;
-    width: 20px;
+    height: 16px;
+    width: 16px;
     left: 3px;
     bottom: 3px;
     background-color: #ffffff;
@@ -151,7 +149,7 @@ class PreferencesModal extends HTMLElement {
   }
 
   .switch input:checked + .slider {
-    background-color: var(--accent, #2563eb);
+    background-color: var(--text-primary, #111827);
   }
 
   .switch input:checked + .slider::before {
@@ -167,17 +165,16 @@ class PreferencesModal extends HTMLElement {
   .action-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 6px;
   }
 
   .action-btn {
-    display: flex;
-    flex-direction: column;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 60px;
-    padding: 10px 8px;
+    min-height: 38px;
+    padding: 6px 8px;
     border-radius: var(--radius-md, 10px);
     border: 1px solid var(--border-color, #e5e7eb);
     background-color: var(--surface-subtle, #f3f4f6);
@@ -194,26 +191,6 @@ class PreferencesModal extends HTMLElement {
   .action-btn:hover {
     background-color: var(--surface-hover, #e5e7eb);
     color: var(--text-primary, #111827);
-  }
-
-  .pref-select {
-    appearance: none;
-    -webkit-appearance: none;
-    background-color: var(--surface-subtle, #f3f4f6);
-    border: 1px solid var(--border-color, #e5e7eb);
-    color: var(--text-primary, #111827);
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 500;
-    padding: 7px 10px;
-    border-radius: var(--radius-md, 10px);
-    outline: none;
-    cursor: pointer;
-    width: 100%;
-  }
-
-  .pref-select:focus {
-    border-color: var(--accent, #2563eb);
   }
 
   .version-badge {
@@ -233,11 +210,21 @@ class PreferencesModal extends HTMLElement {
       background-color: var(--surface-hover, #374151);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
+    .switch input:checked + .slider {
+      background-color: #10b981;
+    }
   }
 
   @media (max-width: 768px) {
+    .modal-body {
+      padding: 10px 16px 14px 16px;
+      gap: 10px;
+    }
+
     .seg-btn {
-      min-height: 40px;
+      min-height: 32px;
+      font-size: 12px;
+      padding: 4px 4px;
     }
   }
 </style>
@@ -261,10 +248,7 @@ class PreferencesModal extends HTMLElement {
         <div class="section-title">Apariencia</div>
         <div class="pref-group">
           <div class="pref-row column">
-            <div class="pref-info">
-              <span class="pref-label">Tema</span>
-              <span class="pref-desc">Elige modo claro, oscuro o el del sistema</span>
-            </div>
+            <span class="pref-label">Tema</span>
             <div class="segmented" data-pref="theme">
               <button type="button" class="seg-btn ${prefs.theme === 'system' ? 'active' : ''}" data-value="system">Sistema</button>
               <button type="button" class="seg-btn ${prefs.theme === 'light' ? 'active' : ''}" data-value="light">Claro</button>
@@ -273,10 +257,7 @@ class PreferencesModal extends HTMLElement {
           </div>
 
           <div class="pref-row column">
-            <div class="pref-info">
-              <span class="pref-label">Tamaño de texto</span>
-              <span class="pref-desc">Ajusta la legibilidad de las tareas</span>
-            </div>
+            <span class="pref-label">Tamaño de texto</span>
             <div class="segmented two-cols" data-pref="fontSize">
               <button type="button" class="seg-btn ${prefs.fontSize === 'normal' ? 'active' : ''}" data-value="normal">Normal</button>
               <button type="button" class="seg-btn ${prefs.fontSize === 'large' ? 'active' : ''}" data-value="large">Grande</button>
@@ -291,10 +272,7 @@ class PreferencesModal extends HTMLElement {
         <div class="section-title">Comportamiento</div>
         <div class="pref-group">
           <div class="pref-row column">
-            <div class="pref-info">
-              <span class="pref-label">Orden de tareas</span>
-              <span class="pref-desc">Ordena las tareas abiertas automáticamente</span>
-            </div>
+            <span class="pref-label">Orden de tareas</span>
             <div class="segmented" data-pref="sortBy">
               <button type="button" class="seg-btn ${sortBy === 'manual' ? 'active' : ''}" data-value="manual">Manual</button>
               <button type="button" class="seg-btn ${sortBy === 'priority' ? 'active' : ''}" data-value="priority">Prioridad</button>
@@ -303,24 +281,18 @@ class PreferencesModal extends HTMLElement {
           </div>
 
           <div class="pref-row column">
-            <div class="pref-info">
-              <span class="pref-label">Gesto al tirar hacia abajo</span>
-              <span class="pref-desc">Acción rápida al estirar desde el tope superior en móvil</span>
+            <span class="pref-label">Gesto al tirar hacia abajo</span>
+            <div class="segmented five-cols" data-pref="pullAction">
+              <button type="button" class="seg-btn ${pullAction === 'filter' ? 'active' : ''}" data-value="filter">Buscar</button>
+              <button type="button" class="seg-btn ${pullAction === 'today' ? 'active' : ''}" data-value="today">Hoy</button>
+              <button type="button" class="seg-btn ${pullAction === 'pad' ? 'active' : ''}" data-value="pad">Bloc</button>
+              <button type="button" class="seg-btn ${pullAction === 'new' ? 'active' : ''}" data-value="new">Nueva</button>
+              <button type="button" class="seg-btn ${pullAction === 'off' ? 'active' : ''}" data-value="off">Off</button>
             </div>
-            <select id="pref-pull-action" class="pref-select" aria-label="Gesto al tirar hacia abajo">
-              <option value="filter" ${pullAction === 'filter' ? 'selected' : ''}>Buscar y filtrar</option>
-              <option value="today" ${pullAction === 'today' ? 'selected' : ''}>Filtrar tareas de hoy</option>
-              <option value="pad" ${pullAction === 'pad' ? 'selected' : ''}>Abrir Bloc de notas</option>
-              <option value="new" ${pullAction === 'new' ? 'selected' : ''}>Escribir nueva tarea</option>
-              <option value="off" ${pullAction === 'off' ? 'selected' : ''}>Desactivado</option>
-            </select>
           </div>
 
           <div class="pref-row">
-            <div class="pref-info">
-              <span class="pref-label">Sonido de aviso</span>
-              <span class="pref-desc">Tono suave al finalizar el temporizador</span>
-            </div>
+            <span class="pref-label">Sonido de aviso</span>
             <label class="switch">
               <input type="checkbox" id="pref-sound" ${soundEnabled ? 'checked' : ''}>
               <span class="slider"></span>
@@ -328,10 +300,7 @@ class PreferencesModal extends HTMLElement {
           </div>
 
           <div class="pref-row">
-            <div class="pref-info">
-              <span class="pref-label">Vibración háptica</span>
-              <span class="pref-desc">Feedback táctil al completar tareas o temporizador</span>
-            </div>
+            <span class="pref-label">Vibración háptica</span>
             <label class="switch">
               <input type="checkbox" id="pref-haptics" ${prefs.haptics ? 'checked' : ''}>
               <span class="slider"></span>
@@ -339,10 +308,7 @@ class PreferencesModal extends HTMLElement {
           </div>
 
           <div class="pref-row">
-            <div class="pref-info">
-              <span class="pref-label">Mostrar tareas cerradas al abrir</span>
-              <span class="pref-desc">Despliega automáticamente la lista de completadas</span>
-            </div>
+            <span class="pref-label">Mostrar cerradas al abrir</span>
             <label class="switch">
               <input type="checkbox" id="pref-closed-open" ${prefs.closedOpen ? 'checked' : ''}>
               <span class="slider"></span>
@@ -357,19 +323,19 @@ class PreferencesModal extends HTMLElement {
         <div class="section-title">Datos y PWA</div>
         <div class="action-grid">
           <button type="button" class="action-btn" data-action="export">
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4.75 14.75V16.25C4.75 17.9069 6.09315 19.25 7.75 19.25H16.25C17.9069 19.25 19.25 17.9069 19.25 16.25V14.75M12 14.25V4.75M8.75 10.75L12 14.25L15.25 10.75"></path>
             </svg>
             Exportar
           </button>
           <button type="button" class="action-btn" data-action="import">
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4.75 14.75V16.25C4.75 17.9069 6.09315 19.25 7.75 19.25H16.25C17.9069 19.25 19.25 17.9069 19.25 16.25V14.75M12 14.25V5M8.75 8.25L12 4.75L15.25 8.25"></path>
             </svg>
             Importar
           </button>
           <button type="button" class="action-btn" data-action="update">
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
             </svg>
             Actualizar
@@ -394,11 +360,6 @@ class PreferencesModal extends HTMLElement {
           window.vibrateFeedback?.(8);
         });
       });
-    });
-
-    shadowRoot.querySelector('#pref-pull-action').addEventListener('change', (e) => {
-      window.DailyDocketPrefs?.set({ pullAction: e.target.value });
-      window.vibrateFeedback?.(8);
     });
 
     shadowRoot.querySelector('#pref-sound').addEventListener('change', (e) => {
