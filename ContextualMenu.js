@@ -424,23 +424,24 @@ class ContextualMenu extends HTMLElement {
   </div>
 
   <div class="quick-grid">
-    <button data-action="edit" class="menu-button quick-tile">
+    <button data-action="detail" class="menu-button quick-tile">
       <svg width="16" height="16" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M11.8536 1.14645C11.6583 0.951184 11.3417 0.951184 11.1465 1.14645L3.71455 8.57836C3.62459 8.66832 3.55263 8.77461 3.50251 8.89155L2.04044 12.303C1.9599 12.491 2.00189 12.709 2.14646 12.8536C2.29103 12.9981 2.50905 13.0401 2.69697 12.9596L6.10847 11.4975C6.2254 11.4474 6.3317 11.3754 6.42166 11.2855L13.8536 3.85355C14.0488 3.65829 14.0488 3.34171 13.8536 3.14645L11.8536 1.14645ZM4.42166 9.28547L11.5 2.20711L12.7929 3.5L5.71455 10.5784L4.21924 11.2192L3.78081 10.7808L4.42166 9.28547Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
       </svg>
       <span>Editar</span>
+    </button>
+    <button data-action="due-today" class="menu-button quick-tile">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+      <span>Hoy</span>
     </button>
     <button data-action="due-date" class="menu-button quick-tile">
       <svg width="16" height="16" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M4.5 1C4.77614 1 5 1.22386 5 1.5V2H10V1.5C10 1.22386 10.2239 1 10.5 1C10.7761 1 11 1.22386 11 1.5V2H12.5C13.3284 2 14 2.67157 14 3.5V12.5C14 13.3284 13.3284 14 12.5 14H2.5C1.67157 14 1 13.3284 1 12.5V3.5C1 2.67157 1.67157 2 2.5 2H4V1.5C4 1.22386 4.22386 1 4.5 1ZM10 3V3.5C10 3.77614 10.2239 4 10.5 4C10.7761 4 11 3.77614 11 3.5V3H12.5C12.7761 3 13 3.22386 13 3.5V5H2V3.5C2 3.22386 2.22386 3 2.5 3H4V3.5C4 3.77614 4.22386 4 4.5 4C4.77614 4 5 3.77614 5 3.5V3H10ZM2 6V12.5C2 12.7761 2.22386 13 2.5 13H12.5C12.7761 13 13 12.7761 13 12.5V6H2Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
       </svg>
       <span>Fecha</span>
-    </button>
-    <button data-action="detail" class="menu-button quick-tile">
-      <svg width="16" height="16" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M4.2 1H10.8C12.2 1 13 1.8 13 3.2V11.8C13 13.2 12.2 14 10.8 14H4.2C2.8 14 2 13.2 2 11.8V3.2C2 1.8 2.8 1 4.2 1ZM3 3.2V11.8C3 12.6 3.4 13 4.2 13H10.8C11.6 13 12 12.6 12 11.8V3.2C12 2.4 11.6 2 10.8 2H4.2C3.4 2 3 2.4 3 3.2ZM5 10C4.72386 10 4.5 10.2239 4.5 10.5C4.5 10.7761 4.72386 11 5 11H8C8.27614 11 8.5 10.7761 8.5 10.5C8.5 10.2239 8.27614 10 8 10H5ZM4.5 7.5C4.5 7.22386 4.72386 7 5 7H10C10.2761 7 10.5 7.22386 10.5 7.5C10.5 7.77614 10.2761 8 10 8H5C4.72386 8 4.5 7.77614 4.5 7.5ZM5 4C4.72386 4 4.5 4.22386 4.5 4.5C4.5 4.77614 4.72386 5 5 5H10C10.2761 5 10.5 4.77614 10.5 4.5C10.5 4.22386 10.2761 4 10 4H5Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
-      </svg>
-      <span>Detalle</span>
     </button>
     <button data-action="focus" class="menu-button quick-tile">
       <svg width="16" height="16" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -626,9 +627,9 @@ class ContextualMenu extends HTMLElement {
       const priority = item.dataset.priority;
       const workspace = item.dataset.workspace;
       this.hideMenu();
-      if (action === 'edit') this.editTask();
       if (action === 'delete') this.deleteTask();
       if (action === 'detail') this.detailTask();
+      if (action === 'due-today') this.dueTodayTask();
       if (action === 'due-date') this.dueDateTask();
       if (action === 'copy') this.copyTask();
       if (action === 'focus') this.focusTask();
@@ -813,6 +814,12 @@ class ContextualMenu extends HTMLElement {
 
     });
     document.dispatchEvent(event);
+  }
+
+  dueTodayTask() {
+    const id = Number(this.lastTaskClicked.id);
+    taskEditDue(id, formatDate(new Date()));
+    showToast('Fecha asignada a hoy');
   }
 
   dueDateTask() {
