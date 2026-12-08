@@ -350,6 +350,8 @@ class InputText extends HTMLElement {
         this.menu = shadow.querySelector('#menu');
 
         const googleIcon = `<svg width="20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 48 48"><defs><path id="a" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></defs><clipPath id="b"><use xlink:href="#a" overflow="visible"/></clipPath><path clip-path="url(#b)" fill="#FBBC05" d="M0 37V11l17 13z"/><path clip-path="url(#b)" fill="#EA4335" d="M0 11l17 13 7-6.1L48 14V0H0z"/><path clip-path="url(#b)" fill="#34A853" d="M0 37l30-23 7.9 1L48 0v48H0z"/><path clip-path="url(#b)" fill="#4285F4" d="M48 48L17 24l-4-3 35-10z"/></svg>`;
+        const waIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`;
+        const mapsIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
 
         this.apps = [
             { command: '/calendar', label: 'Calendario', description: 'Muestra el calendario', category: 'Herramientas', action: () => this.calendar(), quick: 'C' },
@@ -366,6 +368,8 @@ class InputText extends HTMLElement {
             { command: '/hub', label: 'Comandos y hub', description: 'Lanza el hub de apps', category: 'Herramientas', action: () => this.hub(), quick: 'H' },
             { command: '/settings', label: 'Preferencias', description: 'Abre las preferencias', category: 'Herramientas', action: () => this.preferences() },
             { command: '/search', label: 'Buscar', description: 'Busca en Google', category: 'Texto y búsqueda', action: (text) => this.search(text), composable: true, icon: googleIcon },
+            { command: '/wa', label: 'WhatsApp', description: 'Abre chat sin guardar contacto', category: 'Texto y búsqueda', action: (text) => this.whatsapp(text), composable: true, icon: waIcon },
+            { command: '/maps', label: 'Google Maps', description: 'Busca un lugar en Maps', category: 'Texto y búsqueda', action: (text) => this.maps(text), composable: true, icon: mapsIcon },
             { command: '/upper', label: 'MAYÚSCULAS', description: 'Texto a MAYÚSCULAS', category: 'Texto y búsqueda', action: (text) => this.toUpper(text), composable: true, overlay: true },
             { command: '/lower', label: 'minúsculas', description: 'Texto a minúsculas', category: 'Texto y búsqueda', action: (text) => this.toLower(text), composable: true, overlay: true },
             { command: '/title', label: 'Title Case', description: 'Texto a Title Case', category: 'Texto y búsqueda', action: (text) => this.toTitleCase(text), composable: true, overlay: true },
@@ -948,7 +952,33 @@ class InputText extends HTMLElement {
 
     search(text) {
         if (!text) return;
-        window.open(`https://www.google.com/search?q=${encodeURIComponent(text)}`, '_blank');
+        window.open(`https://www.google.com/search?q=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        this.setState('initial');
+    }
+
+    whatsapp(input) {
+        if (!input) return;
+        const trimmed = input.trim();
+        const match = trimmed.match(/^(\+?[\d\s\-().]{6,})(?:\s+([\s\S]+))?$/);
+        const rawPhone = match ? match[1] : trimmed;
+        const message = match && match[2] ? match[2].trim() : '';
+        let digits = rawPhone.replace(/\D/g, '');
+        if (digits.startsWith('00')) digits = digits.slice(2);
+        if (digits.length === 9) digits = `34${digits}`;
+        if (digits.length < 7) {
+            showToast('Introduce un número de teléfono válido');
+            return;
+        }
+        const url = message
+            ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}`
+            : `https://wa.me/${digits}`;
+        window.open(url, '_blank', 'noopener');
+        this.setState('initial');
+    }
+
+    maps(query) {
+        if (!query) return;
+        window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query.trim())}`, '_blank', 'noopener');
         this.setState('initial');
     }
 
