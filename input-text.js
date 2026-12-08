@@ -47,7 +47,8 @@ class InputText extends HTMLElement {
     color: white;
   }
 
-  .submit-btn {
+  .submit-btn,
+  .cmd-trigger-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -68,34 +69,110 @@ class InputText extends HTMLElement {
     transition: background-color 0.15s ease, color 0.15s ease;
   }
 
+  .cmd-trigger-btn {
+    font-size: 18px;
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
   .submit-btn:hover,
-  .submit-btn:active {
+  .submit-btn:active,
+  .cmd-trigger-btn:hover,
+  .cmd-trigger-btn:active {
     background-color: #d1d5db;
     color: #111827;
+  }
+
+  .menu-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 998;
+  }
+
+  .menu-backdrop.open {
+    display: block;
   }
 
   .menu {
     display: none;
     font-size: 13px;
-    color: #6b7280;
+    color: #4b5563;
     padding: 6px;
     width: 100%;
     margin-top: 5px;
-    max-height: 40vh;
+    max-height: 45vh;
     overflow: auto;
     background-color: #f3f4f6;
-    border-radius: 5px;
+    border-radius: 8px;
     z-index: 999;
+  }
+
+  .menu-header {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px 10px 6px;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 8px;
+  }
+
+  .menu-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111827;
+  }
+
+  .menu-close-btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #6b7280;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .sheet-handle {
+    display: none;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: #d1d5db;
+    margin: 4px auto 10px auto;
+  }
+
+  .cmd-category {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+    padding: 8px 10px 4px 10px;
+  }
+
+  .cmd-category:first-of-type {
+    padding-top: 4px;
   }
 
   .cmd-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 12px;
-    border-radius: 5px;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: 6px;
     font-size: 13px;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .cmd-item.active {
@@ -103,16 +180,20 @@ class InputText extends HTMLElement {
   }
 
   .cmd-name {
-    width: 86px;
-    font-weight: 500;
+    min-width: 86px;
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #1f2937;
+    flex-shrink: 0;
   }
 
   .cmd-desc {
-    color: #9ca3af;
-    font-size: 10px;
+    color: #6b7280;
+    font-size: 11px;
     display: flex;
     align-items: center;
     gap: 10px;
+    text-align: right;
   }
 
   .hotkeys {
@@ -138,23 +219,128 @@ class InputText extends HTMLElement {
   ::-webkit-scrollbar-track { background-color: transparent; }
   ::-webkit-scrollbar-thumb { background-color: #d1d5db; border-radius: 20px; }
 
+  @media (max-width: 768px) {
+    .menu.sheet-mode {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: auto;
+      margin: 0;
+      width: 100%;
+      max-height: 82dvh;
+      border-radius: 20px 20px 0 0;
+      padding: 10px 14px calc(18px + env(safe-area-inset-bottom)) 14px;
+      background-color: #ffffff;
+      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.2);
+      z-index: 9999;
+      animation: cmd-sheet-in 0.2s ease-out;
+    }
+
+    @keyframes cmd-sheet-in {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .menu.sheet-mode .sheet-handle {
+      display: block;
+    }
+
+    .menu.sheet-mode .menu-header {
+      display: flex;
+    }
+
+    .menu.sheet-mode .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .menu.sheet-mode .cmd-item {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 4px;
+      min-height: 58px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background-color: #f3f4f6;
+    }
+
+    .menu.sheet-mode .cmd-name {
+      min-width: 0;
+      font-size: 14px;
+    }
+
+    .menu.sheet-mode .cmd-desc {
+      font-size: 12px;
+      text-align: left;
+      line-height: 1.3;
+    }
+
+    .menu:not(.sheet-mode) .cmd-item {
+      min-height: 44px;
+      padding: 10px 12px;
+    }
+
+    .menu:not(.sheet-mode) .cmd-desc {
+      font-size: 12px;
+    }
+  }
+
   @media (prefers-color-scheme: dark) {
     .command-badge,
     .task-input,
     .submit-btn,
+    .cmd-trigger-btn,
     .menu {
       background-color: #374151;
       color: #f9fafb;
     }
 
     .submit-btn:hover,
-    .submit-btn:active {
+    .submit-btn:active,
+    .cmd-trigger-btn:hover,
+    .cmd-trigger-btn:active {
       background-color: #4b5563;
       color: #ffffff;
     }
 
+    .menu.sheet-mode {
+      background-color: #111827;
+      border-top: 1px solid #374151;
+    }
+
+    .menu-header {
+      border-bottom-color: #1f2937;
+    }
+
+    .menu-title,
+    .cmd-name {
+      color: #f9fafb;
+    }
+
+    .cmd-desc,
+    .menu-close-btn {
+      color: #9ca3af;
+    }
+
+    .sheet-handle {
+      background-color: #4b5563;
+    }
+
     .cmd-item.active {
       background-color: #4b5563;
+    }
+
+    .menu.sheet-mode .cmd-item {
+      background-color: #1f2937;
+    }
+
+    .menu.sheet-mode .cmd-item.active,
+    .menu.sheet-mode .cmd-item:active {
+      background-color: #374151;
     }
 
     ::-webkit-scrollbar { width: 2px; }
@@ -167,41 +353,45 @@ class InputText extends HTMLElement {
 </style>
 <div class="wrapper">
   <div class="main-row">
+    <button type="button" class="cmd-trigger-btn" aria-label="Ver todos los comandos" title="Ver comandos (/)">/</button>
     <div class="command-badge"></div>
     <input type="text" class="task-input" enterkeyhint="done" placeholder="Añadir tarea">
     <button type="button" class="submit-btn" aria-label="Añadir tarea" title="Añadir tarea">+</button>
   </div>
+  <div class="menu-backdrop"></div>
   <div id="menu" class="menu"></div>
 </div>`;
 
+        this.cmdTriggerBtn = shadow.querySelector('.cmd-trigger-btn');
         this.commandContainer = shadow.querySelector('.command-badge');
         this.input = shadow.querySelector('.task-input');
         this.submitBtn = shadow.querySelector('.submit-btn');
         this.menu = shadow.querySelector('#menu');
+        this.menuBackdrop = shadow.querySelector('.menu-backdrop');
+        this.isSheetOpen = false;
 
         const googleIcon = `<svg width="20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 48 48"><defs><path id="a" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></defs><clipPath id="b"><use xlink:href="#a" overflow="visible"/></clipPath><path clip-path="url(#b)" fill="#FBBC05" d="M0 37V11l17 13z"/><path clip-path="url(#b)" fill="#EA4335" d="M0 11l17 13 7-6.1L48 14V0H0z"/><path clip-path="url(#b)" fill="#34A853" d="M0 37l30-23 7.9 1L48 0v48H0z"/><path clip-path="url(#b)" fill="#4285F4" d="M48 48L17 24l-4-3 35-10z"/></svg>`;
 
         this.apps = [
-            { command: '/sticky', description: 'Crea una sticky note', action: () => this.sticky(), quick: 'S' },
-            { command: '/hub', description: 'Lanza el hub de aplicaciones', action: () => this.hub(), quick: 'H' },
-            { command: '/timer', description: 'Crea un temporizador', action: (time) => this.timer(time), quick: 'T', composable: true },
-            { command: '/counter', description: 'Crea un contador', action: () => this.counter() },
-            { command: '/calendar', description: 'Muestra el calendario', action: () => this.calendar(), quick: 'C' },
-            { command: '/delete', description: 'Borra todas las tareas', action: () => this.deleteAll() },
-            { command: '/update', description: 'Actualiza la aplicación', action: () => this.update(), quick: 'U' },
-            { command: '/len', description: 'Devuelve la longitud del texto', action: (text) => this.len(text), composable: true, overlay: true },
-            { command: '/export', description: 'Exporta las tareas en json', action: () => this.export(), quick: 'E' },
-            { command: '/import', description: 'Importa las tareas desde json', action: () => this.import() },
-            { command: '/text', description: 'Exporta a txt', action: () => this.exportText() },
-            { command: '/md', description: 'Exporta a md', action: () => this.exportMD() },
-            { command: '/upper', description: 'Convierte texto a mayúsculas', action: (text) => this.toUpper(text), composable: true, overlay: true },
-            { command: '/lower', description: 'Convierte texto a minúsculas', action: (text) => this.toLower(text), composable: true, overlay: true },
-            { command: '/words', description: 'Cuenta las palabras', action: (text) => this.countWords(text), composable: true, overlay: true },
-            { command: '/title', description: 'Convierte texto a title case', action: (text) => this.toTitleCase(text), composable: true, overlay: true },
-            { command: '/clock', description: 'Muestra la hora', action: () => this.clock() },
-            { command: '/search', description: 'Busca en Google', action: (text) => this.search(text), composable: true, icon: googleIcon },
-            { command: '/sidebar', description: 'Muestra workspaces', action: () => this.sidebar(), quick: 'B' },
-            { command: '/settings', description: 'Abre las preferencias', action: () => this.preferences() }
+            { command: '/calendar', description: 'Muestra el calendario', category: 'Herramientas', action: () => this.calendar(), quick: 'C' },
+            { command: '/timer', description: 'Crea un temporizador', category: 'Herramientas', action: (time) => this.timer(time), quick: 'T', composable: true },
+            { command: '/sticky', description: 'Crea una sticky note', category: 'Herramientas', action: () => this.sticky(), quick: 'S' },
+            { command: '/counter', description: 'Crea un contador', category: 'Herramientas', action: () => this.counter() },
+            { command: '/clock', description: 'Muestra la hora', category: 'Herramientas', action: () => this.clock() },
+            { command: '/sidebar', description: 'Muestra workspaces', category: 'Herramientas', action: () => this.sidebar(), quick: 'B' },
+            { command: '/hub', description: 'Lanza el hub de apps', category: 'Herramientas', action: () => this.hub(), quick: 'H' },
+            { command: '/settings', description: 'Abre las preferencias', category: 'Herramientas', action: () => this.preferences() },
+            { command: '/search', description: 'Busca en Google', category: 'Texto y búsqueda', action: (text) => this.search(text), composable: true, icon: googleIcon },
+            { command: '/upper', description: 'Texto a MAYÚSCULAS', category: 'Texto y búsqueda', action: (text) => this.toUpper(text), composable: true, overlay: true },
+            { command: '/lower', description: 'Texto a minúsculas', category: 'Texto y búsqueda', action: (text) => this.toLower(text), composable: true, overlay: true },
+            { command: '/title', description: 'Texto a Title Case', category: 'Texto y búsqueda', action: (text) => this.toTitleCase(text), composable: true, overlay: true },
+            { command: '/words', description: 'Cuenta las palabras', category: 'Texto y búsqueda', action: (text) => this.countWords(text), composable: true, overlay: true },
+            { command: '/len', description: 'Longitud del texto', category: 'Texto y búsqueda', action: (text) => this.len(text), composable: true, overlay: true },
+            { command: '/export', description: 'Exporta copia JSON', category: 'Datos', action: () => this.export(), quick: 'E' },
+            { command: '/import', description: 'Importa copia JSON', category: 'Datos', action: () => this.import() },
+            { command: '/text', description: 'Exporta / comparte TXT', category: 'Datos', action: () => this.exportText() },
+            { command: '/md', description: 'Exporta / comparte MD', category: 'Datos', action: () => this.exportMD() },
+            { command: '/delete', description: 'Borra tareas del workspace', category: 'Datos', action: () => this.deleteAll() }
         ];
 
         // Atajos Alt + tecla en un único listener global
@@ -216,10 +406,22 @@ class InputText extends HTMLElement {
             }
         });
 
+        this.cmdTriggerBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (this.menu.style.display === 'block') {
+                this.closeCommandMenu();
+            } else {
+                const asSheet = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+                this.showCommandList('/', asSheet);
+            }
+        });
+        this.menuBackdrop.addEventListener('click', () => this.closeCommandMenu());
+        this.menu.addEventListener('click', (e) => e.stopPropagation());
+
         this.submitBtn.addEventListener('click', () => this.submitInput());
         this.input.addEventListener('keydown', (e) => this.handleKeyDown(e));
         this.input.addEventListener('input', (e) => this.handleInput(e));
-        window.addEventListener('click', () => { this.menu.style.display = 'none'; });
+        window.addEventListener('click', () => this.closeCommandMenu());
     }
 
     connectedCallback() {
@@ -343,7 +545,7 @@ class InputText extends HTMLElement {
             this.selectedCommandIndex = -1;
             this.matchedCommands = [];
             this.input.value = '';
-            this.menu.style.display = 'none';
+            this.closeCommandMenu();
             this.commandContainer.style.display = 'none';
             if (!window.isCoarsePointer?.()) this.input.focus();
             return;
@@ -355,7 +557,7 @@ class InputText extends HTMLElement {
             this.selectedCommandIndex = -1;
             this.matchedCommands = [];
             this.input.value = '';
-            this.menu.style.display = 'none';
+            this.closeCommandMenu();
             this.commandContainer.style.display = 'flex';
             this.input.focus();
             return;
@@ -372,7 +574,7 @@ class InputText extends HTMLElement {
         if (state === 'input-text' || state === 'input-calculator') {
             this.selectedCommandIndex = -1;
             this.matchedCommands = [];
-            this.menu.style.display = 'none';
+            this.closeCommandMenu();
             if (state === 'input-text') {
                 document.querySelector('.overlay-container').innerHTML = '';
             }
@@ -448,41 +650,93 @@ class InputText extends HTMLElement {
         });
     }
 
-    showCommandList(text) {
+    closeCommandMenu(fromPopState = false) {
+        const wasSheet = this.isSheetOpen;
+        this.isSheetOpen = false;
+        this.menu.style.display = 'none';
+        this.menu.classList.remove('sheet-mode');
+        this.menuBackdrop.classList.remove('open');
+        if (wasSheet && !fromPopState) {
+            window.DailyDocketHistory?.pop('command-sheet');
+        }
+    }
+
+    showCommandList(text, asSheet = false) {
         const matched = this.apps.filter(option => option.command.startsWith(text));
         this.matchedCommands = matched;
         this.selectedCommandIndex = matched.length > 0 ? 0 : -1;
 
         if (matched.length === 0) {
-            this.menu.style.display = 'none';
+            this.closeCommandMenu();
             return;
         }
 
         const cmdSvg = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"></path></svg>`;
 
         this.menu.innerHTML = '';
-        matched.forEach((option, index) => {
-            const item = document.createElement('div');
-            item.className = 'cmd-item';
-            const hotkeyHtml = option.quick
-                ? `<div class="hotkeys"><span class="hotkey-key">${cmdSvg}</span><span class="hotkey-key">${option.quick}</span></div>`
-                : '';
-            item.innerHTML = `<div class="cmd-name">${option.command}</div><div class="cmd-desc">${option.description}${hotkeyHtml}</div>`;
+        this.menu.classList.toggle('sheet-mode', asSheet);
+        this.menuBackdrop.classList.toggle('open', asSheet);
 
-            item.addEventListener('click', () => {
-                this.activateCommandOption(option);
-                this.menu.style.display = 'none';
-                if (option.composable || !window.isCoarsePointer?.()) this.input.focus();
+        if (asSheet) {
+            const handle = document.createElement('div');
+            handle.className = 'sheet-handle';
+            const header = document.createElement('div');
+            header.className = 'menu-header';
+            header.innerHTML = `<div class="menu-title">Comandos</div><button type="button" class="menu-close-btn" aria-label="Cerrar">${ICONS.close(15)}</button>`;
+            header.querySelector('.menu-close-btn').addEventListener('click', () => this.closeCommandMenu());
+            this.menu.append(handle, header);
+
+            if (!this.isSheetOpen) {
+                this.isSheetOpen = true;
+                window.DailyDocketHistory?.push('command-sheet', () => this.closeCommandMenu(true));
+            }
+        } else if (this.isSheetOpen) {
+            this.isSheetOpen = false;
+            window.DailyDocketHistory?.pop('command-sheet');
+        }
+
+        // Agrupar por categoría cuando se muestran varios comandos
+        const categories = [...new Set(matched.map(o => o.category || 'Otros'))];
+        let flatIndex = 0;
+
+        categories.forEach(cat => {
+            const group = matched.filter(o => (o.category || 'Otros') === cat);
+            if (asSheet || text === '/') {
+                const catHeader = document.createElement('div');
+                catHeader.className = 'cmd-category';
+                catHeader.textContent = cat;
+                this.menu.appendChild(catHeader);
+            }
+
+            const listWrap = document.createElement('div');
+            if (asSheet) listWrap.className = 'cmd-grid';
+
+            group.forEach(option => {
+                const index = flatIndex++;
+                const item = document.createElement('div');
+                item.className = 'cmd-item';
+                const hotkeyHtml = option.quick
+                    ? `<div class="hotkeys"><span class="hotkey-key">${cmdSvg}</span><span class="hotkey-key">${option.quick}</span></div>`
+                    : '';
+                item.innerHTML = `<div class="cmd-name">${option.command}</div><div class="cmd-desc">${option.description}${hotkeyHtml}</div>`;
+
+                item.addEventListener('click', () => {
+                    this.closeCommandMenu();
+                    this.activateCommandOption(option);
+                    if (option.composable || !window.isCoarsePointer?.()) this.input.focus();
+                });
+                item.addEventListener('mouseenter', () => {
+                    this.selectedCommandIndex = index;
+                    this.highlightCommandItem();
+                });
+                listWrap.appendChild(item);
             });
-            item.addEventListener('mouseenter', () => {
-                this.selectedCommandIndex = index;
-                this.highlightCommandItem();
-            });
-            this.menu.appendChild(item);
+
+            this.menu.appendChild(listWrap);
         });
 
         this.menu.style.display = 'block';
-        this.highlightCommandItem();
+        if (!asSheet) this.highlightCommandItem();
     }
 
     createTask(taskId, taskText, taskDate) {

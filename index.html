@@ -135,9 +135,7 @@
                     if (!installing) return;
                     installing.addEventListener('statechange', () => {
                         if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-                            document.dispatchEvent(new CustomEvent('toast-message', {
-                                detail: 'Nueva versión disponible — recarga o usa /update'
-                            }));
+                            showToast('Nueva versión disponible — recarga o actualiza en Preferencias');
                         }
                     });
                 });
