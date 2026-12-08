@@ -8,51 +8,132 @@ class InputText extends HTMLElement {
         this.editing = false;
         this.selectedCommandIndex = -1;
         this.matchedCommands = [];
+        this.draftDue = null;
+        this.draftPriority = null;
+
+        const cmdHubIcon = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"></path></svg>`;
 
         shadow.innerHTML = `<style>
   * { box-sizing: border-box; }
-  .wrapper { width: 100%; font-family: var(--font-family, sans-serif); }
-  .main-row { width: 100%; display: flex; gap: 6px; }
+  :host { display: block; width: 100%; }
+  .wrapper {
+    position: relative;
+    width: 100%;
+    font-family: var(--font-family, sans-serif);
+  }
 
-  .command-badge {
-    min-width: 50px;
+  .composer-card {
+    background-color: var(--surface-card, #ffffff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    overflow: hidden;
+  }
+
+  .wrapper.focused .composer-card {
+    border-color: var(--accent, #2563eb);
+    box-shadow: 0 0 0 3px var(--accent-soft, #eff6ff), var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
+  }
+
+  .edit-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    background-color: var(--accent-soft, #eff6ff);
+    color: var(--accent, #2563eb);
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-subtle, #f1f5f9);
+  }
+
+  .edit-banner.visible {
+    display: flex;
+  }
+
+  .edit-cancel-btn {
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .edit-cancel-btn:hover {
+    background-color: rgba(37, 99, 235, 0.12);
+  }
+
+  .main-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 6px 6px 8px;
+  }
+
+  .mobile-hub-inline {
     display: none;
     align-items: center;
     justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: none;
     background-color: var(--surface-subtle, #f3f4f6);
-    border: 1px solid var(--border-color, #e5e7eb);
-    color: var(--text-secondary, #374151);
-    border-radius: var(--radius-md, 10px);
-    padding: 8px 10px;
-    font-weight: 500;
-    font-size: 15px;
+    color: var(--accent, #2563eb);
+    cursor: pointer;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .mobile-hub-inline:active {
+    transform: scale(0.94);
+    background-color: var(--accent-soft, #eff6ff);
+  }
+
+  .command-badge {
+    min-width: 44px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--accent-soft, #eff6ff);
+    border: 1px solid transparent;
+    color: var(--accent, #2563eb);
+    border-radius: var(--radius-sm, 8px);
+    padding: 6px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 600;
+    font-size: 13px;
     flex-shrink: 0;
   }
 
   .task-input {
-    border: 1px solid var(--border-color, #e5e7eb);
-    background-color: var(--surface-subtle, #f3f4f6);
+    border: none;
+    background-color: transparent;
     color: var(--text-primary, #111827);
-    border-radius: var(--radius-md, 10px);
-    padding: 10px 14px;
+    padding: 6px 6px;
     font-family: inherit;
     font-weight: 400;
-    font-size: 16px;
+    font-size: 15px;
     min-width: 0;
-    min-height: 44px;
+    min-height: 38px;
     flex: 1;
     width: 100%;
     outline: none;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
   }
 
   .task-input::placeholder {
     color: var(--text-muted, #6b7280);
-  }
-
-  .task-input:focus {
-    border-color: var(--accent, #2563eb);
-    background-color: var(--surface-card, #ffffff);
   }
 
   .task-input::selection {
@@ -64,13 +145,12 @@ class InputText extends HTMLElement {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid var(--border-color, #e5e7eb);
-    border-radius: var(--radius-md, 10px);
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 10px;
     background-color: var(--surface-subtle, #f3f4f6);
-    color: var(--text-secondary, #374151);
+    color: var(--text-muted, #6b7280);
     font-size: 20px;
     font-weight: 500;
     line-height: 1;
@@ -78,13 +158,94 @@ class InputText extends HTMLElement {
     flex-shrink: 0;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
   }
 
-  .submit-btn:hover,
-  .submit-btn:active {
+  .submit-btn:hover {
     background-color: var(--surface-hover, #e5e7eb);
     color: var(--text-primary, #111827);
+  }
+
+  .submit-btn.has-text {
+    background-color: var(--accent, #2563eb);
+    color: #ffffff;
+  }
+
+  .submit-btn.has-text:hover {
+    background-color: var(--accent-hover, #1d4ed8);
+    color: #ffffff;
+  }
+
+  .submit-btn:active {
+    transform: scale(0.94);
+  }
+
+  .quick-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 10px 8px 10px;
+    border-top: 1px solid var(--border-subtle, #f1f5f9);
+    flex-wrap: wrap;
+  }
+
+  .quick-bar.visible {
+    display: flex;
+  }
+
+  .quick-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .quick-chip,
+  .quick-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-secondary, #374151);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .quick-chip:hover,
+  .quick-select:hover {
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
+  }
+
+  .quick-chip.active,
+  .quick-select.active {
+    background-color: var(--accent-soft, #eff6ff);
+    border-color: var(--accent, #2563eb);
+    color: var(--accent, #2563eb);
+    font-weight: 600;
+  }
+
+  .quick-select option {
+    background-color: var(--surface-card, #ffffff);
+    color: var(--text-primary, #111827);
+  }
+
+  .quick-hint {
+    font-size: 11px;
+    color: var(--text-muted, #6b7280);
+    margin-left: auto;
+    white-space: nowrap;
   }
 
   .menu {
@@ -98,8 +259,8 @@ class InputText extends HTMLElement {
     overflow: auto;
     background-color: var(--surface-card, #ffffff);
     border: 1px solid var(--border-color, #e5e7eb);
-    border-radius: var(--radius-md, 10px);
-    box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
+    border-radius: 12px;
+    box-shadow: var(--shadow-modal, 0 20px 45px rgba(15, 23, 42, 0.16));
     z-index: 999;
   }
 
@@ -176,6 +337,40 @@ class InputText extends HTMLElement {
   ::-webkit-scrollbar-thumb { background-color: var(--border-color, #d1d5db); border-radius: 20px; }
 
   @media (max-width: 768px) {
+    .wrapper {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 950;
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom)) 10px;
+      background-color: var(--surface-page, #f8fafc);
+      border-top: 1px solid var(--border-subtle, #f1f5f9);
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .mobile-hub-inline {
+      display: inline-flex;
+    }
+
+    .task-input {
+      font-size: 16px;
+    }
+
+    .quick-hint {
+      display: none;
+    }
+
+    .menu {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: calc(100% + 6px);
+      width: auto;
+      margin-top: 0;
+      max-height: 46dvh;
+    }
+
     .menu .cmd-item {
       min-height: 44px;
       padding: 10px 12px;
@@ -191,17 +386,45 @@ class InputText extends HTMLElement {
   }
 </style>
 <div class="wrapper">
-  <div class="main-row">
-    <div class="command-badge"></div>
-    <input type="text" class="task-input" enterkeyhint="done" placeholder="Añadir tarea">
-    <button type="button" class="submit-btn" aria-label="Añadir tarea" title="Añadir tarea">+</button>
+  <div class="composer-card">
+    <div class="edit-banner">
+      <span>Editando tarea</span>
+      <button type="button" class="edit-cancel-btn" aria-label="Cancelar edición">${ICONS.close(13)} Cancelar</button>
+    </div>
+    <div class="main-row">
+      <button type="button" class="mobile-hub-inline" aria-label="Comandos y herramientas" title="Comandos y herramientas (/hub)">${cmdHubIcon}</button>
+      <div class="command-badge"></div>
+      <input type="text" class="task-input" enterkeyhint="done" placeholder="Añadir tarea · / comandos · = calcular">
+      <button type="button" class="submit-btn" aria-label="Añadir tarea" title="Añadir tarea">+</button>
+    </div>
+    <div class="quick-bar">
+      <div class="quick-chips">
+        <button type="button" class="quick-chip" data-due="today">${ICONS.calendar(12)} Hoy</button>
+        <button type="button" class="quick-chip" data-due="tomorrow">${ICONS.calendar(12)} Mañana</button>
+        <select class="quick-select" aria-label="Prioridad">
+          <option value="">Prioridad</option>
+          <option value="blocker">Blocker</option>
+          <option value="high">Alta</option>
+          <option value="medium">Media</option>
+          <option value="low">Baja</option>
+        </select>
+      </div>
+      <span class="quick-hint">@hoy · !alta · #tag</span>
+    </div>
   </div>
   <div id="menu" class="menu"></div>
 </div>`;
 
+        this.wrapperEl = shadow.querySelector('.wrapper');
+        this.editBanner = shadow.querySelector('.edit-banner');
+        this.editCancelBtn = shadow.querySelector('.edit-cancel-btn');
+        this.mobileHubBtn = shadow.querySelector('.mobile-hub-inline');
         this.commandContainer = shadow.querySelector('.command-badge');
         this.input = shadow.querySelector('.task-input');
         this.submitBtn = shadow.querySelector('.submit-btn');
+        this.quickBar = shadow.querySelector('.quick-bar');
+        this.dueChips = shadow.querySelectorAll('.quick-chip[data-due]');
+        this.prioritySelect = shadow.querySelector('.quick-select');
         this.menu = shadow.querySelector('#menu');
 
         const googleIcon = `<svg width="20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 48 48"><defs><path id="a" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></defs><clipPath id="b"><use xlink:href="#a" overflow="visible"/></clipPath><path clip-path="url(#b)" fill="#FBBC05" d="M0 37V11l17 13z"/><path clip-path="url(#b)" fill="#EA4335" d="M0 11l17 13 7-6.1L48 14V0H0z"/><path clip-path="url(#b)" fill="#34A853" d="M0 37l30-23 7.9 1L48 0v48H0z"/><path clip-path="url(#b)" fill="#4285F4" d="M48 48L17 24l-4-3 35-10z"/></svg>`;
@@ -211,6 +434,7 @@ class InputText extends HTMLElement {
             { command: '/timer', label: 'Temporizador', description: 'Crea un temporizador', category: 'Herramientas', action: (time) => this.timer(time), quick: 'T', composable: true },
             { command: '/pomodoro', label: 'Pomodoro', description: 'Ciclo enfoque 25/5 min', category: 'Herramientas', action: () => this.pomodoro() },
             { command: '/zen', label: 'Modo Zen', description: 'Vista sin distracciones', category: 'Herramientas', action: () => this.zen(), quick: 'Z' },
+            { command: '/pad', label: 'Bloc de notas', description: 'Notas rápidas del workspace', category: 'Herramientas', action: () => this.pad(), quick: 'P' },
             { command: '/filter', label: 'Filtrar', description: 'Busca y filtra tareas', category: 'Herramientas', action: () => this.toggleFilter(), quick: 'F' },
             { command: '/stats', label: 'Estadísticas', description: 'Resumen diario y racha', category: 'Herramientas', action: () => this.stats() },
             { command: '/sticky', label: 'Sticky note', description: 'Crea una sticky note', category: 'Herramientas', action: () => this.sticky(), quick: 'S' },
@@ -245,11 +469,97 @@ class InputText extends HTMLElement {
         });
 
         this.menu.addEventListener('click', (e) => e.stopPropagation());
+        this.wrapperEl.addEventListener('click', (e) => e.stopPropagation());
+
+        this.mobileHubBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.hub();
+        });
+
+        this.editCancelBtn.addEventListener('click', () => {
+            this.editing = false;
+            this.setState('initial');
+            showToast('Edición cancelada');
+        });
+
+        this.dueChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                const mode = chip.dataset.due;
+                this.draftDue = this.draftDue === mode ? null : mode;
+                this.syncComposerUI();
+                this.input.focus();
+            });
+        });
+
+        this.prioritySelect.addEventListener('change', () => {
+            this.draftPriority = this.prioritySelect.value || null;
+            this.syncComposerUI();
+            this.input.focus();
+        });
+
+        this.input.addEventListener('focus', () => {
+            this.wrapperEl.classList.add('focused');
+            this.syncComposerUI();
+        });
 
         this.submitBtn.addEventListener('click', () => this.submitInput());
         this.input.addEventListener('keydown', (e) => this.handleKeyDown(e));
         this.input.addEventListener('input', (e) => this.handleInput(e));
-        window.addEventListener('click', () => this.closeCommandMenu());
+        window.addEventListener('click', () => {
+            this.closeCommandMenu();
+            if (!this.input.value.trim() && !this.editing && !this.draftDue && !this.draftPriority) {
+                this.wrapperEl.classList.remove('focused');
+                this.syncComposerUI();
+            }
+        });
+    }
+
+    syncComposerUI() {
+        const hasText = this.input.value.trim().length > 0;
+        this.submitBtn.classList.toggle('has-text', hasText);
+        this.submitBtn.textContent = this.editing ? '✓' : '+';
+        this.editBanner.classList.toggle('visible', Boolean(this.editing));
+
+        const showQuick = !this.editing
+            && (this.state === 'initial' || this.state === 'input-text')
+            && (this.wrapperEl.classList.contains('focused') || hasText || Boolean(this.draftDue) || Boolean(this.draftPriority));
+        this.quickBar.classList.toggle('visible', showQuick);
+
+        this.dueChips.forEach(chip => {
+            chip.classList.toggle('active', this.draftDue === chip.dataset.due);
+        });
+        this.prioritySelect.value = this.draftPriority || '';
+        this.prioritySelect.classList.toggle('active', Boolean(this.draftPriority));
+    }
+
+    parseQuickTaskSyntax(rawText) {
+        let text = rawText;
+        let due = this.draftDue === 'today'
+            ? formatDate(new Date())
+            : this.draftDue === 'tomorrow'
+                ? getDateAfterDays(1)
+                : null;
+        let priority = this.draftPriority || null;
+
+        text = text.replace(/(?:^|\s)@(hoy|mañana|manana|semana)(?=\s|$)/gi, (_, kw) => {
+            const k = kw.toLowerCase();
+            if (k === 'hoy') due = formatDate(new Date());
+            else if (k === 'mañana' || k === 'manana') due = getDateAfterDays(1);
+            else if (k === 'semana') due = getDateAfterDays(7);
+            return ' ';
+        });
+
+        text = text.replace(/(?:^|\s)!(blocker|alta|high|media|medium|baja|low)(?=\s|$)/gi, (_, kw) => {
+            const map = { blocker: 'blocker', alta: 'high', high: 'high', media: 'medium', medium: 'medium', baja: 'low', low: 'low' };
+            priority = map[kw.toLowerCase()] || priority;
+            return ' ';
+        });
+
+        return {
+            cleanRaw: text.replace(/\s{2,}/g, ' ').trim(),
+            due,
+            priority
+        };
     }
 
     connectedCallback() {
@@ -257,6 +567,8 @@ class InputText extends HTMLElement {
             this.editing = event.detail.id;
             this.input.value = event.detail.raw;
             this.setState('input-text');
+            this.wrapperEl.classList.add('focused');
+            this.syncComposerUI();
             this.input.focus();
         });
     }
@@ -372,10 +684,13 @@ class InputText extends HTMLElement {
             this.command = null;
             this.selectedCommandIndex = -1;
             this.matchedCommands = [];
+            this.draftDue = null;
+            this.draftPriority = null;
             this.input.value = '';
             this.closeCommandMenu();
             this.commandContainer.style.display = 'none';
             if (!window.isCoarsePointer?.()) this.input.focus();
+            this.syncComposerUI();
             return;
         }
 
@@ -388,6 +703,7 @@ class InputText extends HTMLElement {
             this.closeCommandMenu();
             this.commandContainer.style.display = 'flex';
             this.input.focus();
+            this.syncComposerUI();
             return;
         }
 
@@ -396,6 +712,7 @@ class InputText extends HTMLElement {
             document.querySelector('.overlay-container').innerHTML = '';
             this.commandContainer.style.display = 'none';
             this.input.focus();
+            this.syncComposerUI();
             return;
         }
 
@@ -406,6 +723,7 @@ class InputText extends HTMLElement {
             if (state === 'input-text') {
                 document.querySelector('.overlay-container').innerHTML = '';
             }
+            this.syncComposerUI();
         }
     }
 
@@ -548,13 +866,17 @@ class InputText extends HTMLElement {
     }
 
     gestionaTask(id, inputText, date) {
-        const htmlToShow = this.transformMDtoHTML(inputText);
-        const onlyText = this.removeMarkdown(inputText);
         if (id) {
+            const htmlToShow = this.transformMDtoHTML(inputText);
+            const onlyText = this.removeMarkdown(inputText);
             editTask(id, htmlToShow, inputText, onlyText, date);
             this.editing = false;
         } else {
-            createOpenTask(htmlToShow, inputText, onlyText, date, this.taskId++);
+            const { cleanRaw, due, priority } = this.parseQuickTaskSyntax(inputText);
+            const finalRaw = cleanRaw || inputText;
+            const htmlToShow = this.transformMDtoHTML(finalRaw);
+            const onlyText = this.removeMarkdown(finalRaw);
+            createOpenTask(htmlToShow, finalRaw, onlyText, date, this.taskId++, { due, priority });
             localStorage.setItem('maxId', this.taskId);
             saveTasksToLocalStorage();
         }
@@ -589,6 +911,10 @@ class InputText extends HTMLElement {
     zen() {
         window.toggleZenMode?.();
         this.input.value = '';
+    }
+
+    pad() {
+        this.openSingleModal('scratchpad-modal');
     }
 
     sticky() {

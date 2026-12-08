@@ -142,6 +142,13 @@ function renameWorkspaceItem(oldName, rawNewName) {
         writeJSON('workspaceMeta', meta);
     }
 
+    const pads = readJSON('dd-scratchpad', {});
+    if (typeof pads[oldName] === 'string') {
+        pads[newName] = pads[oldName];
+        delete pads[oldName];
+        writeJSON('dd-scratchpad', pads);
+    }
+
     const migrate = item => ((item.workspace || DEFAULT_WORKSPACE) === oldName ? { ...item, workspace: newName } : item);
     openTasks = openTasks.map(migrate);
     closedTasks = closedTasks.map(migrate);
@@ -167,6 +174,12 @@ function deleteWorkspaceItem(name) {
     if (meta[name]) {
         delete meta[name];
         writeJSON('workspaceMeta', meta);
+    }
+
+    const pads = readJSON('dd-scratchpad', {});
+    if (Object.prototype.hasOwnProperty.call(pads, name)) {
+        delete pads[name];
+        writeJSON('dd-scratchpad', pads);
     }
 
     const keepOther = item => (item.workspace || DEFAULT_WORKSPACE) !== name;
@@ -411,15 +424,15 @@ function getText(id) {
     return getTask(id)?.text || '';
 }
 
-const createOpenTask = (title, raw, text, date, id) => {
+const createOpenTask = (title, raw, text, date, id, meta = {}) => {
     openTasks.push({
         title, raw, text, date, id,
         completed: false,
         closed: null,
-        status: null,
+        status: meta.status || null,
         description: null,
-        due: null,
-        priority: null,
+        due: meta.due || null,
+        priority: meta.priority || null,
         workspace: getCurrentWorkspace()
     });
     logTaskEvent('CREATE', id);
@@ -593,7 +606,7 @@ window.toggleZenMode = (force) => {
 
 document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !document.body.classList.contains('zen-mode')) return;
-    const hasOpenModal = document.querySelector('app-hub, workspaces-modal, preferences-modal, calendar-view, stats-modal, task-due-date, date-picker')
+    const hasOpenModal = document.querySelector('app-hub, workspaces-modal, preferences-modal, calendar-view, stats-modal, scratchpad-modal, task-due-date, date-picker')
         || document.querySelector('task-description')?.isOpen
         || document.querySelector('contextual-menu')?.isOpen;
     if (hasOpenModal) return;

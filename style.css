@@ -376,6 +376,22 @@ body.zen-mode .container {
 }
 
 @media only screen and (max-width: 768px) {
+    body {
+        padding-bottom: calc(116px + env(safe-area-inset-bottom));
+    }
+
+    .hub-fab {
+        display: none;
+    }
+
+    .overlay-container:not(:empty) {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        z-index: 940;
+    }
+
     .column1 {
         display: none;
     }

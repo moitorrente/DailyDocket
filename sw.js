@@ -1,5 +1,5 @@
 const APP_PREFIX = 'DailyDocket_';
-const VERSION = 'version_021';
+const VERSION = 'version_023';
 const CACHE_NAME = APP_PREFIX + VERSION;
 
 const URLS = [
@@ -36,6 +36,7 @@ const URLS = [
   './TaskDescription.js',
   './StatsModal.js',
   './FilterBar.js',
+  './ScratchpadModal.js',
   './script.js'
 ];
 
