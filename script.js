@@ -942,3 +942,198 @@ if (localStorage.getItem('clock-visible') === 'true') {
         } catch (e) {}
     });
 })();
+
+// Deslizar horizontalmente sobre la cabecera para cambiar de workspace en móvil
+(() => {
+    const header = document.querySelector('header.header');
+    const trigger = document.getElementById('workspace-trigger');
+    if (!header) return;
+
+    let startX = 0;
+    let startY = 0;
+    let axis = null;
+    let lastDx = 0;
+    let justSwiped = false;
+
+    const resetVisual = () => {
+        if (trigger) {
+            trigger.style.transition = 'transform 0.18s ease';
+            trigger.style.transform = '';
+        }
+        axis = null;
+        lastDx = 0;
+    };
+
+    header.addEventListener('click', (e) => {
+        if (justSwiped) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    }, true);
+
+    header.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1 || getWorkspaces().length <= 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        axis = null;
+        lastDx = 0;
+    }, { passive: true });
+
+    header.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1 || getWorkspaces().length <= 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (axis === null) {
+            if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+                axis = 'y';
+                return;
+            }
+            if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                axis = 'x';
+            } else {
+                return;
+            }
+        }
+
+        if (axis !== 'x') return;
+        lastDx = dx;
+        if (trigger) {
+            const clamped = Math.max(-18, Math.min(18, dx * 0.25));
+            trigger.style.transition = 'none';
+            trigger.style.transform = `translateX(${clamped}px)`;
+        }
+    }, { passive: true });
+
+    header.addEventListener('touchend', () => {
+        if (axis !== 'x') {
+            axis = null;
+            return;
+        }
+        const finalDx = lastDx;
+        resetVisual();
+
+        if (Math.abs(finalDx) >= 48) {
+            const list = getWorkspaces();
+            if (list.length > 1) {
+                const idx = list.indexOf(getCurrentWorkspace());
+                const step = finalDx < 0 ? 1 : -1;
+                const nextWs = list[(idx + step + list.length) % list.length];
+                justSwiped = true;
+                setTimeout(() => { justSwiped = false; }, 250);
+                setCurrentWorkspace(nextWs);
+                window.vibrateFeedback?.(10);
+                showToast(`Workspace: ${nextWs}`);
+            }
+        }
+    }, { passive: true });
+
+    header.addEventListener('touchcancel', () => {
+        if (axis === 'x') resetVisual();
+        axis = null;
+    }, { passive: true });
+})();
+
+// Pull-to-filter: tirar hacia abajo en el tope superior para abrir búsqueda/filtros
+(() => {
+    const indicator = document.createElement('div');
+    indicator.className = 'pull-filter-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    indicator.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span class="pull-label">Tirar para buscar</span>`;
+    document.body.appendChild(indicator);
+    const labelEl = indicator.querySelector('.pull-label');
+
+    const THRESHOLD = 58;
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+    let pulling = false;
+    let ready = false;
+
+    const hasBlockingOverlay = () => Boolean(
+        document.querySelector('app-hub, workspaces-modal, preferences-modal, calendar-view, stats-modal, scratchpad-modal, task-due-date, date-picker, .dd-import-dialog, .dd-delete-dialog')
+        || document.querySelector('task-description')?.isOpen
+        || document.querySelector('contextual-menu')?.isOpen
+    );
+
+    const resetIndicator = () => {
+        indicator.style.transition = 'transform 0.2s ease, opacity 0.2s ease, background-color 0.15s ease, color 0.15s ease';
+        indicator.style.opacity = '0';
+        indicator.style.transform = 'translate(-50%, -28px) scale(0.92)';
+        indicator.classList.remove('ready');
+        tracking = false;
+        pulling = false;
+        ready = false;
+    };
+
+    document.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1 || window.scrollY > 2 || hasBlockingOverlay()) return;
+        const filterBar = document.querySelector('filter-bar');
+        if (!filterBar || filterBar.isOpen || filterBar.classList.contains('visible')) return;
+        const path = e.composedPath ? e.composedPath() : [];
+        const ignored = path.some(el => el instanceof HTMLElement && (
+            el.tagName === 'HEADER' || el.tagName === 'INPUT-TEXT' || el.tagName === 'FILTER-BAR'
+        ));
+        if (ignored) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+        pulling = false;
+        ready = false;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+        if (!tracking || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (!pulling) {
+            if (dy < 0 || window.scrollY > 2) {
+                tracking = false;
+                return;
+            }
+            if (Math.abs(dx) > 12 && Math.abs(dx) >= dy) {
+                tracking = false;
+                return;
+            }
+            if (dy > 16 && dy > Math.abs(dx) * 1.4) {
+                pulling = true;
+            } else {
+                return;
+            }
+        }
+
+        const clamped = Math.max(0, Math.min(84, dy * 0.6));
+        const progress = Math.min(1, dy / THRESHOLD);
+        const isReady = dy >= THRESHOLD;
+
+        if (isReady !== ready) {
+            ready = isReady;
+            indicator.classList.toggle('ready', ready);
+            labelEl.textContent = ready ? 'Soltar para buscar' : 'Tirar para buscar';
+            if (ready) window.vibrateFeedback?.(8);
+        }
+
+        indicator.style.transition = 'background-color 0.15s ease, color 0.15s ease';
+        indicator.style.opacity = String(Math.min(1, progress * 1.15));
+        indicator.style.transform = `translate(-50%, ${-20 + clamped * 0.52}px) scale(${0.92 + progress * 0.08})`;
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => {
+        if (!tracking) return;
+        const shouldOpen = pulling && ready;
+        resetIndicator();
+        if (shouldOpen) {
+            const filterBar = document.querySelector('filter-bar');
+            if (filterBar) {
+                filterBar.toggle(true);
+                window.vibrateFeedback?.(10);
+                setTimeout(() => filterBar.searchInput?.focus(), 40);
+            }
+        }
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', () => {
+        if (tracking || pulling) resetIndicator();
+    }, { passive: true });
+})();
