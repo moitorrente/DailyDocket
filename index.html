@@ -46,9 +46,9 @@
         <div class="column column1"></div>
         <div class="column column2">
             <header class="header"
-                style="display: flex; flex: row; justify-content: space-between; margin-top: 1rem; margin-bottom: 1rem;">
+                style="display: flex; flex: row; justify-content: space-between; align-items: center; margin-top: 0.75rem; margin-bottom: 0.75rem;">
                 <div class="header-brand">
-                    <img class="brand-logo" src="icon.svg" width="30" height="30" alt="DailyDocket">
+                    <img class="brand-logo" src="icon.svg" width="28" height="28" alt="DailyDocket">
                     <button id="workspace-trigger" class="workspace-pill" type="button" title="Cambiar workspace (/workspaces · Alt+B)" onclick="window.openWorkspacesModal?.()">
                         <span id="current-workspace-dot" class="workspace-dot"></span>
                         <span id="current-workspace-label" class="workspace-label">Default</span>
@@ -59,7 +59,6 @@
                 </div>
                 <div class="header-actions">
                     <span id="offline-indicator" role="status" aria-live="polite" title="Sin conexión — tus datos se guardan en local">Offline</span>
-                    <alert-component></alert-component>
                     <button class="header-icon-btn" type="button" title="Preferencias (/settings)" aria-label="Preferencias" onclick="window.openPreferencesModal?.()">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="3"></circle>

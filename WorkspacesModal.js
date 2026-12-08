@@ -6,6 +6,9 @@ class WorkspacesModal extends HTMLElement {
     this.filterText = '';
     this.editingWorkspace = null;
     this.colorPickerWorkspace = null;
+    this.confirmDeleteWorkspace = null;
+    this.selectedIndex = -1;
+    this.filteredWorkspaces = [];
 
     shadowRoot.innerHTML = `<style>
   ${MODAL_BASE_CSS}
@@ -67,29 +70,43 @@ class WorkspacesModal extends HTMLElement {
     flex-grow: 1;
   }
 
+  .ws-header-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted, #6b7280);
+    background-color: var(--surface-subtle, #f3f4f6);
+    border: 1px solid var(--border-color, #e5e7eb);
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
   li.ws-item {
-    margin: 4px 0;
-    padding: 9px 12px;
+    margin: 3px 0;
+    padding: 6px 12px;
+    min-height: 44px;
     border-radius: var(--radius-md, 10px);
+    border: 1px solid transparent;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 10px;
     font-size: 14px;
     color: var(--text-secondary, #374151);
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
-  li.ws-item:hover {
+  li.ws-item:hover,
+  li.ws-item.kb-selected {
     background-color: var(--surface-subtle, #f3f4f6);
     color: var(--text-primary, #111827);
   }
 
   li.ws-item.active {
-    background-color: var(--accent-soft, #eff6ff);
-    color: var(--accent, #2563eb);
+    background-color: var(--surface-subtle, #f3f4f6);
+    border-color: var(--border-color, #e5e7eb);
+    color: var(--text-primary, #111827);
     font-weight: 600;
   }
 
@@ -97,8 +114,8 @@ class WorkspacesModal extends HTMLElement {
     background: transparent;
     border: none;
     padding: 0;
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     margin-left: -4px;
     border-radius: 50%;
     display: inline-flex;
@@ -106,22 +123,28 @@ class WorkspacesModal extends HTMLElement {
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
-    transition: background-color 0.15s ease, transform 0.15s ease;
+    transition: background-color 0.15s ease;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
   .ws-dot-btn:hover {
     background-color: var(--surface-hover, #e5e7eb);
-    transform: scale(1.1);
   }
 
   .ws-dot {
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     flex-shrink: 0;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+  }
+
+  .ws-active-check {
+    color: var(--text-muted, #6b7280);
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
   }
 
   li.ws-color-row {
@@ -168,30 +191,84 @@ class WorkspacesModal extends HTMLElement {
     font-size: 14px !important;
   }
 
+  .ws-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
   .ws-count {
     font-size: 11px;
     font-weight: 600;
     color: var(--text-muted, #6b7280);
     background-color: var(--surface-subtle, #f3f4f6);
+    border: 1px solid var(--border-subtle, #e5e7eb);
     padding: 2px 7px;
     border-radius: 999px;
     flex-shrink: 0;
   }
 
-  li.ws-item.active .ws-count {
-    background-color: var(--accent-soft, #eff6ff);
-    color: var(--accent, #2563eb);
-  }
-
-  .ws-actions {
-    display: none;
-    align-items: center;
-    gap: 2px;
+  .ws-due-pill {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--danger, #dc2626);
+    background-color: var(--danger-soft, #fee2e2);
+    padding: 2px 6px;
+    border-radius: 999px;
     flex-shrink: 0;
   }
 
-  li.ws-item:hover .ws-actions {
+  li.ws-item.active .ws-count {
+    background-color: var(--surface-card, #ffffff);
+    color: var(--text-primary, #111827);
+  }
+
+  .ws-actions {
     display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+    min-width: 62px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  li.ws-item:hover .ws-actions,
+  li.ws-item:focus-within .ws-actions,
+  li.ws-item.confirming-delete .ws-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ws-confirm-btn {
+    border: 1px solid var(--border-color, #e5e7eb);
+    background-color: var(--surface-card, #ffffff);
+    color: var(--text-secondary, #374151);
+    border-radius: var(--radius-sm, 8px);
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ws-confirm-btn:hover {
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
+  }
+
+  .ws-confirm-btn.danger {
+    background-color: var(--danger, #dc2626);
+    border-color: var(--danger, #dc2626);
+    color: #ffffff;
+  }
+
+  .ws-confirm-btn.danger:hover {
+    opacity: 0.9;
   }
 
   .ws-action-btn {
@@ -228,7 +305,8 @@ class WorkspacesModal extends HTMLElement {
 
   @media (hover: none), (pointer: coarse) {
     .ws-actions {
-      display: flex;
+      opacity: 1;
+      pointer-events: auto;
     }
   }
 
@@ -282,6 +360,7 @@ class WorkspacesModal extends HTMLElement {
           <path d="M1.5 3C1.22386 3 1 3.22386 1 3.5V11.5C1 11.7761 1.22386 12 1.5 12H13.5C13.7761 12 14 11.7761 14 11.5V3.5C14 3.22386 13.7761 3 13.5 3H1.5ZM2 4H5V11H2V4ZM6 4H13V11H6V4Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
         </svg>
         Workspaces
+        <span class="ws-header-count" id="ws-total-count"></span>
       </div>
       <button class="close-btn" type="button" aria-label="Cerrar" title="Cerrar (Esc)">${ICONS.close(16)}</button>
     </div>
@@ -302,18 +381,41 @@ class WorkspacesModal extends HTMLElement {
     this.input = shadowRoot.querySelector('input');
     this.listContainer = shadowRoot.querySelector('ul');
     this.addBtn = shadowRoot.querySelector('#add');
+    this.totalCountEl = shadowRoot.querySelector('#ws-total-count');
     this.handleKeyDown = this.handleKeyDown.bind(this);
     this.renderList = this.renderList.bind(this);
 
     shadowRoot.querySelector('.close-btn').addEventListener('click', () => this.closeModal());
     this.searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (this.selectedIndex >= 0 && this.filteredWorkspaces[this.selectedIndex]) {
+        setCurrentWorkspace(this.filteredWorkspaces[this.selectedIndex]);
+        window.vibrateFeedback?.(8);
+        this.closeModal();
+        return;
+      }
       this.addWorkspace();
     });
 
     this.input.addEventListener('input', () => {
       this.filterText = this.input.value.trim().toLowerCase();
+      this.selectedIndex = -1;
       this.renderList();
+    });
+
+    this.input.addEventListener('keydown', (e) => {
+      if (this.editingWorkspace) return;
+      if (e.key === 'ArrowDown' && this.filteredWorkspaces.length > 0) {
+        e.preventDefault();
+        this.selectedIndex = (this.selectedIndex + 1) % this.filteredWorkspaces.length;
+        this.updateKeyboardSelection();
+      } else if (e.key === 'ArrowUp' && this.filteredWorkspaces.length > 0) {
+        e.preventDefault();
+        this.selectedIndex = this.selectedIndex <= 0
+          ? this.filteredWorkspaces.length - 1
+          : this.selectedIndex - 1;
+        this.updateKeyboardSelection();
+      }
     });
 
     shadowRoot.addEventListener('click', (event) => {
@@ -349,6 +451,11 @@ class WorkspacesModal extends HTMLElement {
         this.renderList();
         return;
       }
+      if (this.confirmDeleteWorkspace) {
+        this.confirmDeleteWorkspace = null;
+        this.renderList();
+        return;
+      }
       if (this.colorPickerWorkspace) {
         this.colorPickerWorkspace = null;
         this.renderList();
@@ -356,6 +463,14 @@ class WorkspacesModal extends HTMLElement {
       }
       this.closeModal();
     }
+  }
+
+  updateKeyboardSelection() {
+    this.listContainer.querySelectorAll('li.ws-item').forEach((el, idx) => {
+      const isSelected = idx === this.selectedIndex;
+      el.classList.toggle('kb-selected', isSelected);
+      if (isSelected) el.scrollIntoView({ block: 'nearest' });
+    });
   }
 
   closeModal(fromPopState = false) {
@@ -416,9 +531,14 @@ class WorkspacesModal extends HTMLElement {
     const workspaces = getWorkspaces();
     const currentWorkspace = getCurrentWorkspace();
     const allOpen = readJSON('openTasks', []);
+    const todayStr = new Date().toLocaleDateString('es-ES');
     const filtered = this.filterText
       ? workspaces.filter(w => w.toLowerCase().includes(this.filterText))
       : workspaces;
+    this.filteredWorkspaces = filtered;
+    if (this.totalCountEl) {
+      this.totalCountEl.textContent = String(workspaces.length);
+    }
 
     this.listContainer.innerHTML = '';
 
@@ -430,9 +550,10 @@ class WorkspacesModal extends HTMLElement {
       return;
     }
 
-    filtered.forEach(workspace => {
+    filtered.forEach((workspace, idx) => {
+      const isConfirmingDelete = this.confirmDeleteWorkspace === workspace;
       const li = document.createElement('li');
-      li.className = `ws-item${workspace === currentWorkspace ? ' active' : ''}`;
+      li.className = `ws-item${workspace === currentWorkspace ? ' active' : ''}${idx === this.selectedIndex ? ' kb-selected' : ''}${isConfirmingDelete ? ' confirming-delete' : ''}`;
       li.setAttribute('data-workspace', workspace);
 
       const wsColor = typeof getWorkspaceColor === 'function' ? getWorkspaceColor(workspace) : '#2563eb';
@@ -483,46 +604,94 @@ class WorkspacesModal extends HTMLElement {
       nameSpan.textContent = workspace;
       li.appendChild(nameSpan);
 
-      const openCount = allOpen.filter(t => (t.workspace || DEFAULT_WORKSPACE) === workspace).length;
+      if (workspace === currentWorkspace) {
+        const check = document.createElement('span');
+        check.className = 'ws-active-check';
+        check.title = 'Workspace actual';
+        check.innerHTML = `<svg width="14" height="14" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.4669 3.72684C11.7558 3.91574 11.8369 4.30308 11.648 4.59198L7.39799 11.092C7.29783 11.2452 7.13556 11.3467 6.95402 11.3699C6.77247 11.3931 6.58989 11.3355 6.45446 11.2124L3.70446 8.71241C3.44905 8.48022 3.43023 8.08494 3.66242 7.82953C3.89461 7.57412 4.28989 7.55529 4.5453 7.78749L6.75292 9.79441L10.6018 3.90792C10.7907 3.61902 11.178 3.53795 11.4669 3.72684Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>`;
+        li.appendChild(check);
+      }
+
+      const wsTasks = allOpen.filter(t => (t.workspace || DEFAULT_WORKSPACE) === workspace);
+      const openCount = wsTasks.length;
+      const urgentCount = wsTasks.filter(t => t.due && diffDays(todayStr, t.due) <= 0).length;
+
+      const meta = document.createElement('div');
+      meta.className = 'ws-meta';
+      if (urgentCount > 0) {
+        const duePill = document.createElement('span');
+        duePill.className = 'ws-due-pill';
+        duePill.title = `${urgentCount} tarea${urgentCount === 1 ? '' : 's'} para hoy o vencida${urgentCount === 1 ? '' : 's'}`;
+        duePill.textContent = `${urgentCount} hoy`;
+        meta.appendChild(duePill);
+      }
       if (openCount > 0) {
         const countBadge = document.createElement('span');
         countBadge.className = 'ws-count';
         countBadge.textContent = openCount;
-        li.appendChild(countBadge);
+        meta.appendChild(countBadge);
       }
+      if (meta.childElementCount > 0) {
+        li.appendChild(meta);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'ws-actions';
 
       if (workspace !== DEFAULT_WORKSPACE) {
-        const actions = document.createElement('div');
-        actions.className = 'ws-actions';
-
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.className = 'ws-action-btn edit';
-        editBtn.title = 'Renombrar';
-        editBtn.setAttribute('aria-label', `Renombrar ${workspace}`);
-        editBtn.innerHTML = ICONS.edit(14);
-        editBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          this.startRename(workspace);
-        });
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.type = 'button';
-        deleteBtn.className = 'ws-action-btn delete';
-        deleteBtn.title = 'Eliminar';
-        deleteBtn.setAttribute('aria-label', `Eliminar ${workspace}`);
-        deleteBtn.innerHTML = ICONS.trash(14);
-        deleteBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (confirm(`¿Eliminar el workspace "${workspace}" y todas sus tareas?`)) {
+        if (isConfirmingDelete) {
+          const confirmBtn = document.createElement('button');
+          confirmBtn.type = 'button';
+          confirmBtn.className = 'ws-confirm-btn danger';
+          confirmBtn.textContent = 'Borrar';
+          confirmBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.confirmDeleteWorkspace = null;
             const res = deleteWorkspaceItem(workspace);
             if (res.ok) showToast(`Workspace "${workspace}" eliminado`);
-          }
-        });
+          });
 
-        actions.append(editBtn, deleteBtn);
-        li.appendChild(actions);
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'ws-confirm-btn';
+          cancelBtn.textContent = 'No';
+          cancelBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.confirmDeleteWorkspace = null;
+            this.renderList();
+          });
+
+          actions.append(confirmBtn, cancelBtn);
+        } else {
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'ws-action-btn edit';
+          editBtn.title = 'Renombrar';
+          editBtn.setAttribute('aria-label', `Renombrar ${workspace}`);
+          editBtn.innerHTML = ICONS.edit(14);
+          editBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.confirmDeleteWorkspace = null;
+            this.startRename(workspace);
+          });
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'ws-action-btn delete';
+          deleteBtn.title = 'Eliminar';
+          deleteBtn.setAttribute('aria-label', `Eliminar ${workspace}`);
+          deleteBtn.innerHTML = ICONS.trash(14);
+          deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.confirmDeleteWorkspace = workspace;
+            this.colorPickerWorkspace = null;
+            this.renderList();
+          });
+
+          actions.append(editBtn, deleteBtn);
+        }
       }
+      li.appendChild(actions);
 
       li.addEventListener('click', () => {
         setCurrentWorkspace(workspace);

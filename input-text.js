@@ -9,7 +9,10 @@ class InputText extends HTMLElement {
         this.selectedCommandIndex = -1;
         this.matchedCommands = [];
 
-        const cmdHubIcon = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect></svg>`;
+        this.hubIconSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect></svg>`;
+        this.sendArrowSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>`;
+        this.checkIconSvg = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        this.mobileMedia = window.matchMedia('(max-width: 768px)');
 
         shadow.innerHTML = `<style>
   * { box-sizing: border-box; }
@@ -74,34 +77,7 @@ class InputText extends HTMLElement {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 6px 6px 8px;
-  }
-
-  .mobile-hub-inline {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    border: none;
-    background-color: var(--surface-subtle, #f3f4f6);
-    color: var(--text-secondary, #374151);
-    cursor: pointer;
-    flex-shrink: 0;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-  }
-
-  .mobile-hub-inline:hover,
-  .mobile-hub-inline:active {
-    background-color: var(--surface-hover, #e5e7eb);
-    color: var(--text-primary, #111827);
-  }
-
-  .mobile-hub-inline:active {
-    transform: scale(0.94);
+    padding: 6px 6px 6px 10px;
   }
 
   .command-badge {
@@ -294,10 +270,6 @@ class InputText extends HTMLElement {
       box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
     }
 
-    .mobile-hub-inline {
-      display: inline-flex;
-    }
-
     .task-input {
       font-size: 16px;
     }
@@ -333,10 +305,9 @@ class InputText extends HTMLElement {
       <button type="button" class="edit-cancel-btn" aria-label="Cancelar edición">${ICONS.close(13)} Cancelar</button>
     </div>
     <div class="main-row">
-      <button type="button" class="mobile-hub-inline" aria-label="Comandos y herramientas" title="Comandos y herramientas (/hub)">${cmdHubIcon}</button>
       <div class="command-badge"></div>
       <textarea rows="1" class="task-input" name="dd-composer-note" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-autocomplete="none" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="Añadir tarea · / comandos · = calcular"></textarea>
-      <button type="button" class="submit-btn" aria-label="Añadir tarea" title="Añadir tarea">+</button>
+      <button type="button" class="submit-btn" aria-label="Añadir tarea" title="Añadir tarea">${this.sendArrowSvg}</button>
     </div>
   </div>
   <div id="menu" class="menu"></div>
@@ -345,7 +316,6 @@ class InputText extends HTMLElement {
         this.wrapperEl = shadow.querySelector('.wrapper');
         this.editBanner = shadow.querySelector('.edit-banner');
         this.editCancelBtn = shadow.querySelector('.edit-cancel-btn');
-        this.mobileHubBtn = shadow.querySelector('.mobile-hub-inline');
         this.commandContainer = shadow.querySelector('.command-badge');
         this.input = shadow.querySelector('.task-input');
         this.submitBtn = shadow.querySelector('.submit-btn');
@@ -395,11 +365,6 @@ class InputText extends HTMLElement {
         this.menu.addEventListener('click', (e) => e.stopPropagation());
         this.wrapperEl.addEventListener('click', (e) => e.stopPropagation());
 
-        this.mobileHubBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            this.hub();
-        });
-
         this.editCancelBtn.addEventListener('click', () => {
             this.editing = false;
             this.setState('initial');
@@ -411,9 +376,17 @@ class InputText extends HTMLElement {
             this.syncComposerUI();
         });
 
-        this.submitBtn.addEventListener('click', () => this.submitInput());
+        this.submitBtn.addEventListener('click', (e) => {
+            if (this.submitBtn.dataset.mode === 'hub') {
+                e.stopPropagation();
+                this.hub();
+                return;
+            }
+            this.submitInput();
+        });
         this.input.addEventListener('keydown', (e) => this.handleKeyDown(e));
         this.input.addEventListener('input', (e) => this.handleInput(e));
+        this.mobileMedia.addEventListener?.('change', () => this.syncComposerUI());
         window.addEventListener('click', () => {
             this.closeCommandMenu();
             if (!this.input.value.trim() && !this.editing) {
@@ -421,12 +394,30 @@ class InputText extends HTMLElement {
                 this.syncComposerUI();
             }
         });
+
+        this.syncComposerUI();
     }
 
     syncComposerUI() {
         const hasText = this.input.value.trim().length > 0;
-        this.submitBtn.classList.toggle('has-text', hasText);
-        this.submitBtn.textContent = this.editing ? '✓' : '+';
+        const showHub = this.mobileMedia.matches && !hasText && !this.editing && this.state === 'initial';
+        this.submitBtn.dataset.mode = showHub ? 'hub' : 'submit';
+        this.submitBtn.classList.toggle('has-text', !showHub && (hasText || Boolean(this.editing)));
+
+        if (showHub) {
+            this.submitBtn.innerHTML = this.hubIconSvg;
+            this.submitBtn.setAttribute('aria-label', 'Comandos y herramientas');
+            this.submitBtn.title = 'Comandos y herramientas (/hub)';
+        } else if (this.editing) {
+            this.submitBtn.innerHTML = this.checkIconSvg;
+            this.submitBtn.setAttribute('aria-label', 'Guardar cambios');
+            this.submitBtn.title = 'Guardar cambios';
+        } else {
+            this.submitBtn.innerHTML = this.sendArrowSvg;
+            this.submitBtn.setAttribute('aria-label', 'Añadir tarea');
+            this.submitBtn.title = 'Añadir tarea';
+        }
+
         this.editBanner.classList.toggle('visible', Boolean(this.editing));
     }
 
