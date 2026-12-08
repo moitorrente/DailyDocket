@@ -270,6 +270,163 @@ class TaskList extends HTMLElement {
     background-color: rgba(16, 185, 129, 0.1);
   }
 
+  .task-badge--subtasks {
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .task-badge--subtasks:hover {
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
+  }
+
+  .sub-chev {
+    display: inline-flex;
+    transition: transform 0.18s ease;
+    opacity: 0.7;
+  }
+
+  .task-badge--subtasks.expanded .sub-chev {
+    transform: rotate(180deg);
+  }
+
+  .inline-subtasks {
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 8px;
+    margin-left: 2px;
+    padding: 2px 0 2px 12px;
+    border-left: 2px solid var(--border-color, #e5e7eb);
+    background: transparent;
+  }
+
+  .inline-subtasks.open {
+    display: flex;
+  }
+
+  .inline-sub-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 5px 6px;
+    margin-left: -6px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 450;
+    line-height: 1.4;
+    color: var(--text-primary, #111827);
+    cursor: pointer;
+    transition: background-color 0.14s ease, opacity 0.18s ease, color 0.18s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .inline-sub-row:hover {
+    background-color: var(--surface-subtle, #f3f4f6);
+  }
+
+  .inline-sub-row.done {
+    opacity: 0.55;
+    color: var(--text-muted, #6b7280);
+    font-weight: 400;
+  }
+
+  .inline-sub-cb {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 2px 0 0 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.75px solid var(--text-muted, #9ca3af);
+    background-color: transparent;
+    background-size: 10px 10px;
+    background-position: center;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+  }
+
+  .inline-sub-cb:active {
+    transform: scale(0.88);
+  }
+
+  .inline-sub-cb:checked {
+    background-color: #10b981;
+    border-color: #10b981;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  .inline-sub-text {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .inline-sub-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    padding: 2px 0;
+  }
+
+  .inline-sub-input {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    padding: 0 6px;
+    margin-left: -6px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background-color: transparent;
+    color: var(--text-primary, #111827);
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .inline-sub-input::placeholder {
+    color: var(--text-muted, #9ca3af);
+  }
+
+  .inline-sub-input:focus {
+    background-color: var(--surface-card, #ffffff);
+    border-color: var(--border-color, #e5e7eb);
+  }
+
+  .inline-sub-btn {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 7px;
+    background-color: var(--text-primary, #111827);
+    color: var(--surface-card, #ffffff);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .inline-sub-btn.visible {
+    display: inline-flex;
+  }
+
+  .inline-sub-btn:hover { opacity: 0.88; }
+
+  @media (max-width: 768px) {
+    .inline-sub-input { font-size: 15px; height: 34px; }
+    .inline-sub-btn { width: 32px; height: 32px; }
+    .inline-sub-row { padding: 7px 6px; font-size: 13.5px; }
+  }
+
   .task-badge--recurrence {
     font-size: 11px;
     padding: 0 6px;
@@ -335,7 +492,7 @@ class TaskList extends HTMLElement {
     }
   }
 
-  input[type="checkbox"] {
+  #myCheckbox {
     display: none;
   }
 
@@ -392,33 +549,14 @@ class TaskList extends HTMLElement {
   }
 
   input[type="checkbox"]:checked+label::after {
-    background-color: #111827;
-    border-color: #111827;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-color: #10b981;
+    border-color: #10b981;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
   input[type="checkbox"]:checked:hover+label::after {
-    background-color: #374151;
-    border-color: #374151;
-  }
-
-  :host-context(html[data-theme="dark"]) input[type="checkbox"]:checked+label::after {
-    background-color: #e5e7eb;
-    border-color: #e5e7eb;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23111827' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :host-context(html:not([data-theme="light"])) input[type="checkbox"]:checked+label::after {
-      background-color: #e5e7eb;
-      border-color: #e5e7eb;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23111827' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    }
-
-    :host-context(html:not([data-theme="light"])) input[type="checkbox"]:checked:hover+label::after {
-      background-color: #ffffff;
-      border-color: #ffffff;
-    }
+    background-color: #059669;
+    border-color: #059669;
   }
 
   .task-menu-btn {
@@ -526,6 +664,7 @@ class TaskList extends HTMLElement {
         <div name="status" class="task-status"></div>
         <div class="task-badges"></div>
       </div>
+      <div class="inline-subtasks"></div>
     </div>
     <div class="task-date">
       <slot name="date"></slot>
@@ -564,7 +703,7 @@ class TaskList extends HTMLElement {
 
       const isInteractive = path.some(el =>
         el instanceof HTMLElement &&
-        (el.id === 'myCheckbox' || el.getAttribute('for') === 'myCheckbox' || el.tagName === 'A' || el.tagName === 'POPUP-INFO' || el.tagName === 'BUTTON' || el.classList.contains('task-menu-btn'))
+        (el.id === 'myCheckbox' || el.getAttribute('for') === 'myCheckbox' || el.tagName === 'A' || el.tagName === 'POPUP-INFO' || el.tagName === 'BUTTON' || el.tagName === 'INPUT' || el.classList.contains('task-menu-btn') || el.classList.contains('inline-subtasks'))
       );
       if (isInteractive) return;
       const taskData = getTask(this.taskId);
@@ -843,16 +982,132 @@ class TaskList extends HTMLElement {
     const subtasksAttr = this.getAttribute('subtasks');
     const recurrenceAttr = this.getAttribute('recurrence');
 
+    const inlineSubEl = this.shadowRoot.querySelector('.inline-subtasks');
+    inlineSubEl.innerHTML = '';
+    inlineSubEl.classList.remove('open');
+
     if (subtasksAttr) {
+      if (!window.__ddExpandedSubtasks) window.__ddExpandedSubtasks = new Set();
       const [doneStr, totalStr] = subtasksAttr.split('/');
       const done = Number(doneStr) || 0;
       const total = Number(totalStr) || 0;
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
       const isAllDone = total > 0 && done === total;
-      const pill = document.createElement('span');
-      pill.className = `task-badge${isAllDone ? ' task-badge--done' : ''}`;
-      pill.title = `Subtareas completadas: ${subtasksAttr}`;
-      pill.innerHTML = `<span>${subtasksAttr}</span><span class="subtask-track"><span class="subtask-fill" style="width:${pct}%"></span></span>`;
+      const isExpanded = window.__ddExpandedSubtasks.has(this.taskId);
+
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = `task-badge task-badge--subtasks${isAllDone ? ' task-badge--done' : ''}${isExpanded ? ' expanded' : ''}`;
+      pill.title = `Ver subtareas (${subtasksAttr})`;
+      pill.innerHTML = `<span class="sub-count-label">${subtasksAttr}</span><span class="subtask-track"><span class="subtask-fill" style="width:${pct}%"></span></span><span class="sub-chev"><svg width="10" height="10" viewBox="0 0 15 15" fill="none"><path d="M4.18179 6.18181C4.35753 6.00608 4.64245 6.00608 4.81819 6.18181L7.49999 8.86362L10.1818 6.18181C10.3575 6.00608 10.6424 6.00608 10.8182 6.18181C10.9939 6.35755 10.9939 6.64247 10.8182 6.81821L7.81819 9.81821C7.73379 9.9026 7.61934 9.95001 7.49999 9.95001C7.38064 9.95001 7.26618 9.9026 7.18179 9.81821L4.18179 6.81821C4.00605 6.64247 4.00605 6.35755 4.18179 6.18181Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg></span>`;
+
+      const updatePillInPlace = (desc) => {
+        const parsed = typeof parseSubtasks === 'function' ? parseSubtasks(desc || '') : { done: 0, total: 0 };
+        const nextPct = parsed.total > 0 ? Math.round((parsed.done / parsed.total) * 100) : 0;
+        const allDone = parsed.total > 0 && parsed.done === parsed.total;
+        const label = pill.querySelector('.sub-count-label');
+        const fill = pill.querySelector('.subtask-fill');
+        if (label) label.textContent = `${parsed.done}/${parsed.total}`;
+        if (fill) fill.style.width = `${nextPct}%`;
+        pill.classList.toggle('task-badge--done', allDone);
+        pill.title = `Ver subtareas (${parsed.done}/${parsed.total})`;
+        this.setAttribute('subtasks', `${parsed.done}/${parsed.total}`);
+      };
+
+      const renderInlineList = (keepFocus = false) => {
+        inlineSubEl.innerHTML = '';
+        const taskData = typeof getTask === 'function' ? getTask(this.taskId) : null;
+        const parsed = typeof parseSubtasks === 'function' ? parseSubtasks(taskData?.description || this.taskDescription || '') : { items: [] };
+
+        parsed.items.forEach(item => {
+          const row = document.createElement('label');
+          row.className = `inline-sub-row${item.done ? ' done' : ''}`;
+          row.addEventListener('click', (e) => e.stopPropagation());
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'inline-sub-cb';
+          cb.checked = item.done;
+          cb.addEventListener('change', (e) => {
+            e.stopPropagation();
+            const fresh = getTask(this.taskId);
+            if (!fresh) return;
+            const nextDesc = toggleSubtaskLine(fresh.description || '', item.lineIndex);
+            editDescription(this.taskId, nextDesc, true);
+            this.taskDescription = nextDesc;
+            row.classList.toggle('done', cb.checked);
+            updatePillInPlace(nextDesc);
+            window.vibrateFeedback?.(8);
+          });
+          const txt = document.createElement('span');
+          txt.className = 'inline-sub-text';
+          txt.textContent = item.text;
+          row.append(cb, txt);
+          inlineSubEl.appendChild(row);
+        });
+
+        const form = document.createElement('form');
+        form.className = 'inline-sub-form';
+        form.addEventListener('click', (e) => e.stopPropagation());
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'inline-sub-input';
+        input.placeholder = '+ Añadir subtarea...';
+        input.setAttribute('autocomplete', 'off');
+        input.setAttribute('autocorrect', 'off');
+        input.setAttribute('autocapitalize', 'none');
+        input.setAttribute('spellcheck', 'false');
+        input.setAttribute('enterkeyhint', 'done');
+        const addBtn = document.createElement('button');
+        addBtn.type = 'submit';
+        addBtn.className = 'inline-sub-btn';
+        addBtn.setAttribute('aria-label', 'Añadir subtarea');
+        addBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>`;
+
+        input.addEventListener('input', () => {
+          addBtn.classList.toggle('visible', input.value.trim().length > 0);
+        });
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const val = input.value.trim();
+          if (!val) return;
+          const fresh = getTask(this.taskId);
+          if (!fresh) return;
+          const cur = (fresh.description || '').trimEnd();
+          const nextDesc = cur ? `${cur}\n- [ ] ${val}` : `- [ ] ${val}`;
+          editDescription(this.taskId, nextDesc, true);
+          this.taskDescription = nextDesc;
+          updatePillInPlace(nextDesc);
+          window.vibrateFeedback?.(8);
+          renderInlineList(true);
+        });
+
+        form.append(input, addBtn);
+        inlineSubEl.appendChild(form);
+        if (keepFocus) input.focus();
+      };
+
+      if (isExpanded) {
+        renderInlineList();
+        inlineSubEl.classList.add('open');
+      }
+
+      pill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nowOpen = !inlineSubEl.classList.contains('open');
+        if (nowOpen) {
+          window.__ddExpandedSubtasks.add(this.taskId);
+          renderInlineList();
+          inlineSubEl.classList.add('open');
+          pill.classList.add('expanded');
+        } else {
+          window.__ddExpandedSubtasks.delete(this.taskId);
+          inlineSubEl.classList.remove('open');
+          pill.classList.remove('expanded');
+        }
+        window.vibrateFeedback?.(6);
+      });
       badgesContainer.appendChild(pill);
       hasMeta = true;
     }

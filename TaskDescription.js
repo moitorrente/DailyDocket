@@ -58,6 +58,57 @@ class TaskDescription extends HTMLElement {
     text-decoration: underline;
   }
 
+  .modal-title .task-tag {
+    color: var(--text-secondary, #374151) !important;
+    background-color: var(--surface-subtle, #f3f4f6) !important;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 0.82em;
+    font-weight: 500;
+  }
+
+  .complete-toggle-btn {
+    width: 22px;
+    height: 22px;
+    margin-top: 3px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.75px solid var(--text-muted, #9ca3af);
+    background-color: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .complete-toggle-btn:hover {
+    border-color: var(--text-primary, #111827);
+  }
+
+  .complete-toggle-btn.prio-blocker { border-color: #ef4444; background-color: rgba(239, 68, 68, 0.08); }
+  .complete-toggle-btn.prio-high { border-color: #f97316; background-color: rgba(249, 115, 22, 0.07); }
+  .complete-toggle-btn.prio-medium { border-color: #eab308; background-color: rgba(234, 179, 8, 0.07); }
+  .complete-toggle-btn.prio-low { border-color: #3b82f6; background-color: rgba(59, 130, 246, 0.07); }
+
+  .complete-toggle-btn.is-done {
+    background-color: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+  }
+
+  .complete-toggle-btn svg {
+    display: none;
+  }
+
+  .complete-toggle-btn.is-done svg {
+    display: block;
+  }
+
   .modal-title-input {
     display: none;
     flex-grow: 1;
@@ -265,9 +316,10 @@ class TaskDescription extends HTMLElement {
   .subtasks-progress {
     font-size: 11px;
     font-weight: 600;
-    color: var(--accent, #2563eb);
-    background-color: var(--accent-soft, #eff6ff);
-    padding: 1px 7px;
+    color: var(--text-secondary, #374151);
+    background-color: var(--surface-subtle, #f3f4f6);
+    border: 1px solid var(--border-color, #e5e7eb);
+    padding: 1px 8px;
     border-radius: 999px;
     display: none;
   }
@@ -299,12 +351,26 @@ class TaskDescription extends HTMLElement {
   }
 
   .subtask-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
     margin: 2px 0 0 0;
-    width: 15px;
-    height: 15px;
-    accent-color: var(--accent, #2563eb);
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 1.75px solid var(--text-muted, #9ca3af);
+    background-color: transparent;
+    background-size: 11px 11px;
+    background-position: center;
+    background-repeat: no-repeat;
     cursor: pointer;
     flex-shrink: 0;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .subtask-checkbox:checked {
+    background-color: #10b981;
+    border-color: #10b981;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 
   .subtask-text {
@@ -313,8 +379,11 @@ class TaskDescription extends HTMLElement {
     word-break: break-word;
   }
 
+  .subtask-item.done {
+    opacity: 0.65;
+  }
+
   .subtask-item.done .subtask-text {
-    text-decoration: line-through;
     color: var(--text-muted, #6b7280);
   }
 
@@ -353,21 +422,24 @@ class TaskDescription extends HTMLElement {
     height: 34px;
     flex-shrink: 0;
     border-radius: var(--radius-sm, 8px);
-    border: 1px solid var(--border-color, #e5e7eb);
-    background-color: var(--surface-subtle, #f3f4f6);
-    color: var(--text-secondary, #374151);
+    border: none;
+    background-color: var(--text-primary, #111827);
+    color: var(--surface-card, #ffffff);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: opacity 0.15s ease, transform 0.1s ease;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
   .subtask-add-btn:hover {
-    background-color: var(--surface-hover, #e5e7eb);
-    color: var(--text-primary, #111827);
+    opacity: 0.88;
+  }
+
+  .subtask-add-btn:active {
+    transform: scale(0.94);
   }
 
   .description {
@@ -398,12 +470,53 @@ class TaskDescription extends HTMLElement {
   }
 
   .modal-footer {
-    padding: 12px 20px;
+    padding: 10px 16px;
     border-top: 1px solid var(--border-subtle, #f1f5f9);
-    background-color: var(--surface-subtle, #f3f4f6);
+    background-color: var(--surface-card, #ffffff);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
+  }
+
+  .footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .footer-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm, 8px);
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--text-secondary, #374151);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .footer-btn:hover {
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-primary, #111827);
+  }
+
+  .footer-btn.danger {
+    color: var(--danger, #dc2626);
+  }
+
+  .footer-btn.danger:hover {
+    background-color: var(--danger-soft, #fee2e2);
+    color: var(--danger, #dc2626);
   }
 
   .task-date {
@@ -491,8 +604,11 @@ class TaskDescription extends HTMLElement {
   <div class="modal-content">
     <div class="sheet-handle"></div>
     <div class="modal-title-container">
+      <button class="complete-toggle-btn" type="button" title="Completar / reabrir tarea" aria-label="Completar o reabrir tarea">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.2L6.5 11.2L12.5 4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <div class="modal-title" title="Doble clic para editar el título"></div>
-      <input type="text" class="modal-title-input" placeholder="Título de la tarea...">
+      <input type="text" class="modal-title-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="Título de la tarea...">
       <div class="title-actions">
         <button class="icon-btn duplicate-btn" type="button" title="Duplicar tarea" aria-label="Duplicar tarea">
           <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -583,11 +699,9 @@ class TaskDescription extends HTMLElement {
         </div>
         <div class="subtasks-list"></div>
         <div class="subtask-add-row">
-          <input type="text" class="subtask-add-input" placeholder="+ Añadir subtarea..." enterkeyhint="done">
+          <input type="text" class="subtask-add-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Añadir subtarea..." enterkeyhint="done">
           <button type="button" class="subtask-add-btn" title="Añadir subtarea" aria-label="Añadir subtarea">
-            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M8 2.75C8 2.47386 7.77614 2.25 7.5 2.25C7.22386 2.25 7 2.47386 7 2.75V7H2.75C2.47386 7 2.25 7.22386 2.25 7.5C2.25 7.77614 2.47386 8 2.75 8H7V12.25C7 12.5261 7.22386 12.75 7.5 12.75C7.77614 12.75 8 12.5261 8 12.25V8H12.25C12.5261 8 12.75 7.77614 12.75 7.5C12.75 7.22386 12.5261 7 12.25 7H8V2.75Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
-            </svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>
           </button>
         </div>
       </div>
@@ -598,6 +712,16 @@ class TaskDescription extends HTMLElement {
     </div>
     <div class="modal-footer">
       <div class="task-date"></div>
+      <div class="footer-actions">
+        <button type="button" class="footer-btn focus-btn" title="Iniciar Pomodoro 25 min">
+          <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><path d="M5.5 1.5C5.22386 1.5 5 1.72386 5 2C5 2.27614 5.22386 2.5 5.5 2.5H9.5C9.77614 2.5 10 2.27614 10 2C10 1.72386 9.77614 1.5 9.5 1.5H5.5ZM7.5 3.5C4.73858 3.5 2.5 5.73858 2.5 8.5C2.5 11.2614 4.73858 13.5 7.5 13.5C10.2614 13.5 12.5 11.2614 12.5 8.5C12.5 5.73858 10.2614 3.5 7.5 3.5ZM3.5 8.5C3.5 6.29086 5.29086 4.5 7.5 4.5C9.70914 4.5 11.5 6.29086 11.5 8.5C11.5 10.7091 9.70914 12.5 7.5 12.5C5.29086 12.5 3.5 10.7091 3.5 8.5ZM7.5 5.75C7.77614 5.75 8 5.97386 8 6.25V8.29289L9.35355 9.64645C9.54882 9.84171 9.54882 10.1583 9.35355 10.3536C9.15829 10.5488 8.84171 10.5488 8.64645 10.3536L7.14645 8.85355C7.05268 8.75979 7 8.63261 7 8.5V6.25C7 5.97386 7.22386 5.75 7.5 5.75Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+          Enfoque
+        </button>
+        <button type="button" class="footer-btn danger delete-btn" title="Eliminar tarea">
+          ${ICONS.trash(14)}
+          Eliminar
+        </button>
+      </div>
     </div>
   </div>
 </div>`;
@@ -668,6 +792,14 @@ class TaskDescription extends HTMLElement {
 
     const modalTitle = this.shadowRoot.querySelector('.modal-title');
     const titleInput = this.shadowRoot.querySelector('.modal-title-input');
+    const completeBtn = this.shadowRoot.querySelector('.complete-toggle-btn');
+    if (completeBtn) {
+      completeBtn.classList.toggle('is-done', Boolean(completed && completed !== 'null'));
+      completeBtn.classList.remove('prio-blocker', 'prio-high', 'prio-medium', 'prio-low');
+      if (priority && ['blocker', 'high', 'medium', 'low'].includes(priority)) {
+        completeBtn.classList.add(`prio-${priority}`);
+      }
+    }
     modalTitle.innerHTML = title;
     modalTitle.style.display = 'block';
     titleInput.style.display = 'none';
@@ -870,6 +1002,35 @@ class TaskDescription extends HTMLElement {
     const closeBtn = this.shadowRoot.querySelector('.close-btn');
     closeBtn.addEventListener('click', () => this.close());
 
+    const completeBtn = this.shadowRoot.querySelector('.complete-toggle-btn');
+    completeBtn.addEventListener('click', () => {
+      if (this.taskId === null || this.taskId === undefined) return;
+      window.vibrateFeedback?.(10);
+      toggleTaskWithUndo(this.taskId);
+      const updated = getTask(this.taskId);
+      if (updated) {
+        this.populateModal(updated);
+      } else {
+        this.close();
+      }
+    });
+
+    const focusBtn = this.shadowRoot.querySelector('.focus-btn');
+    focusBtn.addEventListener('click', () => {
+      const task = getTask(this.taskId);
+      if (!task) return;
+      this.close();
+      startFocusTimer(25, task.text || task.raw || '', true);
+    });
+
+    const deleteBtn = this.shadowRoot.querySelector('.delete-btn');
+    deleteBtn.addEventListener('click', () => {
+      if (this.taskId === null || this.taskId === undefined) return;
+      const targetId = this.taskId;
+      this.close();
+      deleteTaskWithUndo(targetId);
+    });
+
     const duplicateBtn = this.shadowRoot.querySelector('.duplicate-btn');
     duplicateBtn.addEventListener('click', () => {
       if (this.taskId === null || this.taskId === undefined) return;
@@ -908,6 +1069,11 @@ class TaskDescription extends HTMLElement {
     prioritySelect.addEventListener('change', () => {
       const val = prioritySelect.value === 'null' ? null : prioritySelect.value;
       changeTaskPriority(this.taskId, val);
+      const completeBtnEl = this.shadowRoot.querySelector('.complete-toggle-btn');
+      if (completeBtnEl) {
+        completeBtnEl.classList.remove('prio-blocker', 'prio-high', 'prio-medium', 'prio-low');
+        if (val) completeBtnEl.classList.add(`prio-${val}`);
+      }
     });
 
     const recurrenceSelect = this.shadowRoot.querySelector('.recurrence-select');
