@@ -135,33 +135,7 @@ class InputText extends HTMLElement {
     color: #ffffff;
   }
 
-  .voice-btn {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border: none;
-    border-radius: 9px;
-    background-color: transparent;
-    color: var(--text-muted, #6b7280);
-    cursor: pointer;
-    flex-shrink: 0;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
-  }
-
-  .voice-btn.visible {
-    display: inline-flex;
-  }
-
-  .voice-btn:hover {
-    background-color: var(--surface-subtle, #f3f4f6);
-    color: var(--text-primary, #111827);
-  }
-
-  .voice-btn.listening {
+  .submit-btn.listening {
     background-color: var(--danger-soft, #fee2e2);
     color: var(--danger, #dc2626);
     animation: mic-pulse 1.2s ease-in-out infinite;
@@ -169,7 +143,7 @@ class InputText extends HTMLElement {
 
   @keyframes mic-pulse {
     0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.08); }
+    50% { transform: scale(1.06); }
   }
 
   .submit-btn {
@@ -361,7 +335,6 @@ class InputText extends HTMLElement {
     <div class="main-row">
       <div class="command-badge"></div>
       <textarea rows="1" class="task-input" name="dd-composer-note" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-autocomplete="none" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="Añadir tarea · / comandos · = calcular"></textarea>
-      <button type="button" class="voice-btn" aria-label="Dictar tarea por voz" title="Dictar por voz (/voz)">${this.micIconSvg}</button>
       <button type="button" class="submit-btn" aria-label="Añadir tarea" title="Añadir tarea">${this.sendArrowSvg}</button>
     </div>
   </div>
@@ -373,7 +346,6 @@ class InputText extends HTMLElement {
         this.editCancelBtn = shadow.querySelector('.edit-cancel-btn');
         this.commandContainer = shadow.querySelector('.command-badge');
         this.input = shadow.querySelector('.task-input');
-        this.voiceBtn = shadow.querySelector('.voice-btn');
         this.submitBtn = shadow.querySelector('.submit-btn');
         this.menu = shadow.querySelector('#menu');
 
@@ -439,12 +411,12 @@ class InputText extends HTMLElement {
             }
         });
 
-        this.voiceBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            this.toggleVoiceDictation();
-        });
-
         this.submitBtn.addEventListener('click', (e) => {
+            if (this.isListening) {
+                e.stopPropagation();
+                this.toggleVoiceDictation();
+                return;
+            }
             if (this.submitBtn.dataset.mode === 'hub') {
                 e.stopPropagation();
                 this.hub();
@@ -468,11 +440,16 @@ class InputText extends HTMLElement {
 
     syncComposerUI() {
         const hasText = this.input.value.trim().length > 0;
-        const showHub = this.mobileMedia.matches && !hasText && !this.editing && this.state === 'initial';
-        this.submitBtn.dataset.mode = showHub ? 'hub' : 'submit';
-        this.submitBtn.classList.toggle('has-text', !showHub && (hasText || Boolean(this.editing)));
+        const showHub = this.mobileMedia.matches && !hasText && !this.editing && !this.isListening && this.state === 'initial';
+        this.submitBtn.dataset.mode = this.isListening ? 'listening' : (showHub ? 'hub' : 'submit');
+        this.submitBtn.classList.toggle('listening', this.isListening);
+        this.submitBtn.classList.toggle('has-text', !this.isListening && !showHub && (hasText || Boolean(this.editing)));
 
-        if (showHub) {
+        if (this.isListening) {
+            this.submitBtn.innerHTML = this.micIconSvg;
+            this.submitBtn.setAttribute('aria-label', 'Detener dictado por voz');
+            this.submitBtn.title = 'Detener dictado';
+        } else if (showHub) {
             this.submitBtn.innerHTML = this.hubIconSvg;
             this.submitBtn.setAttribute('aria-label', 'Comandos y herramientas');
             this.submitBtn.title = 'Comandos y herramientas (/hub)';
@@ -487,11 +464,6 @@ class InputText extends HTMLElement {
         }
 
         this.editBanner.classList.toggle('visible', Boolean(this.editing));
-        if (this.voiceBtn) {
-            const showVoice = this.speechSupported && (!hasText || this.isListening) && !this.editing && this.state === 'initial';
-            this.voiceBtn.classList.toggle('visible', showVoice);
-            this.voiceBtn.classList.toggle('listening', this.isListening);
-        }
     }
 
     toggleVoiceDictation() {

@@ -1,6 +1,6 @@
 // Utilidades compartidas 100% vanilla para DailyDocket
 
-const APP_VERSION = 'version_060';
+const APP_VERSION = 'version_061';
 
 const MODAL_BASE_CSS = `
   * { box-sizing: border-box; }
