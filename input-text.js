@@ -378,7 +378,7 @@ class InputText extends HTMLElement {
             { command: '/sticky', description: 'Crea una sticky note', category: 'Herramientas', action: () => this.sticky(), quick: 'S' },
             { command: '/counter', description: 'Crea un contador', category: 'Herramientas', action: () => this.counter() },
             { command: '/clock', description: 'Muestra la hora', category: 'Herramientas', action: () => this.clock() },
-            { command: '/sidebar', description: 'Muestra workspaces', category: 'Herramientas', action: () => this.sidebar(), quick: 'B' },
+            { command: '/workspaces', description: 'Gestiona workspaces', category: 'Herramientas', action: () => this.workspaces(), quick: 'B' },
             { command: '/hub', description: 'Lanza el hub de apps', category: 'Herramientas', action: () => this.hub(), quick: 'H' },
             { command: '/settings', description: 'Abre las preferencias', category: 'Herramientas', action: () => this.preferences() },
             { command: '/search', description: 'Busca en Google', category: 'Texto y búsqueda', action: (text) => this.search(text), composable: true, icon: googleIcon },
@@ -770,11 +770,8 @@ class InputText extends HTMLElement {
     hub() { this.openSingleModal('app-hub'); }
     calendar() { this.openSingleModal('calendar-view'); }
     preferences() { this.openSingleModal('preferences-modal'); }
-
-    sidebar() {
-        document.querySelector('sidebar-navigation')?.toggleSidebar();
-        this.input.value = '';
-    }
+    workspaces() { this.openSingleModal('workspaces-modal'); }
+    sidebar() { this.workspaces(); }
 
     sticky() {
         document.querySelector('.sticky-notes').appendChild(document.createElement('sticky-note'));

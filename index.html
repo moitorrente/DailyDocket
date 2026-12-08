@@ -31,7 +31,7 @@
     <script defer src="PopUpInfo.js"></script>
     <script defer src="TaskDueDate.js"></script>
     <script defer src="ContextualMenu.js"></script>
-    <script defer src="sidebar.js"></script>
+    <script defer src="WorkspacesModal.js"></script>
     <script defer src="TaskDescription.js"></script>
     <script defer src="PreferencesModal.js"></script>
     <script defer src="script.js"></script>
@@ -47,7 +47,7 @@
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <img style="background-color: #f8fafc;
                     border-radius: 10px;" src="icon.svg" width="30px" alt="">
-                    <button id="workspace-trigger" class="workspace-pill" type="button" title="Cambiar workspace (/sidebar · Alt+B)" onclick="document.querySelector('sidebar-navigation').toggleSidebar()">
+                    <button id="workspace-trigger" class="workspace-pill" type="button" title="Cambiar workspace (/workspaces · Alt+B)" onclick="window.openWorkspacesModal?.()">
                         <svg width="14" height="14" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M1.5 3C1.22386 3 1 3.22386 1 3.5V11.5C1 11.7761 1.22386 12 1.5 12H13.5C13.7761 12 14 11.7761 14 11.5V3.5C14 3.22386 13.7761 3 13.5 3H1.5ZM2 4H5V11H2V4ZM6 4H13V11H6V4Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
                         </svg>
@@ -120,8 +120,6 @@
 
 
 
-
-    <sidebar-navigation></sidebar-navigation>
 
     <task-description></task-description>
     <div id="mix-container"></div>

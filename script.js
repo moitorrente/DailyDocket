@@ -356,7 +356,7 @@ if (localStorage.getItem('clock-visible') === 'true') {
         } else if (action === 'calendar') {
             document.querySelector('input-text')?.calendar();
         } else if (action === 'workspaces') {
-            document.querySelector('sidebar-navigation')?.showSidebar();
+            window.openWorkspacesModal?.();
         }
         try {
             history.replaceState({}, '', window.location.pathname);
