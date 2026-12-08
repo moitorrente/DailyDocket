@@ -50,8 +50,16 @@ class AppHub extends HTMLElement {
     </svg>
   `;
 
+    const workspaceIcon = `
+    <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
+      <rect x="4.75" y="5.75" width="14.5" height="12.5" rx="2" stroke="currentColor" stroke-width="1.5"></rect>
+      <path stroke="currentColor" stroke-width="1.5" d="M9.25 6V18"></path>
+    </svg>
+  `;
+
     const input = document.querySelector('input-text');
     const appList = [
+      { name: "Workspaces", icon: workspaceIcon, action: () => input.sidebar() },
       { name: "Sticky note", icon: stickyIcon, action: () => document.querySelector('.sticky-notes').appendChild(document.createElement('sticky-note')) },
       { name: "Reloj", icon: clockIcon, action: () => input.clock() },
       { name: "Contador", icon: countIcon, action: () => input.counter() },

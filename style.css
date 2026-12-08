@@ -67,6 +67,38 @@ a:-webkit-any-link:hover {
         text-decoration: underline !important;
         color: #4338ca !important;
     }
+
+    .workspace-pill {
+        background-color: #1f2937;
+        border-color: #374151;
+        color: #d1d5db;
+    }
+
+    .workspace-pill:hover {
+        background-color: #374151;
+        color: #f9fafb;
+    }
+}
+
+.workspace-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background-color: #f3f4f6;
+    color: #4b5563;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.workspace-pill:hover {
+    background-color: #e5e7eb;
+    color: #111827;
 }
 
 

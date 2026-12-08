@@ -105,7 +105,7 @@ class AlertComponent extends HTMLElement {
         } else {
             this.style.display = 'flex'
             this.counter.textContent = dueToday.length;
-            this.tooltipDiv.innerHTML = '<div style="margin-bottom: 15px; font-weight: bold;">Tareas que vencen hoy</div> <ul">' + dueToday.map(task => task.title).reduce((prev, curr) => prev + '<li style="margin-top: 15px;">' + curr + '</li>', '') + '</ul>'
+            this.tooltipDiv.innerHTML = '<div style="margin-bottom: 15px; font-weight: bold;">Tareas que vencen hoy</div> <ul>' + dueToday.map(task => task.title).reduce((prev, curr) => prev + '<li style="margin-top: 15px;">' + curr + '</li>', '') + '</ul>'
 
         }
         const _this = this;
@@ -117,7 +117,7 @@ class AlertComponent extends HTMLElement {
             } else {
                 _this.style.display = 'flex';
                 _this.counter.textContent = dueToday.length;
-                _this.tooltipDiv.innerHTML = '<div style="margin-bottom: 10px; font-weight: bold;">Tareas que vencen hoy</div> <ul">' + dueToday.map(task => task.title).reduce((prev, curr) => prev + '<li style="margin-top: 15px;">' + curr + '</li>', '') + '</ul>'
+                _this.tooltipDiv.innerHTML = '<div style="margin-bottom: 10px; font-weight: bold;">Tareas que vencen hoy</div> <ul>' + dueToday.map(task => task.title).reduce((prev, curr) => prev + '<li style="margin-top: 15px;">' + curr + '</li>', '') + '</ul>'
             }
         });
     }
@@ -127,12 +127,19 @@ customElements.define('alert-component', AlertComponent);
 
 function compareDate(dateString) {
     const parts = dateString.split("/");
-    return new Date().getDate() === new Date(parts[2], parts[1] - 1, parts[0]).getDate();
+    const now = new Date();
+    const target = new Date(parts[2], parts[1] - 1, parts[0]);
+    return now.getDate() === target.getDate()
+        && now.getMonth() === target.getMonth()
+        && now.getFullYear() === target.getFullYear();
 }
 
 function checkDueToday() {
     const openTasks = JSON.parse(localStorage.getItem('openTasks')) || [];
-    return openTasks.map(task => {
-        return task.due ? compareDate(task.due) ? task : '' : false;
-    }).filter(x => x);
+    const defaultWs = typeof DEFAULT_WORKSPACE !== 'undefined' ? DEFAULT_WORKSPACE : 'Default';
+    const workspace = typeof getCurrentWorkspace === 'function'
+        ? getCurrentWorkspace()
+        : (localStorage.getItem('current-workspace') || defaultWs);
+    return openTasks.filter(task => (task.workspace || defaultWs) === workspace)
+        .filter(task => task.due && compareDate(task.due));
 }

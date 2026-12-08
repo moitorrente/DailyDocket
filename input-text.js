@@ -130,7 +130,7 @@ class InputText extends HTMLElement {
             { command: "/title", description: 'Convierte texto a title case', action: (text) => this.toTitleCase(text), composable: true, overlay: true },
             { command: "/clock", description: 'Muestra la hora', action: () => this.clock() },
             { command: "/search", description: 'Busca en Google', action: (text) => this.search(text), composable: true, icon: `<svg width="20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 48 48"><defs><path id="a" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></defs><clipPath id="b"><use xlink:href="#a" overflow="visible"/></clipPath><path clip-path="url(#b)" fill="#FBBC05" d="M0 37V11l17 13z"/><path clip-path="url(#b)" fill="#EA4335" d="M0 11l17 13 7-6.1L48 14V0H0z"/><path clip-path="url(#b)" fill="#34A853" d="M0 37l30-23 7.9 1L48 0v48H0z"/><path clip-path="url(#b)" fill="#4285F4" d="M48 48L17 24l-4-3 35-10z"/></svg>` },
-        //    { command: "/sidebar", description: 'Muestra sidebar', action: () => this.sidebar() },
+            { command: "/sidebar", description: 'Muestra workspaces', action: () => this.sidebar(), quick: 'B' },
             // { command: "/stats", description: 'Muestra estadísticas', action: () => this.stats() },
         ];
 
@@ -636,19 +636,13 @@ class InputText extends HTMLElement {
     }
 
     deleteAll() {
-        const acc = confirm('Si continuas se borrará las tareas actuales');
+        const workspace = getCurrentWorkspace();
+        const acc = confirm(`Si continuas se borrarán las tareas actuales de "${workspace}"`);
 
         if (acc) {
-            removeAllTasks();
-            localStorage.setItem('maxId', 0);
-            localStorage.setItem('sticky-counter', 0);
-            this.taskId = 0;
-
-            document.querySelector('.open').innerHTML = '';
-            document.querySelector('.closed').innerHTML = '';
-            document.querySelector('.sticky-notes').innerHTML = '';
+            removeWorkspaceTasks(workspace);
             const event = new CustomEvent('toast-message', {
-                detail: ' Todas las tareas han sido borradas'
+                detail: ` Tareas de "${workspace}" borradas`
             });
             document.dispatchEvent(event);
         }
@@ -740,7 +734,7 @@ class InputText extends HTMLElement {
                     //TODO validar el fichero
                     const acc = confirm('Si continuas se borrará las tareas actuales');
                     if (acc) {
-                        rewriteTasksToLocalStorage(tasks.openTasks, tasks.closedTasks, tasks.stickyNotes);
+                        rewriteTasksToLocalStorage(tasks.openTasks, tasks.closedTasks, tasks.stickyNotes, tasks.workspaces);
                     }
                 };
                 reader.onerror = function () {
@@ -755,21 +749,23 @@ class InputText extends HTMLElement {
     }
 
     exportText() {
-        const openTasks = JSON.parse(localStorage.getItem('openTasks')) || [];
-        const closedTasks = JSON.parse(localStorage.getItem('closedTasks')) || [];
+        const workspace = getCurrentWorkspace();
+        const openTasks = (JSON.parse(localStorage.getItem('openTasks')) || []).filter(t => (t.workspace || DEFAULT_WORKSPACE) === workspace);
+        const closedTasks = (JSON.parse(localStorage.getItem('closedTasks')) || []).filter(t => (t.workspace || DEFAULT_WORKSPACE) === workspace);
         const openTasksText = openTasks.map(task => `    - ${task.text}${task.status ? ' · Status: ' + task.status : ''}${task.due ? ' · Fecha planificada: ' + task.due : ''}${task.description ? '\r\n\t' + task.description.replace(/\n/g, '\n\t') : ''}`).join('\r\n');
         const closedTasksText = closedTasks.map(task => `    - ${task.text} [${task.date} - ${task.closed}]${task.description ? '\r\n\t' + task.description.replace(/\n/g, '\n\t') : ''}`).join('\r\n');
-        const exporText = `Tareas abiertas (${openTasks.length}) \r\n${openTasksText} \r\n\r\nTareas cerradas (${closedTasks.length}) \r\n${closedTasksText}`;
+        const exporText = `[${workspace}]\r\nTareas abiertas (${openTasks.length}) \r\n${openTasksText} \r\n\r\nTareas cerradas (${closedTasks.length}) \r\n${closedTasksText}`;
         downloadFile(exporText, `Tareas ${new Date().toLocaleString()}.txt`);
         this.input.value = '';
     }
 
     exportMD() {
-        const openTasks = JSON.parse(localStorage.getItem('openTasks')) || [];
-        const closedTasks = JSON.parse(localStorage.getItem('closedTasks')) || [];
+        const workspace = getCurrentWorkspace();
+        const openTasks = (JSON.parse(localStorage.getItem('openTasks')) || []).filter(t => (t.workspace || DEFAULT_WORKSPACE) === workspace);
+        const closedTasks = (JSON.parse(localStorage.getItem('closedTasks')) || []).filter(t => (t.workspace || DEFAULT_WORKSPACE) === workspace);
         const openTasksText = openTasks.map(task => `- [ ] ${task.text}${task.status ? '\`' + task.status + '\`' : ''}${task.due ? ' \`' + task.due + '\`' : ''}${task.description ? '\r\n\t\t' + task.description.replace(/\n/g, '\n\t\t') : ''}`).join('\n');
         const closedTasksText = closedTasks.map(task => `- [x] ${task.text} \`${task.date} - ${task.closed}\``).join('\n');
-        const exportText = `## Tareas abiertas (${openTasks.length})\n\n${openTasksText}\n\n## Tareas cerradas (${closedTasks.length})\n\n${closedTasksText}`;
+        const exportText = `# ${workspace}\n\n## Tareas abiertas (${openTasks.length})\n\n${openTasksText}\n\n## Tareas cerradas (${closedTasks.length})\n\n${closedTasksText}`;
         downloadFile(exportText, `Tareas ${new Date().toLocaleString()}.md`);
         this.input.value = '';
     }
@@ -778,11 +774,13 @@ class InputText extends HTMLElement {
         const openTasks = JSON.parse(localStorage.getItem('openTasks')) || [];
         const closedTasks = JSON.parse(localStorage.getItem('closedTasks')) || [];
         const stickyNotes = JSON.parse(localStorage.getItem('stickyNotes')) || [];
+        const workspaces = getWorkspaces();
 
         const data = JSON.stringify({
             openTasks: openTasks,
             closedTasks: closedTasks,
-            stickyNotes: stickyNotes
+            stickyNotes: stickyNotes,
+            workspaces: workspaces
         }, null, 2)
 
         downloadFile(data, `DailyDocketExport ${new Date().toLocaleString()}.json`);

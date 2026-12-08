@@ -1,16 +1,146 @@
 // Obtiene las tareas desde el localStorage (si existen)
+const DEFAULT_WORKSPACE = 'Default';
 let openTasks = JSON.parse(localStorage.getItem('openTasks')) || [];
 let closedTasks = JSON.parse(localStorage.getItem('closedTasks')) || [];
+
+function getWorkspaces() {
+    let stored = [];
+    try {
+        stored = JSON.parse(localStorage.getItem('workspaces')) || [];
+    } catch (e) {
+        stored = [];
+    }
+    if (!Array.isArray(stored)) stored = [];
+    const cleaned = stored
+        .map(w => (typeof w === 'string' ? w.trim() : ''))
+        .filter(w => w && w !== DEFAULT_WORKSPACE);
+    const unique = Array.from(new Set(cleaned));
+    return [DEFAULT_WORKSPACE, ...unique];
+}
+
+function saveWorkspaces(workspaces) {
+    const cleaned = workspaces
+        .map(w => (typeof w === 'string' ? w.trim() : ''))
+        .filter(w => w && w !== DEFAULT_WORKSPACE);
+    const normalized = [DEFAULT_WORKSPACE, ...Array.from(new Set(cleaned))];
+    localStorage.setItem('workspaces', JSON.stringify(normalized));
+    document.dispatchEvent(new CustomEvent('workspaces-updated', { detail: { workspaces: normalized } }));
+    return normalized;
+}
+
+function getCurrentWorkspace() {
+    const current = localStorage.getItem('current-workspace') || DEFAULT_WORKSPACE;
+    const list = getWorkspaces();
+    return list.includes(current) ? current : DEFAULT_WORKSPACE;
+}
+
+function updateWorkspaceIndicator(workspace) {
+    const label = document.getElementById('current-workspace-label');
+    if (label) {
+        label.textContent = workspace;
+    }
+}
+
+function setCurrentWorkspace(name) {
+    const list = getWorkspaces();
+    const target = list.includes(name) ? name : DEFAULT_WORKSPACE;
+    localStorage.setItem('current-workspace', target);
+    updateWorkspaceIndicator(target);
+    createTasks();
+    document.dispatchEvent(new CustomEvent('updated-storage', { detail: 'workspace-switch' }));
+    document.dispatchEvent(new CustomEvent('workspace-changed', { detail: { workspace: target } }));
+    return target;
+}
+
+function addWorkspaceItem(rawName) {
+    const name = (rawName || '').trim();
+    if (!name) return { ok: false, reason: 'El nombre no puede estar vacío' };
+    const list = getWorkspaces();
+    if (list.some(w => w.toLowerCase() === name.toLowerCase())) {
+        return { ok: false, reason: `El workspace "${name}" ya existe` };
+    }
+    saveWorkspaces([...list, name]);
+    return { ok: true, workspace: name };
+}
+
+function renameWorkspaceItem(oldName, rawNewName) {
+    const newName = (rawNewName || '').trim();
+    if (!oldName || oldName === DEFAULT_WORKSPACE) {
+        return { ok: false, reason: 'No se puede renombrar el workspace Default' };
+    }
+    if (!newName) {
+        return { ok: false, reason: 'El nombre no puede estar vacío' };
+    }
+    const list = getWorkspaces();
+    if (list.some(w => w.toLowerCase() === newName.toLowerCase() && w !== oldName)) {
+        return { ok: false, reason: `El workspace "${newName}" ya existe` };
+    }
+
+    const updatedList = list.map(w => (w === oldName ? newName : w));
+    saveWorkspaces(updatedList);
+
+    openTasks = openTasks.map(task =>
+        (task.workspace || DEFAULT_WORKSPACE) === oldName ? { ...task, workspace: newName } : task
+    );
+    closedTasks = closedTasks.map(task =>
+        (task.workspace || DEFAULT_WORKSPACE) === oldName ? { ...task, workspace: newName } : task
+    );
+    localStorage.setItem('openTasks', JSON.stringify(openTasks));
+    localStorage.setItem('closedTasks', JSON.stringify(closedTasks));
+
+    const stickyNotes = JSON.parse(localStorage.getItem('stickyNotes')) || [];
+    const updatedStickies = stickyNotes.map(sticky =>
+        (sticky.workspace || DEFAULT_WORKSPACE) === oldName ? { ...sticky, workspace: newName } : sticky
+    );
+    localStorage.setItem('stickyNotes', JSON.stringify(updatedStickies));
+
+    if (getCurrentWorkspace() === oldName || localStorage.getItem('current-workspace') === oldName) {
+        localStorage.setItem('current-workspace', newName);
+    }
+
+    const active = getCurrentWorkspace();
+    updateWorkspaceIndicator(active);
+    createTasks();
+    document.dispatchEvent(new CustomEvent('updated-storage', { detail: 'workspace-rename' }));
+    document.dispatchEvent(new CustomEvent('workspace-changed', { detail: { workspace: active } }));
+    return { ok: true, workspace: newName };
+}
+
+function deleteWorkspaceItem(name) {
+    if (!name || name === DEFAULT_WORKSPACE) {
+        return { ok: false, reason: 'No se puede eliminar el workspace Default' };
+    }
+    const list = getWorkspaces().filter(w => w !== name);
+    saveWorkspaces(list);
+
+    openTasks = openTasks.filter(task => (task.workspace || DEFAULT_WORKSPACE) !== name);
+    closedTasks = closedTasks.filter(task => (task.workspace || DEFAULT_WORKSPACE) !== name);
+    localStorage.setItem('openTasks', JSON.stringify(openTasks));
+    localStorage.setItem('closedTasks', JSON.stringify(closedTasks));
+
+    const stickyNotes = JSON.parse(localStorage.getItem('stickyNotes')) || [];
+    const remainingStickies = stickyNotes.filter(sticky => (sticky.workspace || DEFAULT_WORKSPACE) !== name);
+    localStorage.setItem('stickyNotes', JSON.stringify(remainingStickies));
+
+    const nextActive = localStorage.getItem('current-workspace') === name ? DEFAULT_WORKSPACE : getCurrentWorkspace();
+    localStorage.setItem('current-workspace', nextActive);
+    updateWorkspaceIndicator(nextActive);
+    createTasks();
+    document.dispatchEvent(new CustomEvent('updated-storage', { detail: 'workspace-delete' }));
+    document.dispatchEvent(new CustomEvent('workspace-changed', { detail: { workspace: nextActive } }));
+    return { ok: true, workspace: nextActive };
+}
 
 const createTasks = () => {
     document.querySelector('.open').innerHTML = '';
 
     let openTasks = JSON.parse(localStorage.getItem('openTasks')) || [];
     let closedTasks = JSON.parse(localStorage.getItem('closedTasks')) || [];
-    // const workspace = localStorage.getItem('current-workspace');
+    const workspace = getCurrentWorkspace();
+    updateWorkspaceIndicator(workspace);
 
-    // let openfiltered = openTasks.filter(task => task.workspace === workspace)
-    openTasks.forEach(task => {
+    const openFiltered = openTasks.filter(task => (task.workspace || DEFAULT_WORKSPACE) === workspace);
+    openFiltered.forEach(task => {
         const taskList = document.createElement('task-list');
         taskList.shadowRoot.querySelector('input').checked = task.completed;
         taskList.setAttribute('id', task.id);
@@ -48,7 +178,8 @@ const createTasks = () => {
     });
 
     document.querySelector('.closed').innerHTML = '';
-    closedTasks.forEach(task => {
+    const closedFiltered = closedTasks.filter(task => (task.workspace || DEFAULT_WORKSPACE) === workspace);
+    closedFiltered.forEach(task => {
         const taskList = document.createElement('task-list');
         taskList.shadowRoot.querySelector('input').checked = task.completed
         taskList.setAttribute('id', task.id);
@@ -69,16 +200,19 @@ const createTasks = () => {
     const stickyNotescontainer = document.querySelector('.sticky-notes');
     let stickyNotes = JSON.parse(localStorage.getItem('stickyNotes')) || [];
     stickyNotescontainer.innerHTML = '';
-    stickyNotes.forEach(sticky => {
+    const stickyFiltered = stickyNotes.filter(sticky => (sticky.workspace || DEFAULT_WORKSPACE) === workspace);
+    stickyFiltered.forEach(sticky => {
         const stickyNote = document.createElement('sticky-note');
         stickyNote.setAttribute('id', sticky.id);
         stickyNote.setAttribute('x', sticky.x);
         stickyNote.setAttribute('y', sticky.y);
         stickyNote.setAttribute('content', sticky.content);
+        stickyNote.setAttribute('workspace', sticky.workspace || DEFAULT_WORKSPACE);
         stickyNotescontainer.appendChild(stickyNote);
     });
 }
 createTasks();
+document.dispatchEvent(new CustomEvent('workspaces-updated'));
 
 // Restaurar widgets persistidos
 if (localStorage.getItem('clock-visible') === 'true') {
@@ -119,77 +253,23 @@ const saveTasksToLocalStorage = () => {
     });
     document.dispatchEvent(event);
     createTasks();
-
-// Restaurar widgets persistidos
-if (localStorage.getItem('clock-visible') === 'true') {
-    const widgetsContainer = document.querySelector('.widgets');
-    if (widgetsContainer && !widgetsContainer.querySelector('digital-clock')) {
-        widgetsContainer.appendChild(document.createElement('digital-clock'));
-    }
-}
-
-async function copyTextToClipboard(text) {
-    if (text === undefined || text === null) return;
-    const value = String(text);
-    if (navigator.clipboard && window.isSecureContext) {
-        try {
-            await navigator.clipboard.writeText(value);
-            return;
-        } catch (err) {
-            // Fallback si el navegador bloquea el acceso a Clipboard API
-        }
-    }
-    const tempElement = document.createElement("textarea");
-    tempElement.value = value;
-    tempElement.setAttribute("readonly", "");
-    tempElement.style.position = "fixed";
-    tempElement.style.left = "-9999px";
-    document.body.appendChild(tempElement);
-    tempElement.select();
-    document.execCommand("copy");
-    document.body.removeChild(tempElement);
-}
 };
 
-const rewriteTasksToLocalStorage = (openTasks, closedTasks, stickyNotes) => {
+const rewriteTasksToLocalStorage = (nextOpenTasks, nextClosedTasks, nextStickyNotes, nextWorkspaces) => {
+    openTasks = Array.isArray(nextOpenTasks) ? nextOpenTasks : [];
+    closedTasks = Array.isArray(nextClosedTasks) ? nextClosedTasks : [];
+    const stickies = Array.isArray(nextStickyNotes) ? nextStickyNotes : [];
     localStorage.setItem('openTasks', JSON.stringify(openTasks));
     localStorage.setItem('closedTasks', JSON.stringify(closedTasks));
-    localStorage.setItem('stickyNotes', JSON.stringify(stickyNotes));
+    localStorage.setItem('stickyNotes', JSON.stringify(stickies));
+    if (Array.isArray(nextWorkspaces)) {
+        saveWorkspaces(nextWorkspaces);
+    }
     const event = new CustomEvent('updated-storage', {
         detail: 'updates'
     });
     document.dispatchEvent(event);
     createTasks();
-
-// Restaurar widgets persistidos
-if (localStorage.getItem('clock-visible') === 'true') {
-    const widgetsContainer = document.querySelector('.widgets');
-    if (widgetsContainer && !widgetsContainer.querySelector('digital-clock')) {
-        widgetsContainer.appendChild(document.createElement('digital-clock'));
-    }
-}
-
-async function copyTextToClipboard(text) {
-    if (text === undefined || text === null) return;
-    const value = String(text);
-    if (navigator.clipboard && window.isSecureContext) {
-        try {
-            await navigator.clipboard.writeText(value);
-            return;
-        } catch (err) {
-            // Fallback si el navegador bloquea el acceso a Clipboard API
-        }
-    }
-    const tempElement = document.createElement("textarea");
-    tempElement.value = value;
-    tempElement.setAttribute("readonly", "");
-    tempElement.style.position = "fixed";
-    tempElement.style.left = "-9999px";
-    document.body.appendChild(tempElement);
-    tempElement.select();
-    document.execCommand("copy");
-    document.body.removeChild(tempElement);
-}
 };
 
 const changeStateTask = (id, state) => {
@@ -209,7 +289,7 @@ const changeStateTask = (id, state) => {
 
 // Función para agregar una nueva tarea abierta
 const addOpenTask = (title, raw, text, date, id) => {
-    openTasks.push({ title, raw, text, date, id, completed: false, closed: null, status: null, description: null, due: null, priority: null });
+    openTasks.push({ title, raw, text, date, id, completed: false, closed: null, status: null, description: null, due: null, priority: null, workspace: getCurrentWorkspace() });
     logTaskEvent('TO_OPEN', id)
     // saveTasksToLocalStorage();
 };
@@ -258,14 +338,14 @@ const changeTaskPriority = (id, priority) => {
 }
 
 const createOpenTask = (title, raw, text, date, id) => {
-    openTasks.push({ title, raw, text, date, id, completed: false, closed: null });
+    openTasks.push({ title, raw, text, date, id, completed: false, closed: null, status: null, description: null, due: null, priority: null, workspace: getCurrentWorkspace() });
     logTaskEvent('CREATE', id)
     // saveTasksToLocalStorage();
 };
 
 // Función para agregar una nueva tarea cerrada
 const addClosedTask = (title, raw, text, date, id) => {
-    closedTasks.push({ title, raw, text, date, id, completed: true, closed: new Date().toLocaleDateString('es-ES') });
+    closedTasks.push({ title, raw, text, date, id, completed: true, closed: new Date().toLocaleDateString('es-ES'), status: null, description: null, due: null, priority: null, workspace: getCurrentWorkspace() });
     logTaskEvent('TO_CLOSE', id)
     // saveTasksToLocalStorage();
 };
@@ -285,6 +365,15 @@ const removeClosedTask = (id) => {
 const removeAllTasks = () => {
     openTasks = [];
     closedTasks = [];
+    saveTasksToLocalStorage();
+}
+
+const removeWorkspaceTasks = (workspace = getCurrentWorkspace()) => {
+    openTasks = openTasks.filter(task => (task.workspace || DEFAULT_WORKSPACE) !== workspace);
+    closedTasks = closedTasks.filter(task => (task.workspace || DEFAULT_WORKSPACE) !== workspace);
+    const stickyNotes = JSON.parse(localStorage.getItem('stickyNotes')) || [];
+    const remainingStickies = stickyNotes.filter(sticky => (sticky.workspace || DEFAULT_WORKSPACE) !== workspace);
+    localStorage.setItem('stickyNotes', JSON.stringify(remainingStickies));
     saveTasksToLocalStorage();
 }
 

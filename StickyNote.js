@@ -203,11 +203,13 @@ class StickyNote extends HTMLElement {
   connectedCallback() {
     const x = this.getAttribute('x');
     this.id = this.getAttribute('id');
+    this.workspace = this.getAttribute('workspace') || getCurrentWorkspace();
 
-    if (this.id === 'null') {
-      this.id = JSON.parse(localStorage.getItem('sticky-counter')) || 0;
-      this.id++;
-      localStorage.setItem('sticky-counter', this.id);
+    if (this.id === 'null' || !this.id) {
+      let nextId = JSON.parse(localStorage.getItem('sticky-counter')) || 0;
+      nextId++;
+      this.id = String(nextId);
+      localStorage.setItem('sticky-counter', nextId);
     }
 
     const y = this.getAttribute('y');
@@ -265,31 +267,44 @@ class StickyNote extends HTMLElement {
   }
 
   onMouseUp() {
-    this.dragging = false;
+    if (this.dragging) {
+      this.dragging = false;
+      this.saveSticky();
+    }
   }
 
   onTouchEnd() {
-    this.dragging = false;
+    if (this.dragging) {
+      this.dragging = false;
+      this.saveSticky();
+    }
   }
 
   saveSticky() {
     const stickyNotes = JSON.parse(localStorage.getItem('stickyNotes')) || [];
-    let thisNote = stickyNotes.filter(sticky => sticky.id === this.id)[0];
+    let thisNote = stickyNotes.find(sticky => String(sticky.id) === String(this.id));
     if (thisNote) {
       thisNote.x = this.style.left;
       thisNote.y = this.style.top;
       thisNote.content = this.shadowRoot.querySelector('.content').textContent;
+      thisNote.workspace = this.workspace || getCurrentWorkspace();
       localStorage.setItem('stickyNotes', JSON.stringify(stickyNotes));
     } else {
-      thisNote = { id: this.id, x: this.style.left, y: this.style.top, content: this.shadowRoot.querySelector('.content').textContent };
+      thisNote = {
+        id: this.id,
+        x: this.style.left,
+        y: this.style.top,
+        content: this.shadowRoot.querySelector('.content').textContent,
+        workspace: this.workspace || getCurrentWorkspace()
+      };
       stickyNotes.push(thisNote);
-      localStorage.setItem('stickyNotes', JSON.stringify(stickyNotes))
+      localStorage.setItem('stickyNotes', JSON.stringify(stickyNotes));
     }
   }
 
   removeSticky() {
     let stickyNotes = JSON.parse(localStorage.getItem('stickyNotes')) || [];
-    stickyNotes = stickyNotes.filter(sticky => sticky.id !== this.id);
+    stickyNotes = stickyNotes.filter(sticky => String(sticky.id) !== String(this.id));
     localStorage.setItem('stickyNotes', JSON.stringify(stickyNotes));
     this.remove();
     // saveTasksToLocalStorage();
