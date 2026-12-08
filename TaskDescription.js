@@ -3,81 +3,121 @@ class TaskDescription extends HTMLElement {
     super();
     const template = document.createElement('template');
     template.innerHTML = `<style>
-  /* Estilo para la barra de desplazamiento en general */
+  * {
+    box-sizing: border-box;
+  }
+
   ::-webkit-scrollbar {
     width: 5px;
     border-radius: 20px;
-
   }
 
-  /* Estilo para el fondo de la barra de desplazamiento */
   ::-webkit-scrollbar-track {
-    background-color: #d1d5db;
-    width: 5px;
-
+    background-color: transparent;
   }
 
-  /* Estilo para el "pulgar" de la barra de desplazamiento */
   ::-webkit-scrollbar-thumb {
-    background-color: #9ca3af;
+    background-color: #cbd5e1;
     border-radius: 20px;
-    border: none;
   }
 
-  /* Estilo para el "pulgar" de la barra de desplazamiento cuando se está arrastrando */
   ::-webkit-scrollbar-thumb:hover {
-    background-color: #4b5563;
+    background-color: #94a3b8;
   }
 
   .modal {
     display: none;
     position: fixed;
     z-index: 999;
-    left: 0;
-    top: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
+    padding: 16px;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    background-color: rgba(0, 0, 0, 0.4);
+    background-color: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
   }
 
   .modal-content {
-    background-color: #f3f4f6;
-    border: 1px solid #9ca3af;
-    margin: 10% auto;
-    padding: 20px;
-    border-radius: 10px;
-    width: 80%;
-    max-width: 550px;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 85dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+    animation: modal-in 0.18s ease-out;
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .sheet-handle {
+    display: none;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: #d1d5db;
+    margin: 10px auto 2px auto;
+    flex-shrink: 0;
+  }
+
+  .modal-title-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 18px 20px 14px 20px;
+    border-bottom: 1px solid #f1f5f9;
   }
 
   .modal-title {
     flex-grow: 1;
-    font-size: medium;
-    font-weight: 500;
-    color: #6b7280;
+    min-width: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #111827;
     cursor: pointer;
+    word-break: break-word;
+    padding-top: 2px;
+  }
+
+  .modal-title a {
+    color: #2563eb;
+    text-decoration: none;
+  }
+
+  .modal-title a:hover {
+    text-decoration: underline;
   }
 
   .modal-title-input {
     display: none;
     flex-grow: 1;
+    min-width: 0;
     font-family: inherit;
-    font-size: medium;
-    font-weight: 500;
-    color: #374151;
-    background-color: #e5e7eb;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    padding: 4px 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+    background-color: #f8fafc;
+    border: 1.5px solid #2563eb;
+    border-radius: 8px;
+    padding: 6px 10px;
     outline: none;
-    margin-right: 8px;
-  }
-
-  .modal-title-container {
-    display: flex;
-    align-items: center;
-    gap: 8px;
   }
 
   .title-actions {
@@ -88,53 +128,50 @@ class TaskDescription extends HTMLElement {
   }
 
   .icon-btn {
-    color: #9ca3af;
+    color: #6b7280;
     cursor: pointer;
-    padding: 4px;
-    border-radius: 4px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     border: none;
     background: transparent;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .icon-btn:hover {
-    color: #4b5563;
-    background-color: #e5e7eb;
-  }
-
-  .description {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-    border-radius: 4px;
-    margin-top: .6rem;
-    color: #6b7280;
+    color: #111827;
     background-color: #f3f4f6;
-    padding: 5px;
-    border: 0;
-    resize: none;
-    /* Deshabilita el redimensionamiento manual del textarea */
-    overflow-y: auto;
-    /* Oculta cualquier contenido que sobresalga del textarea */
-    height: 100px;
-    /* Establece la altura inicial del textarea en "auto" */
-    width: 96%;
   }
 
-  .description:focus {
-    outline: 1px solid #cbd5e1;
+  .modal-body-scroll {
+    padding: 16px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
   }
 
   .point {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     flex-shrink: 0;
-    flex-grow: 0;
     border-radius: 50%;
   }
 
   .yellow {
-    background: #facc15;
+    background: #eab308;
   }
 
   .green {
@@ -149,36 +186,31 @@ class TaskDescription extends HTMLElement {
     background: #2563eb;
   }
 
-  .task-status {
-    display: flex;
-    outline: 1px solid #d1d5db;
-    width: fit-content;
-    color: #4b5563;
-    font-size: 9px;
-    font-weight: 400;
+  .task-status,
+  .task-due,
+  .task-priority {
+    display: inline-flex;
     align-items: center;
-    gap: 4px;
-    height: 15px;
-    padding: 0px 6px 0px 4px;
-    border-radius: 25px;
-    flex-basis: 5%;
-    background-color: #e5e7eb;
+    gap: 6px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background-color: #f3f4f6;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .task-due, .task-priority {
-    display: flex;
-    outline: 1px solid #d1d5db;
-    width: fit-content;
-    color: #4b5563;
-    font-size: 9px;
-    font-weight: 400;
-    align-items: center;
-    gap: 4px;
-    height: 15px;
-    padding: 0px 6px 0px 6px;
-    border-radius: 25px;
-    flex-basis: 5%;
+  .task-status:hover,
+  .task-due:hover,
+  .task-priority:hover {
     background-color: #e5e7eb;
+    border-color: #d1d5db;
   }
 
   .task-due {
@@ -187,163 +219,290 @@ class TaskDescription extends HTMLElement {
 
   .pill-select {
     font-family: inherit;
-    font-size: 9px;
-    font-weight: 400;
+    font-size: 12px;
+    font-weight: 500;
     color: inherit;
     background: transparent;
     border: none;
     outline: none;
     cursor: pointer;
-    padding: 0;
+    height: 100%;
+    padding: 0 2px 0 0;
   }
 
   .pill-select option {
-    background-color: #f3f4f6;
+    background-color: #ffffff;
+    color: #1f2937;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+    margin-bottom: 6px;
+  }
+
+  .description {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+    width: 100%;
+    min-height: 140px;
+    max-height: 40dvh;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background-color: #f8fafc;
     color: #374151;
+    font-size: 14px;
+    line-height: 1.55;
+    resize: vertical;
+    overflow-y: auto;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
   }
 
-  .task-done {
-    display: flex;
-    outline: 1px solid #e5e7eb;
-    width: fit-content;
-    color: #4b5563;
-    font-size: 9px;
-    font-weight: 400;
-    align-items: center;
-    gap: 4px;
-    height: 15px;
-    padding: 0px 6px 0px 4px;
-    border-radius: 25px;
-    flex-basis: 5%;
-    background-color: #f3f4f6;
+  .description::placeholder {
+    color: #9ca3af;
   }
 
-  .modal-body {
-    font-size: 16px;
-    line-height: 1.5;
-    margin-bottom: 20px;
-    margin: auto;
-    overflow: auto;
-    max-height: 40vh;
-    display: flex;
-    justify-content: center;
+  .description:focus {
+    border-color: #93c5fd;
+    background-color: #ffffff;
   }
 
-  .sub {
+  .modal-footer {
+    padding: 12px 20px;
+    border-top: 1px solid #f1f5f9;
+    background-color: #f9fafb;
     display: flex;
     align-items: center;
-
-    gap: 10px;
+    justify-content: space-between;
   }
 
   .task-date {
-    margin-top: 1rem;
     color: #6b7280;
-    font-size: x-small;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
 
   @media (prefers-color-scheme: dark) {
+    ::-webkit-scrollbar-thumb {
+      background-color: #4b5563;
+    }
+
+    .modal {
+      background-color: rgba(0, 0, 0, 0.6);
+    }
+
     .modal-content {
       background-color: #111827;
-      border: 1px solid #4b5563;
+      border-color: #374151;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
     }
 
-    .task-status {
-      outline: 1px solid #374151;
-      color: #9ca3af;
-      background-color: #1f2937;
-    }
-    .task-due, .task-priority {
-      outline: 1px solid #374151;
-      color: #9ca3af;
-      background-color: #1f2937;
+    .sheet-handle {
+      background-color: #4b5563;
     }
 
+    .modal-title-container {
+      border-bottom-color: #1f2937;
+    }
 
     .modal-title {
-      color: #e5e7eb;
+      color: #f9fafb;
+    }
+
+    .modal-title a {
+      color: #60a5fa;
     }
 
     .modal-title-input {
       color: #f9fafb;
       background-color: #1f2937;
-      border-color: #4b5563;
+      border-color: #60a5fa;
+    }
+
+    .icon-btn {
+      color: #9ca3af;
     }
 
     .icon-btn:hover {
+      color: #f9fafb;
+      background-color: #1f2937;
+    }
+
+    .task-status,
+    .task-due,
+    .task-priority {
+      border-color: #374151;
       color: #e5e7eb;
+      background-color: #1f2937;
+    }
+
+    .task-status:hover,
+    .task-due:hover,
+    .task-priority:hover {
       background-color: #374151;
+      border-color: #4b5563;
     }
 
     .pill-select option {
       background-color: #1f2937;
-      color: #e5e7eb;
+      color: #f9fafb;
+    }
+
+    .section-label {
+      color: #6b7280;
     }
 
     .description {
-      color: #d1d5db;
-      background-color: #111827;
+      color: #e5e7eb;
+      background-color: #1f2937;
+      border-color: #374151;
+    }
+
+    .description::placeholder {
+      color: #6b7280;
     }
 
     .description:focus {
-      outline: 1px solid #475569;
+      border-color: #60a5fa;
+      background-color: #182234;
+    }
+
+    .modal-footer {
+      border-top-color: #1f2937;
+      background-color: #0f172a;
     }
 
     .task-date {
       color: #9ca3af;
     }
+  }
 
+  @media (max-width: 640px) {
+    .modal {
+      padding: 0;
+      align-items: flex-end;
+    }
+
+    .modal-content {
+      max-width: 100%;
+      max-height: 88dvh;
+      border-radius: 20px 20px 0 0;
+      border-bottom: none;
+      border-left: none;
+      border-right: none;
+      padding-bottom: env(safe-area-inset-bottom);
+      animation: sheet-in 0.2s ease-out;
+    }
+
+    @keyframes sheet-in {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .sheet-handle {
+      display: block;
+    }
+
+    .modal-title-container {
+      padding: 12px 16px 12px 16px;
+    }
+
+    .modal-body-scroll {
+      padding: 14px 16px;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+    }
+
+    .task-status,
+    .task-due,
+    .task-priority {
+      height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .pill-select {
+      font-size: 13px;
+    }
+
+    .description {
+      font-size: 15px;
+      min-height: 130px;
+    }
   }
 
   @media (pointer: coarse) {
     .icon-btn {
-      min-width: 36px;
-      min-height: 36px;
+      width: 38px;
+      height: 38px;
     }
   }
 </style>
 <div class="modal">
   <div class="modal-content">
+    <div class="sheet-handle"></div>
     <div class="modal-title-container">
       <div class="modal-title" title="Doble clic para editar el título"></div>
       <input type="text" class="modal-title-input" placeholder="Título de la tarea...">
       <div class="title-actions">
-        <button class="icon-btn edit-title-btn" title="Editar título" aria-label="Editar título">
-          <svg width="14" height="14" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <button class="icon-btn edit-title-btn" type="button" title="Editar título" aria-label="Editar título">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M11.8536 1.14645C11.6583 0.951184 11.3417 0.951184 11.1465 1.14645L3.71455 8.57836C3.62459 8.66832 3.55263 8.77461 3.50251 8.89155L2.04044 12.303C1.9599 12.491 2.00189 12.709 2.14646 12.8536C2.29103 12.9981 2.50905 13.0401 2.69697 12.9596L6.10847 11.4975C6.2254 11.4474 6.3317 11.3754 6.42166 11.2855L13.8536 3.85355C14.0488 3.65829 14.0488 3.34171 13.8536 3.14645L11.8536 1.14645ZM4.42166 9.28547L11.5 2.20711L12.7929 3.5L5.71455 10.5784L4.21924 11.2192L3.78081 10.7808L4.42166 9.28547Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
           </svg>
         </button>
-        <button class="icon-btn close-btn" title="Cerrar (Esc)" aria-label="Cerrar">
-          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <button class="icon-btn close-btn" type="button" title="Cerrar (Esc)" aria-label="Cerrar">
+          <svg width="16" height="16" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M11.7816 4.03157C12.0062 3.80702 12.0062 3.44295 11.7816 3.2184C11.5571 2.99385 11.193 2.99385 10.9685 3.2184L7.50005 6.68682L4.03164 3.2184C3.80708 2.99385 3.44301 2.99385 3.21846 3.2184C2.99391 3.44295 2.99391 3.80702 3.21846 4.03157L6.68688 7.49999L3.21846 10.9684C2.99391 11.193 2.99391 11.557 3.21846 11.7816C3.44301 12.0061 3.80708 12.0061 4.03164 11.7816L7.50005 8.31316L10.9685 11.7816C11.193 12.0061 11.5571 12.0061 11.7816 11.7816C12.0062 11.557 12.0062 11.193 11.7816 10.9684L8.31322 7.49999L11.7816 4.03157Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path>
           </svg>
         </button>
       </div>
     </div>
-    <div class="sub" style="margin-top: 1rem;">
-      <div class="task-status">
-        <span class="status-dot"></span>
-        <select class="pill-select status-select" aria-label="Estado">
-          <option value="null">No status</option>
-          <option value="progress">Progress</option>
-          <option value="pending">Pending</option>
-          <option value="planned">Planned</option>
-          <option value="stopped">Stopped</option>
-        </select>
+    <div class="modal-body-scroll">
+      <div class="sub">
+        <div class="task-status">
+          <span class="status-dot"></span>
+          <select class="pill-select status-select" aria-label="Estado">
+            <option value="null">Sin estado</option>
+            <option value="progress">Progress</option>
+            <option value="pending">Pending</option>
+            <option value="planned">Planned</option>
+            <option value="stopped">Stopped</option>
+          </select>
+        </div>
+        <div class="task-due" title="Cambiar fecha de entrega"></div>
+        <div class="task-priority">
+          <svg width="13" height="13" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          <select class="pill-select priority-select" aria-label="Prioridad">
+            <option value="null">Sin prioridad</option>
+            <option value="blocker">Blocker</option>
+            <option value="high">Alta</option>
+            <option value="medium">Media</option>
+            <option value="low">Baja</option>
+          </select>
+        </div>
       </div>
-      <div class="task-due" title="Cambiar fecha de entrega"></div>
-      <div class="task-priority">
-        <select class="pill-select priority-select" aria-label="Prioridad">
-          <option value="null">No priority</option>
-          <option value="blocker">Blocker</option>
-          <option value="high">Alta</option>
-          <option value="medium">Media</option>
-          <option value="low">Baja</option>
-        </select>
+      <div>
+        <div class="section-label">Descripción</div>
+        <textarea class="description" placeholder="Añade notas o detalles de la tarea..."></textarea>
       </div>
     </div>
-    <textarea class="description" name="" id="" rows="" placeholder="Añade descripción..."></textarea>
-    <div class="task-date"></div>
+    <div class="modal-footer">
+      <div class="task-date"></div>
+    </div>
   </div>
 </div>`;
 
@@ -460,8 +619,8 @@ class TaskDescription extends HTMLElement {
 
   renderDue(due) {
     const dueEl = this.shadowRoot.querySelector('.task-due');
-    dueEl.style.display = 'flex';
-    const calendarSvg = `<svg width="10" height="10" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.5 1C4.77614 1 5 1.22386 5 1.5V2H10V1.5C10 1.22386 10.2239 1 10.5 1C10.7761 1 11 1.22386 11 1.5V2H12.5C13.3284 2 14 2.67157 14 3.5V12.5C14 13.3284 13.3284 14 12.5 14H2.5C1.67157 14 1 13.3284 1 12.5V3.5C1 2.67157 1.67157 2 2.5 2H4V1.5C4 1.22386 4.22386 1 4.5 1ZM10 3V3.5C10 3.77614 10.2239 4 10.5 4C10.7761 4 11 3.77614 11 3.5V3H12.5C12.7761 3 13 3.22386 13 3.5V5H2V3.5C2 3.22386 2.22386 3 2.5 3H4V3.5C4 3.77614 4.22386 4 4.5 4C4.77614 4 5 3.77614 5 3.5V3H10ZM2 6V12.5C2 12.7761 2.22386 13 2.5 13H12.5C12.7761 13 13 12.7761 13 12.5V6H2ZM7 7.5C7 7.22386 7.22386 7 7.5 7C7.77614 7 8 7.22386 8 7.5C8 7.77614 7.77614 8 7.5 8C7.22386 8 7 7.77614 7 7.5ZM9.5 7C9.22386 7 9 7.22386 9 7.5C9 7.77614 9.22386 8 9.5 8C9.77614 8 10 7.77614 10 7.5C10 7.22386 9.77614 7 9.5 7ZM11 7.5C11 7.22386 11.2239 7 11.5 7C11.7761 7 12 7.22386 12 7.5C12 7.77614 11.7761 8 11.5 8C11.2239 8 11 7.77614 11 7.5ZM11.5 9C11.2239 9 11 9.22386 11 9.5C11 9.77614 11.2239 10 11.5 10C11.7761 10 12 9.77614 12 9.5C12 9.22386 11.7761 9 11.5 9ZM9 9.5C9 9.22386 9.22386 9 9.5 9C9.77614 9 10 9.22386 10 9.5C10 9.77614 9.77614 10 9.5 10C9.22386 10 9 9.77614 9 9.5ZM7.5 9C7.22386 9 7 9.22386 7 9.5C7 9.77614 7.22386 10 7.5 10C7.77614 10 8 9.77614 8 9.5C8 9.22386 7.77614 9 7.5 9ZM5 9.5C5 9.22386 5.22386 9 5.5 9C5.77614 9 6 9.22386 6 9.5C6 9.77614 5.77614 10 5.5 10C5.22386 10 5 9.77614 5 9.5ZM3.5 9C3.22386 9 3 9.22386 3 9.5C3 9.77614 3.22386 10 3.5 10C3.77614 10 4 9.77614 4 9.5C4 9.22386 3.77614 9 3.5 9ZM3 11.5C3 11.2239 3.22386 11 3.5 11C3.77614 11 4 11.2239 4 11.5C4 11.7761 3.77614 12 3.5 12C3.22386 12 3 11.7761 3 11.5ZM5.5 11C5.22386 11 5 11.2239 5 11.5C5 11.7761 5.22386 12 5.5 12C5.77614 12 6 11.7761 6 11.5C6 11.2239 5.77614 11 5.5 11ZM7 11.5C7 11.2239 7.22386 11 7.5 11C7.77614 11 8 11.2239 8 11.5C8 11.7761 7.77614 12 7.5 12C7.22386 12 7 11.7761 7 11.5ZM9.5 11C9.22386 11 9 11.2239 9 11.5C9 11.7761 9.22386 12 9.5 12C9.77614 12 10 11.7761 10 11.5C10 11.2239 9.77614 11 9.5 11Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>`;
+    dueEl.style.display = 'inline-flex';
+    const calendarSvg = `<svg width="13" height="13" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.5 1C4.77614 1 5 1.22386 5 1.5V2H10V1.5C10 1.22386 10.2239 1 10.5 1C10.7761 1 11 1.22386 11 1.5V2H12.5C13.3284 2 14 2.67157 14 3.5V12.5C14 13.3284 13.3284 14 12.5 14H2.5C1.67157 14 1 13.3284 1 12.5V3.5C1 2.67157 1.67157 2 2.5 2H4V1.5C4 1.22386 4.22386 1 4.5 1ZM10 3V3.5C10 3.77614 10.2239 4 10.5 4C10.7761 4 11 3.77614 11 3.5V3H12.5C12.7761 3 13 3.22386 13 3.5V5H2V3.5C2 3.22386 2.22386 3 2.5 3H4V3.5C4 3.77614 4.22386 4 4.5 4C4.77614 4 5 3.77614 5 3.5V3H10ZM2 6V12.5C2 12.7761 2.22386 13 2.5 13H12.5C12.7761 13 13 12.7761 13 12.5V6H2ZM7 7.5C7 7.22386 7.22386 7 7.5 7C7.77614 7 8 7.22386 8 7.5C8 7.77614 7.77614 8 7.5 8C7.22386 8 7 7.77614 7 7.5ZM9.5 7C9.22386 7 9 7.22386 9 7.5C9 7.77614 9.22386 8 9.5 8C9.77614 8 10 7.77614 10 7.5C10 7.22386 9.77614 7 9.5 7ZM11 7.5C11 7.22386 11.2239 7 11.5 7C11.7761 7 12 7.22386 12 7.5C12 7.77614 11.7761 8 11.5 8C11.2239 8 11 7.77614 11 7.5ZM11.5 9C11.2239 9 11 9.22386 11 9.5C11 9.77614 11.2239 10 11.5 10C11.7761 10 12 9.77614 12 9.5C12 9.22386 11.7761 9 11.5 9ZM9 9.5C9 9.22386 9.22386 9 9.5 9C9.77614 9 10 9.22386 10 9.5C10 9.77614 9.77614 10 9.5 10C9.22386 10 9 9.77614 9 9.5ZM7.5 9C7.22386 9 7 9.22386 7 9.5C7 9.77614 7.22386 10 7.5 10C7.77614 10 8 9.77614 8 9.5C8 9.22386 7.77614 9 7.5 9ZM5 9.5C5 9.22386 5.22386 9 5.5 9C5.77614 9 6 9.22386 6 9.5C6 9.77614 5.77614 10 5.5 10C5.22386 10 5 9.77614 5 9.5ZM3.5 9C3.22386 9 3 9.22386 3 9.5C3 9.77614 3.22386 10 3.5 10C3.77614 10 4 9.77614 4 9.5C4 9.22386 3.77614 9 3.5 9ZM3 11.5C3 11.2239 3.22386 11 3.5 11C3.77614 11 4 11.2239 4 11.5C4 11.7761 3.77614 12 3.5 12C3.22386 12 3 11.7761 3 11.5ZM5.5 11C5.22386 11 5 11.2239 5 11.5C5 11.7761 5.22386 12 5.5 12C5.77614 12 6 11.7761 6 11.5C6 11.2239 5.77614 11 5.5 11ZM7 11.5C7 11.2239 7.22386 11 7.5 11C7.77614 11 8 11.2239 8 11.5C8 11.7761 7.77614 12 7.5 12C7.22386 12 7 11.7761 7 11.5ZM9.5 11C9.22386 11 9 11.2239 9 11.5C9 11.7761 9.22386 12 9.5 12C9.77614 12 10 11.7761 10 11.5C10 11.2239 9.77614 11 9.5 11Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>`;
     dueEl.innerHTML = due && due !== 'null'
       ? `${calendarSvg} ${due}`
       : `${calendarSvg} Sin fecha`;
@@ -561,7 +720,7 @@ class TaskDescription extends HTMLElement {
 
   show() {
     this.isOpen = true;
-    this.shadowRoot.querySelector('.modal').style.display = 'block';
+    this.shadowRoot.querySelector('.modal').style.display = 'flex';
     window.DailyDocketHistory?.push('task-description', () => this.close(true));
   }
 
