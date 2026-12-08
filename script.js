@@ -890,7 +890,7 @@ window.toggleZenMode = (force) => {
 
 document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !document.body.classList.contains('zen-mode')) return;
-    const hasOpenModal = document.querySelector('app-hub, workspaces-modal, preferences-modal, calendar-view, stats-modal, scratchpad-modal, task-due-date, date-picker')
+    const hasOpenModal = document.querySelector('app-hub, workspaces-modal, preferences-modal, calendar-view, stats-modal, scratchpad-modal, focus-modal, task-due-date, date-picker')
         || document.querySelector('task-description')?.isOpen
         || document.querySelector('contextual-menu')?.isOpen;
     if (hasOpenModal) return;
@@ -1153,7 +1153,7 @@ if (localStorage.getItem('clock-visible') === 'true') {
     const getPullAction = () => window.DailyDocketPrefs?.get().pullAction || 'filter';
 
     const hasBlockingOverlay = () => Boolean(
-        document.querySelector('app-hub, workspaces-modal, preferences-modal, calendar-view, stats-modal, scratchpad-modal, task-due-date, date-picker, .dd-import-dialog, .dd-delete-dialog')
+        document.querySelector('app-hub, workspaces-modal, preferences-modal, calendar-view, stats-modal, scratchpad-modal, focus-modal, task-due-date, date-picker, .dd-import-dialog, .dd-delete-dialog')
         || document.querySelector('task-description')?.isOpen
         || document.querySelector('contextual-menu')?.isOpen
     );
