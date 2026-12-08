@@ -157,6 +157,7 @@ hr {
         <style>${style}</style>
         ${html}
       `;
+    window.DailyDocketPrefs?.applyToRoot(this.shadowRoot);
 
     const prevMonthButton = this.shadowRoot.querySelector('.prev-month');
     const nextMonthButton = this.shadowRoot.querySelector('.next-month');

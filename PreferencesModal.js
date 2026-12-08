@@ -584,3 +584,10 @@ class PreferencesModal extends HTMLElement {
 }
 
 customElements.define('preferences-modal', PreferencesModal);
+
+window.openPreferencesModal = function () {
+  const container = document.querySelector('.app-hub') || document.body;
+  if (!container.querySelector('preferences-modal')) {
+    container.appendChild(document.createElement('preferences-modal'));
+  }
+};

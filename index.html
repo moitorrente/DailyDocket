@@ -11,13 +11,13 @@
     <link rel="manifest" href="manifest.json">
     <title>DailyDocket</title>
     <link rel="stylesheet" href="style.css">
+    <script defer src="utils.js"></script>
     <script defer src="preferences.js"></script>
     <script defer src="task.js"></script>
     <script defer src="timer.js"></script>
     <script defer src="AppHub.js"></script>
     <script defer src="OverlayComponent.js"></script>
     <script defer src="MyCounter.js"></script>
-    <script defer src="MovableElement.js"></script>
     <script defer src="StickyNote.js"></script>
     <script defer src="Calendar.js"></script>
     <script defer src="CalendarView.js"></script>
@@ -70,7 +70,7 @@
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 11.5V19"></path>
                         </svg>
                     </button>
-                    <button class="header-icon-btn" type="button" title="Preferencias (/settings)" aria-label="Preferencias" onclick="document.querySelector('input-text').preferences()">
+                    <button class="header-icon-btn" type="button" title="Preferencias (/settings)" aria-label="Preferencias" onclick="window.openPreferencesModal?.()">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="12" cy="12" r="3"></circle>
                             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -91,11 +91,6 @@
                 <div class="overlay-container"></div>
 
                 <div class="sticky-notes"></div>
-                <div class="lateral-container" style="display: none; justify-content: center; margin-top: 1rem;">
-                    <div style="display: flex; flex-direction: column; gap: 10px; align-items: center;">
-
-                    </div>
-                </div>
                 <contextual-menu></contextual-menu>
                 <div class="app-hub">
                 </div>

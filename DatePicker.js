@@ -318,17 +318,13 @@ class DatePicker extends HTMLElement {
     const selectButton = this.shadowRoot.querySelector('.select');
     selectButton.addEventListener('click', () => {
       if (!datepickerText.value) {
-        const event = new CustomEvent('toast-message', {
-          detail: 'Fecha no válida'
-        });
-        document.dispatchEvent(event);
+        showToast('Fecha no válida');
       } else {
         const partes = datepickerText.value.split('-');
         const fecha = `${partes[2]}/${partes[1]}/${partes[0]}`;
         taskEditDue(this.taskid, fecha);
         this.closeModal();
-        const eventClose = new CustomEvent('close-task-due', {});
-        document.dispatchEvent(eventClose);
+        document.dispatchEvent(new CustomEvent('close-task-due'));
       }
     });
 
@@ -340,13 +336,3 @@ class DatePicker extends HTMLElement {
   }
 }
 customElements.define('date-picker', DatePicker);
-
-
-function formatDate(dateString) {
-  const date = new Date(dateString);
-  const day = date.getDate().toString().padStart(2, "0");
-  const month = (date.getMonth() + 1).toString().padStart(2, "0");
-  const year = date.getFullYear().toString();
-  if (isNaN(day) || isNaN(month) || isNaN(year)) return false;
-  return `${day}/${month}/${year}`;
-}

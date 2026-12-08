@@ -7,6 +7,7 @@
     closedOpen: false
   };
 
+  const DARK_MEDIA_RE = /@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)/g;
   const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   function loadPrefs() {
@@ -20,6 +21,7 @@
   }
 
   let prefs = loadPrefs();
+  let closedAppliedOnBoot = false;
 
   function getResolvedTheme(theme = prefs.theme) {
     if (theme === 'dark') return 'dark';
@@ -27,40 +29,38 @@
     return darkMediaQuery.matches ? 'dark' : 'light';
   }
 
-  function applyMediaRulesToSheets(styleSheets, theme) {
-    if (!styleSheets) return;
-    const targetMedia =
-      theme === 'dark' ? 'all' : theme === 'light' ? 'not all' : '(prefers-color-scheme: dark)';
+  function applyThemeToStyleElements(root, theme) {
+    if (!root || !root.querySelectorAll) return;
+    const replacement =
+      theme === 'dark'
+        ? '@media all'
+        : theme === 'light'
+          ? '@media not all'
+          : '@media (prefers-color-scheme: dark)';
 
-    for (let i = 0; i < styleSheets.length; i++) {
-      let rules;
-      try {
-        rules = styleSheets[i].cssRules;
-      } catch (e) {
-        continue;
-      }
-      if (!rules) continue;
-      for (let j = 0; j < rules.length; j++) {
-        const rule = rules[j];
-        if (rule.type === CSSRule.MEDIA_RULE) {
-          if (rule.__ddDarkMedia || rule.media.mediaText === '(prefers-color-scheme: dark)') {
-            rule.__ddDarkMedia = true;
-            if (rule.media.mediaText !== targetMedia) {
-              rule.media.mediaText = targetMedia;
-            }
-          }
+    const styles = root.querySelectorAll('style');
+    for (let i = 0; i < styles.length; i++) {
+      const styleEl = styles[i];
+      if (styleEl.__ddOrigCss === undefined) {
+        if (!DARK_MEDIA_RE.test(styleEl.textContent)) {
+          DARK_MEDIA_RE.lastIndex = 0;
+          continue;
         }
+        DARK_MEDIA_RE.lastIndex = 0;
+        styleEl.__ddOrigCss = styleEl.textContent;
+      }
+      const nextCss = theme === 'system'
+        ? styleEl.__ddOrigCss
+        : styleEl.__ddOrigCss.replace(DARK_MEDIA_RE, replacement);
+      if (styleEl.textContent !== nextCss) {
+        styleEl.textContent = nextCss;
       }
     }
   }
 
   function applyThemeToTree(root, theme) {
     if (!root) return;
-    if (root === document) {
-      applyMediaRulesToSheets(document.styleSheets, theme);
-    } else if (root.styleSheets) {
-      applyMediaRulesToSheets(root.styleSheets, theme);
-    }
+    applyThemeToStyleElements(root, theme);
 
     const elements = root.querySelectorAll ? root.querySelectorAll('*') : [];
     for (let i = 0; i < elements.length; i++) {
@@ -98,9 +98,12 @@
     updateThemeColorMeta(resolved);
     applyThemeToTree(document, prefs.theme);
 
-    const closedDetails = document.querySelector('details');
-    if (closedDetails && !closedDetails.__ddUserToggled) {
-      closedDetails.open = Boolean(prefs.closedOpen);
+    if (!closedAppliedOnBoot) {
+      const closedDetails = document.querySelector('details');
+      if (closedDetails) {
+        closedDetails.open = Boolean(prefs.closedOpen);
+        closedAppliedOnBoot = true;
+      }
     }
 
     document.dispatchEvent(new CustomEvent('theme-changed', {
@@ -111,21 +114,17 @@
     }));
   }
 
-  // Intercept attachShadow so every newly created Web Component (including nested ones)
-  // immediately inherits the user's chosen theme without FOUC.
+  // Interceptar attachShadow para que cualquier Web Component nuevo adopte el tema elegido al instante
   const originalAttachShadow = Element.prototype.attachShadow;
   Element.prototype.attachShadow = function (init) {
     const shadow = originalAttachShadow.call(this, init);
-    queueMicrotask(() => {
+    const syncShadow = () => {
       if (prefs.theme !== 'system') {
         applyThemeToTree(shadow, prefs.theme);
       }
-    });
-    requestAnimationFrame(() => {
-      if (prefs.theme !== 'system') {
-        applyThemeToTree(shadow, prefs.theme);
-      }
-    });
+    };
+    queueMicrotask(syncShadow);
+    requestAnimationFrame(syncShadow);
     return shadow;
   };
 
@@ -153,22 +152,18 @@
     isDark() {
       return getResolvedTheme(prefs.theme) === 'dark';
     },
+    applyToRoot(root) {
+      if (prefs.theme !== 'system') {
+        applyThemeToTree(root, prefs.theme);
+      }
+    },
     apply() {
       applyAllPreferences();
     }
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      const closedDetails = document.querySelector('details');
-      if (closedDetails) {
-        closedDetails.addEventListener('toggle', () => {
-          closedDetails.__ddUserToggled = true;
-        });
-      }
-      applyAllPreferences();
-    });
-  } else {
-    applyAllPreferences();
-  }
+  // Ejecutar ahora y volver a sincronizar tras montar todos los scripts defer
+  applyAllPreferences();
+  document.addEventListener('DOMContentLoaded', () => applyAllPreferences());
+  window.addEventListener('load', () => applyAllPreferences());
 })();
