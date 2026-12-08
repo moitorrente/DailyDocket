@@ -6,6 +6,7 @@
     sound: true,
     fontSize: 'normal', // 'normal' | 'large'
     sortBy: 'manual', // 'manual' | 'priority' | 'due'
+    pullAction: 'filter', // 'filter' | 'today' | 'pad' | 'new' | 'off'
     closedOpen: false
   };
 

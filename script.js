@@ -1104,13 +1104,37 @@ if (localStorage.getItem('clock-visible') === 'true') {
     }, { passive: true });
 })();
 
-// Pull-to-filter: tirar hacia abajo en el tope superior para abrir búsqueda/filtros
+// Gesto configurable al tirar hacia abajo en el tope superior en móvil
 (() => {
+    const PULL_ACTIONS = {
+        filter: {
+            pullLabel: 'Tirar para buscar',
+            readyLabel: 'Soltar para buscar',
+            icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`
+        },
+        today: {
+            pullLabel: 'Tirar para ver Hoy',
+            readyLabel: 'Soltar para alternar Hoy',
+            icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>`
+        },
+        pad: {
+            pullLabel: 'Tirar para Bloc de notas',
+            readyLabel: 'Soltar para abrir Bloc',
+            icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>`
+        },
+        new: {
+            pullLabel: 'Tirar para nueva tarea',
+            readyLabel: 'Soltar para escribir',
+            icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`
+        }
+    };
+
     const indicator = document.createElement('div');
     indicator.className = 'pull-filter-indicator';
     indicator.setAttribute('aria-hidden', 'true');
-    indicator.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg><span class="pull-label">Tirar para buscar</span>`;
+    indicator.innerHTML = `<span class="pull-icon"></span><span class="pull-label"></span>`;
     document.body.appendChild(indicator);
+    const iconEl = indicator.querySelector('.pull-icon');
     const labelEl = indicator.querySelector('.pull-label');
 
     const THRESHOLD = 58;
@@ -1119,6 +1143,9 @@ if (localStorage.getItem('clock-visible') === 'true') {
     let tracking = false;
     let pulling = false;
     let ready = false;
+    let currentActionKey = 'filter';
+
+    const getPullAction = () => window.DailyDocketPrefs?.get().pullAction || 'filter';
 
     const hasBlockingOverlay = () => Boolean(
         document.querySelector('app-hub, workspaces-modal, preferences-modal, calendar-view, stats-modal, scratchpad-modal, task-due-date, date-picker, .dd-import-dialog, .dd-delete-dialog')
@@ -1138,13 +1165,21 @@ if (localStorage.getItem('clock-visible') === 'true') {
 
     document.addEventListener('touchstart', (e) => {
         if (e.touches.length !== 1 || window.scrollY > 2 || hasBlockingOverlay()) return;
-        const filterBar = document.querySelector('filter-bar');
-        if (!filterBar || filterBar.isOpen || filterBar.classList.contains('visible')) return;
+        const actionKey = getPullAction();
+        if (actionKey === 'off' || !PULL_ACTIONS[actionKey]) return;
+        if (actionKey === 'filter') {
+            const filterBar = document.querySelector('filter-bar');
+            if (!filterBar || filterBar.isOpen || filterBar.classList.contains('visible')) return;
+        }
         const path = e.composedPath ? e.composedPath() : [];
         const ignored = path.some(el => el instanceof HTMLElement && (
             el.tagName === 'HEADER' || el.tagName === 'INPUT-TEXT' || el.tagName === 'FILTER-BAR'
         ));
         if (ignored) return;
+        currentActionKey = actionKey;
+        const cfg = PULL_ACTIONS[currentActionKey];
+        iconEl.innerHTML = cfg.icon;
+        labelEl.textContent = cfg.pullLabel;
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         tracking = true;
@@ -1175,6 +1210,7 @@ if (localStorage.getItem('clock-visible') === 'true') {
 
         if (e.cancelable) e.preventDefault();
 
+        const cfg = PULL_ACTIONS[currentActionKey] || PULL_ACTIONS.filter;
         const clamped = Math.max(0, Math.min(84, dy * 0.6));
         const progress = Math.min(1, dy / THRESHOLD);
         const isReady = dy >= THRESHOLD;
@@ -1182,7 +1218,7 @@ if (localStorage.getItem('clock-visible') === 'true') {
         if (isReady !== ready) {
             ready = isReady;
             indicator.classList.toggle('ready', ready);
-            labelEl.textContent = ready ? 'Soltar para buscar' : 'Tirar para buscar';
+            labelEl.textContent = ready ? cfg.readyLabel : cfg.pullLabel;
             if (ready) window.vibrateFeedback?.(8);
         }
 
@@ -1193,15 +1229,31 @@ if (localStorage.getItem('clock-visible') === 'true') {
 
     document.addEventListener('touchend', () => {
         if (!tracking) return;
-        const shouldOpen = pulling && ready;
+        const shouldRun = pulling && ready;
+        const actionKey = currentActionKey;
         resetIndicator();
-        if (shouldOpen) {
+        if (!shouldRun) return;
+
+        window.vibrateFeedback?.(12);
+        if (actionKey === 'filter') {
             const filterBar = document.querySelector('filter-bar');
             if (filterBar) {
                 filterBar.toggle(true);
-                window.vibrateFeedback?.(10);
                 setTimeout(() => filterBar.searchInput?.focus(), 40);
             }
+        } else if (actionKey === 'today') {
+            const isTodayActive = window.DailyDocketFilter?.due === 'today';
+            if (isTodayActive) {
+                clearTaskFilter();
+                showToast('Mostrando todas las tareas');
+            } else {
+                setTaskFilter({ due: 'today' });
+                showToast('Filtrado: tareas de hoy');
+            }
+        } else if (actionKey === 'pad') {
+            document.querySelector('input-text')?.pad();
+        } else if (actionKey === 'new') {
+            document.querySelector('input-text')?.input?.focus();
         }
     }, { passive: true });
 

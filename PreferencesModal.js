@@ -13,6 +13,7 @@ class PreferencesModal extends HTMLElement {
       closedOpen: false
     };
     const sortBy = prefs.sortBy || 'manual';
+    const pullAction = prefs.pullAction || 'filter';
     const soundEnabled = prefs.sound !== false;
 
     shadowRoot.innerHTML = `<style>
@@ -195,6 +196,26 @@ class PreferencesModal extends HTMLElement {
     color: var(--text-primary, #111827);
   }
 
+  .pref-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: var(--surface-subtle, #f3f4f6);
+    border: 1px solid var(--border-color, #e5e7eb);
+    color: var(--text-primary, #111827);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 10px;
+    border-radius: var(--radius-md, 10px);
+    outline: none;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .pref-select:focus {
+    border-color: var(--accent, #2563eb);
+  }
+
   .version-badge {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 11px;
@@ -281,6 +302,20 @@ class PreferencesModal extends HTMLElement {
             </div>
           </div>
 
+          <div class="pref-row column">
+            <div class="pref-info">
+              <span class="pref-label">Gesto al tirar hacia abajo</span>
+              <span class="pref-desc">Acción rápida al estirar desde el tope superior en móvil</span>
+            </div>
+            <select id="pref-pull-action" class="pref-select" aria-label="Gesto al tirar hacia abajo">
+              <option value="filter" ${pullAction === 'filter' ? 'selected' : ''}>Buscar y filtrar</option>
+              <option value="today" ${pullAction === 'today' ? 'selected' : ''}>Filtrar tareas de hoy</option>
+              <option value="pad" ${pullAction === 'pad' ? 'selected' : ''}>Abrir Bloc de notas</option>
+              <option value="new" ${pullAction === 'new' ? 'selected' : ''}>Escribir nueva tarea</option>
+              <option value="off" ${pullAction === 'off' ? 'selected' : ''}>Desactivado</option>
+            </select>
+          </div>
+
           <div class="pref-row">
             <div class="pref-info">
               <span class="pref-label">Sonido de aviso</span>
@@ -359,6 +394,11 @@ class PreferencesModal extends HTMLElement {
           window.vibrateFeedback?.(8);
         });
       });
+    });
+
+    shadowRoot.querySelector('#pref-pull-action').addEventListener('change', (e) => {
+      window.DailyDocketPrefs?.set({ pullAction: e.target.value });
+      window.vibrateFeedback?.(8);
     });
 
     shadowRoot.querySelector('#pref-sound').addEventListener('change', (e) => {
