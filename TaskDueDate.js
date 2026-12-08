@@ -214,7 +214,7 @@ class TaskDueDate extends HTMLElement {
     this.shadowRoot.appendChild(template.content.cloneNode(true));
 
     const closeButton = this.shadowRoot.querySelector('.close');
-    closeButton.addEventListener('click', () => this.remove());
+    closeButton.addEventListener('click', () => this.closeModal());
     this.taskId;
 
     const tomorrow = this.shadowRoot.querySelector('.tomorrow');
@@ -223,9 +223,19 @@ class TaskDueDate extends HTMLElement {
     week.textContent = getDateAfterDays(7);
     this.taskId;
 
+    this._closed = false;
     this.handleKeyDown = this.handleKeyDown.bind(this);
     this.handleCloseTaskDue = this.handleCloseTaskDue.bind(this);
     this.handleDueDateMessage = this.handleDueDateMessage.bind(this);
+  }
+
+  closeModal(fromPopState = false) {
+    if (this._closed) return;
+    this._closed = true;
+    if (!fromPopState) {
+      window.DailyDocketHistory?.pop('task-due-date');
+    }
+    this.remove();
   }
 
   disconnectedCallback() {
@@ -237,12 +247,12 @@ class TaskDueDate extends HTMLElement {
   handleKeyDown(event) {
     const exists = document.querySelector('date-picker');
     if (event.key === 'Escape' && !exists) {
-      this.remove();
+      this.closeModal();
     }
   }
 
   handleCloseTaskDue() {
-    this.remove();
+    this.closeModal();
   }
 
   handleDueDateMessage(event) {
@@ -256,12 +266,13 @@ class TaskDueDate extends HTMLElement {
     document.addEventListener('keydown', this.handleKeyDown);
     document.addEventListener('close-task-due', this.handleCloseTaskDue);
     document.addEventListener('due-date-message', this.handleDueDateMessage);
+    window.DailyDocketHistory?.push('task-due-date', () => this.closeModal(true));
 
     this.shadowRoot.querySelector('.remove-date').addEventListener('click', () => {
       if (this.taskId !== undefined && this.taskId !== null) {
         updateDue(this.taskId, null);
       }
-      this.remove();
+      this.closeModal();
     });
 
     const dateDiv = [...this.shadowRoot.querySelectorAll('.date')];
@@ -269,7 +280,7 @@ class TaskDueDate extends HTMLElement {
       const dateValue = div.querySelector('.date-value').textContent;
       if (dateValue && this.taskId !== undefined && this.taskId !== null) {
         updateDue(this.taskId, dateValue);
-        this.remove();
+        this.closeModal();
       }
     }));
 
@@ -287,7 +298,7 @@ class TaskDueDate extends HTMLElement {
 
     this.shadowRoot.addEventListener('click', (event) => {
       if (!event.target.closest('.modal-content')) {
-        this.remove();
+        this.closeModal();
       }
     });
   }

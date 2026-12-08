@@ -194,12 +194,22 @@ class DatePicker extends HTMLElement {
     this.shadowRoot.appendChild(template.content.cloneNode(true));
 
     const closeButton = this.shadowRoot.querySelector('.close');
-    closeButton.addEventListener('click', () => this.remove());
+    closeButton.addEventListener('click', () => this.closeModal());
 
+    this._closed = false;
     this.handleKeyDown = this.handleKeyDown.bind(this);
     this.handleDateSelected = this.handleDateSelected.bind(this);
     this.handleLaunchDatepicker = this.handleLaunchDatepicker.bind(this);
 
+  }
+
+  closeModal(fromPopState = false) {
+    if (this._closed) return;
+    this._closed = true;
+    if (!fromPopState) {
+      window.DailyDocketHistory?.pop('date-picker');
+    }
+    this.remove();
   }
 
   disconnectedCallback() {
@@ -209,15 +219,15 @@ class DatePicker extends HTMLElement {
   }
 
   handleKeyDown(event) {
-    if (event.key === 'Escape') this.remove();
+    if (event.key === 'Escape') this.closeModal();
   }
 
   handleDateSelected(event) {
     this.shadowRoot.querySelector('input').value = event.detail;
     taskEditDue(this.taskid, formatDate(event.detail));
+    this.closeModal();
     const eventClose = new CustomEvent('close-task-due', {});
     document.dispatchEvent(eventClose);
-    this.remove();
   }
 
   handleLaunchDatepicker(event) {
@@ -229,6 +239,7 @@ class DatePicker extends HTMLElement {
     document.addEventListener('keydown', this.handleKeyDown);
     document.addEventListener('date-selected', this.handleDateSelected);
     document.addEventListener('launch-datepicker', this.handleLaunchDatepicker);
+    window.DailyDocketHistory?.push('date-picker', () => this.closeModal(true));
 
     const datepickerText = this.shadowRoot.querySelector('#date-picker-text');
     const selectButton = this.shadowRoot.querySelector('.select');
@@ -242,15 +253,15 @@ class DatePicker extends HTMLElement {
         const partes = datepickerText.value.split('-');
         const fecha = `${partes[2]}/${partes[1]}/${partes[0]}`;
         taskEditDue(this.taskid, fecha);
+        this.closeModal();
         const eventClose = new CustomEvent('close-task-due', {});
         document.dispatchEvent(eventClose);
-        this.remove();
       }
     });
 
     this.shadowRoot.addEventListener('click', (event) => {
       if (!event.target.closest('.modal-content')) {
-        this.remove();
+        this.closeModal();
       }
     });
   }

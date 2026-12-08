@@ -191,6 +191,31 @@ class SidebarNavigation extends HTMLElement {
       margin: 0;
     }
 
+    @media (hover: none), (pointer: coarse) {
+      .ws-actions {
+        display: flex;
+      }
+    }
+
+    @media (pointer: coarse) {
+      li.ws-item {
+        min-height: 44px;
+        box-sizing: border-box;
+      }
+      .ws-action-btn {
+        min-width: 36px;
+        min-height: 36px;
+      }
+      #close {
+        min-width: 36px;
+        min-height: 36px;
+      }
+      #add {
+        width: 38px;
+        height: 38px;
+      }
+    }
+
     @media (prefers-color-scheme: dark) {
       .sidebar {
         background-color: #111827;
@@ -335,16 +360,24 @@ class SidebarNavigation extends HTMLElement {
     this.backdrop.classList.add("show");
     this.input.disabled = false;
     this.renderList();
-    setTimeout(() => this.input.focus(), 50);
+    window.DailyDocketHistory?.push('sidebar', () => this.hideSidebar(true));
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      setTimeout(() => this.input.focus(), 50);
+    }
   }
 
-  hideSidebar() {
+  hideSidebar(fromPopState = false) {
     this.sidebar.classList.remove("show");
     this.backdrop.classList.remove("show");
     this.input.disabled = true;
     this.editingWorkspace = null;
-    const mainInput = document.querySelector('input-text')?.shadowRoot?.querySelector('input');
-    if (mainInput) mainInput.focus();
+    if (!fromPopState) {
+      window.DailyDocketHistory?.pop('sidebar');
+    }
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      const mainInput = document.querySelector('input-text')?.shadowRoot?.querySelector('input');
+      if (mainInput) mainInput.focus();
+    }
   }
 
   addWorkspace() {

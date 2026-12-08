@@ -73,6 +73,7 @@ color: #fb923c;
 .info {
 font-size: 0.5rem;
 width: 110px;
+max-width: 180px;
 display: none;
 background-color: #f9fafb;
 border: 1px solid #d1d5db;
@@ -84,6 +85,7 @@ position: absolute;
 bottom: 15px;
 left: -95px;
 z-index: 113;
+box-sizing: border-box;
 }
 
 .icon{
@@ -103,7 +105,14 @@ font-weight: 500;
 }
 
 
+@media (hover: hover) {
 .icon:hover + .info, .icon:focus + .info {
+opacity: 1;
+display: inline-block;
+}
+}
+
+.info.open {
 opacity: 1;
 display: inline-block;
 }
@@ -141,6 +150,13 @@ color: #fdba74;
 }
 
 }`;
+        this.info = info;
+        this.handleOutsideClick = (e) => {
+            if (!e.composedPath().includes(this)) {
+                this.info.classList.remove('open');
+            }
+        };
+
         // Attach the created elements to the shadow dom
         shadow.appendChild(style);
         if (this.dataType === 'date') {
@@ -154,11 +170,28 @@ color: #fdba74;
                 });
                 document.dispatchEvent(event);
             });
+        } else {
+            wrapper.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.info.classList.toggle('open');
+            });
         }
 
         shadow.appendChild(wrapper);
         wrapper.appendChild(icon);
         wrapper.appendChild(info);
+    }
+
+    connectedCallback() {
+        if (this.dataType !== 'date') {
+            document.addEventListener('click', this.handleOutsideClick, true);
+        }
+    }
+
+    disconnectedCallback() {
+        if (this.dataType !== 'date') {
+            document.removeEventListener('click', this.handleOutsideClick, true);
+        }
     }
 }
 

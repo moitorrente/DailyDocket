@@ -3,7 +3,18 @@ class ContextualMenu extends HTMLElement {
     super();
     this.attachShadow({ mode: 'open' });
     this.lastTaskClicked = null;
+    this.isOpen = false;
     this.shadowRoot.innerHTML = `<style>
+  .menu-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 9998;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   .menu {
     background-color: #f9fafb;
     border: 1px solid #d1d5db;
@@ -44,7 +55,8 @@ class ContextualMenu extends HTMLElement {
     z-index: 100;
   }
 
-  .menu-sub-list:hover {
+  .menu-sub-list:hover,
+  .menu-sub-list.open {
     display: flex;
   }
 
@@ -71,6 +83,8 @@ class ContextualMenu extends HTMLElement {
     position: relative;
     text-align: left;
     width: 100%;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .menu-button:hover {
@@ -93,6 +107,11 @@ class ContextualMenu extends HTMLElement {
     margin-right: 0;
     position: absolute;
     right: 8px;
+    transition: transform 0.2s ease;
+  }
+
+  .submenu.open svg:nth-of-type(2) {
+    transform: rotate(90deg);
   }
 
   .menu-button--delete:hover {
@@ -148,8 +167,56 @@ class ContextualMenu extends HTMLElement {
       cursor: pointer;
     }
   }
+
+  @media (max-width: 768px), (hover: none) {
+    .menu-backdrop.visible {
+      display: block;
+    }
+
+    .menu {
+      position: fixed;
+      left: 0 !important;
+      right: 0;
+      bottom: 0;
+      top: auto !important;
+      width: 100%;
+      max-height: 80dvh;
+      overflow-y: auto;
+      border-radius: 14px 14px 0 0;
+      padding: 8px 8px calc(12px + env(safe-area-inset-bottom)) 8px;
+      box-sizing: border-box;
+    }
+
+    .menu-button {
+      min-height: 44px;
+      font-size: 15px;
+      padding: 10px 36px 10px 12px;
+    }
+
+    .menu-sub-list {
+      position: static;
+      width: 100%;
+      border: none;
+      box-shadow: none;
+      padding-left: 24px;
+      box-sizing: border-box;
+      display: none;
+    }
+
+    .menu-sub-list:hover,
+    .menu-button:hover+.menu-sub-list {
+      display: none;
+    }
+
+    .menu-sub-list.open,
+    .menu-sub-list.open:hover,
+    .menu-button:hover+.menu-sub-list.open {
+      display: flex;
+    }
+  }
 </style>
 
+<div id="menu-backdrop" class="menu-backdrop"></div>
 <div id="custom-menu" class="menu">
   <ul class="menu-list">
     <li class="menu-item">
@@ -355,35 +422,74 @@ class ContextualMenu extends HTMLElement {
 </div>`;
 
     this.menu = this.shadowRoot.getElementById('custom-menu');
+    this.backdrop = this.shadowRoot.getElementById('menu-backdrop');
+
+    this.backdrop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.hideMenu();
+    });
 
     this.shadowRoot.querySelectorAll('.menu-button').forEach(item => {
-      item.addEventListener('click', () => {
-        if (item.dataset.action === 'edit') this.editTask();
-        if (item.dataset.action === 'delete') this.deleteTask();
-        if (item.dataset.action === 'detail') this.detailTask();
-        if (item.dataset.action === 'due-date') this.dueDateTask();
-        if (item.dataset.action === 'copy') this.copyTask();
-        if (item.dataset.action === 'status') this.changeStatus(item.dataset.status);
-        if (item.dataset.action === 'priority') this.changePriority(item.dataset.priority);
-      })
-    })
+      item.addEventListener('click', (e) => {
+        if (item.classList.contains('submenu')) {
+          e.stopPropagation();
+          const subList = item.nextElementSibling;
+          if (subList && subList.classList.contains('menu-sub-list')) {
+            const willOpen = !subList.classList.contains('open');
+            this.collapseSubmenus();
+            if (willOpen) {
+              subList.classList.add('open');
+              item.classList.add('open');
+            }
+          }
+          return;
+        }
+
+        e.stopPropagation();
+        const action = item.dataset.action;
+        const status = item.dataset.status;
+        const priority = item.dataset.priority;
+        this.hideMenu();
+        if (action === 'edit') this.editTask();
+        if (action === 'delete') this.deleteTask();
+        if (action === 'detail') this.detailTask();
+        if (action === 'due-date') this.dueDateTask();
+        if (action === 'copy') this.copyTask();
+        if (action === 'status') this.changeStatus(status);
+        if (action === 'priority') this.changePriority(priority);
+      });
+    });
 
     document.addEventListener('contextmenu', this.showMenu.bind(this));
-    document.addEventListener('click', this.hideMenu.bind(this));
+    document.addEventListener('open-task-menu', this.handleOpenTaskMenu.bind(this));
+    document.addEventListener('click', (e) => {
+      if (!this.isOpen) return;
+      if (e.composedPath().includes(this.menu)) return;
+      this.hideMenu();
+    });
   }
 
-  showMenu(event) {
-    const x = event.clientX;
-    const y = event.clientY;
-    const targetElement = document.elementFromPoint(x, y);
-    const closestTaskList = targetElement ? targetElement.closest('task-list') : null;
-    if (closestTaskList) {
-      event.preventDefault();
-      this.lastTaskClicked = closestTaskList;
-      this.menu.classList.remove('flip-left');
+  collapseSubmenus() {
+    this.shadowRoot.querySelectorAll('.menu-sub-list.open, .submenu.open').forEach(el => {
+      el.classList.remove('open');
+    });
+  }
+
+  openMenuAt(taskElement, x, y) {
+    if (!taskElement) return;
+    this.lastTaskClicked = taskElement;
+    this.collapseSubmenus();
+    this.menu.classList.remove('flip-left');
+
+    const isBottomSheet = window.matchMedia('(max-width: 768px), (hover: none)').matches;
+    if (isBottomSheet) {
+      this.menu.style.left = '';
+      this.menu.style.top = '';
+      this.menu.style.display = 'flex';
+    } else {
       this.menu.style.left = `${x}px`;
       this.menu.style.top = `${y}px`;
-      this.menu.style.display = 'block';
+      this.menu.style.display = 'flex';
 
       const padding = 8;
       const rect = this.menu.getBoundingClientRect();
@@ -404,10 +510,40 @@ class ContextualMenu extends HTMLElement {
       this.menu.style.left = `${left}px`;
       this.menu.style.top = `${top}px`;
     }
+
+    this.backdrop.classList.add('visible');
+
+    if (!this.isOpen) {
+      this.isOpen = true;
+      window.DailyDocketHistory?.push('contextual-menu', () => this.hideMenu(true));
+    }
   }
 
-  hideMenu() {
+  handleOpenTaskMenu(event) {
+    const detail = event.detail || {};
+    this.openMenuAt(detail.taskElement, detail.x ?? 0, detail.y ?? 0);
+  }
+
+  showMenu(event) {
+    const x = event.clientX;
+    const y = event.clientY;
+    const targetElement = document.elementFromPoint(x, y);
+    const closestTaskList = targetElement ? targetElement.closest('task-list') : null;
+    if (closestTaskList) {
+      event.preventDefault();
+      this.openMenuAt(closestTaskList, x, y);
+    }
+  }
+
+  hideMenu(fromPopState = false) {
+    if (!this.isOpen) return;
+    this.isOpen = false;
     this.menu.style.display = 'none';
+    this.backdrop.classList.remove('visible');
+    this.collapseSubmenus();
+    if (!fromPopState) {
+      window.DailyDocketHistory?.pop('contextual-menu');
+    }
   }
 
   editTask() {

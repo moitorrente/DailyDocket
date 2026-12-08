@@ -19,6 +19,13 @@ body {
 
 }
 
+button,
+a,
+summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
 a:-webkit-any-link {
     text-decoration: none;
     color: #2563eb!important;
@@ -78,6 +85,43 @@ a:-webkit-any-link:hover {
         background-color: #374151;
         color: #f9fafb;
     }
+
+    .header-icon-btn {
+        background-color: #1f2937;
+        border-color: #374151;
+        color: #d1d5db;
+    }
+
+    .header-icon-btn:hover {
+        background-color: #374151;
+        color: #f9fafb;
+    }
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.header-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background-color: #f3f4f6;
+    color: #4b5563;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.header-icon-btn:hover {
+    background-color: #e5e7eb;
+    color: #111827;
 }
 
 .workspace-pill {

@@ -62,10 +62,54 @@ class InputText extends HTMLElement {
   input::selection {
     background-color: #64748b;
   }
+
+  .submit-btn {
+    background-color: #374151;
+    color: #f9fafb;
+  }
+
+  .submit-btn:hover,
+  .submit-btn:active {
+    background-color: #4b5563;
+  }
+}
+
+.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 5px;
+  background-color: #e5e7eb;
+  color: #4b5563;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.submit-btn:hover,
+.submit-btn:active {
+  background-color: #d1d5db;
+  color: #111827;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hotkeys {
+    display: none !important;
+  }
 }`;
         container.appendChild(style);
 
         input.type = 'text';
+        input.setAttribute('enterkeyhint', 'done');
         input.style.border = 'none';
         input.style.backgroundColor = '#e5e7eb';
         input.style.color = '#4b5563';
@@ -73,6 +117,8 @@ class InputText extends HTMLElement {
         input.style.padding = '10px';
         input.style.fontWeight = '400';
         input.style.fontSize = '18px';
+        input.style.minWidth = '0';
+        input.style.flex = '1';
 
         this.editing = false;
         const prefersDarkScheme = window.matchMedia("(prefers-color-scheme: dark)");
@@ -160,7 +206,9 @@ class InputText extends HTMLElement {
             item.addEventListener('click', () => {
                 app.action();
                 menu.style.display = 'none';
-                input.focus();
+                if (!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) {
+                    input.focus();
+                }
             });
             item.addEventListener('mouseenter', () => {
                 item.style.backgroundColor = '#e5e7eb';
@@ -245,46 +293,8 @@ class InputText extends HTMLElement {
             }
 
             if (event.key === 'Enter') {
-                const text = input.value.trim();
-
-                if (this.state === 'input-calculator') {
-                    event.preventDefault();
-                    const expr = text.slice(1);
-                    const result = this.calculadora(expr);
-                    if (result === null || result === undefined || result === 'Error') {
-                        this.toastTest('Expresión matemática no válida');
-                        return;
-                    }
-                    localStorage.setItem('last-command', text);
-                    const inputText = `\`${expr} = == ${result} ==\``;
-                    const openDate = new Date().toLocaleDateString('es-ES').toString();
-                    this.createTask(this.taskId++, inputText, openDate);
-                    this.setState('initial');
-                    return;
-                }
-
-                if (this.state === 'input-text' && text.length > 0) {
-                    event.preventDefault();
-                    localStorage.setItem('last-command', text);
-                    const openDate = new Date().toLocaleDateString('es-ES').toString();
-                    this.gestionaTask(this.editing, text, openDate);
-                    this.setState('initial');
-                    return;
-                }
-
-                if (this.state === 'command' || this.state === 'overlay') {
-                    event.preventDefault();
-                    const app = apps.find(app => app.command === this.command);
-                    if (app) {
-                        localStorage.setItem('last-command', `${this.command} ${text}`.trim());
-                        const result = app.action(text);
-                        if (this.state === 'overlay' && result !== undefined && result !== null) {
-                            copyTextToClipboard(String(result));
-                            this.toastTest(`Resultado copiado: ${result}`);
-                        }
-                    }
-                    this.setState('initial');
-                }
+                event.preventDefault();
+                this.submitInput();
             }
         });
 
@@ -365,8 +375,20 @@ class InputText extends HTMLElement {
         commandContainer.style.padding = '8px';
         commandContainer.style.fontWeight = '500';
         commandContainer.style.fontSize = '18px';
+        const submitBtn = document.createElement('button');
+        this.submitBtn = submitBtn;
+        submitBtn.type = 'button';
+        submitBtn.className = 'submit-btn';
+        submitBtn.setAttribute('aria-label', 'Añadir tarea');
+        submitBtn.title = 'Añadir tarea';
+        submitBtn.textContent = '+';
+        submitBtn.addEventListener('click', () => {
+            this.submitInput();
+        });
+
         mainContainer.appendChild(commandContainer);
         mainContainer.appendChild(input);
+        mainContainer.appendChild(submitBtn);
 
         container.appendChild(mainContainer);
         container.appendChild(menu);
@@ -393,7 +415,9 @@ class InputText extends HTMLElement {
             this.input.value = '';
             this.menu.style.display = 'none';
             this.commandContainer.style.display = 'none';
-            this.input.focus();
+            if (!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) {
+                this.input.focus();
+            }
         }
 
         if (state === 'command') {
@@ -421,6 +445,55 @@ class InputText extends HTMLElement {
             if (state === 'input-text') {
                 document.querySelector('.overlay-container').innerHTML = '';
             }
+        }
+    }
+
+    submitInput() {
+        if (this.menu.style.display === 'block' && this.matchedCommands.length > 0) {
+            const targetIndex = this.selectedCommandIndex >= 0 ? this.selectedCommandIndex : 0;
+            const chosen = this.matchedCommands[targetIndex];
+            if (chosen) {
+                this.activateCommandOption(chosen);
+                return;
+            }
+        }
+
+        const text = this.input.value.trim();
+
+        if (this.state === 'input-calculator') {
+            const expr = text.slice(1);
+            const result = this.calculadora(expr);
+            if (result === null || result === undefined || result === 'Error') {
+                this.toastTest('Expresión matemática no válida');
+                return;
+            }
+            localStorage.setItem('last-command', text);
+            const inputText = `\`${expr} = == ${result} ==\``;
+            const openDate = new Date().toLocaleDateString('es-ES').toString();
+            this.createTask(this.taskId++, inputText, openDate);
+            this.setState('initial');
+            return;
+        }
+
+        if (this.state === 'input-text' && text.length > 0) {
+            localStorage.setItem('last-command', text);
+            const openDate = new Date().toLocaleDateString('es-ES').toString();
+            this.gestionaTask(this.editing, text, openDate);
+            this.setState('initial');
+            return;
+        }
+
+        if (this.state === 'command' || this.state === 'overlay') {
+            const app = this.apps.find(app => app.command === this.command);
+            if (app) {
+                localStorage.setItem('last-command', `${this.command} ${text}`.trim());
+                const result = app.action(text);
+                if (this.state === 'overlay' && result !== undefined && result !== null) {
+                    copyTextToClipboard(String(result));
+                    this.toastTest(`Resultado copiado: ${result}`);
+                }
+            }
+            this.setState('initial');
         }
     }
 
@@ -488,8 +561,9 @@ class InputText extends HTMLElement {
                 description.style.alignItems = 'center';
                 description.style.gap = '10px';
 
-                if (option.quick) {
+                if (option.quick && !(window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches)) {
                     const hotKeys = document.createElement('div');
+                    hotKeys.className = 'hotkeys';
                     hotKeys.style.display = 'flex';
                     hotKeys.style.alignItems = 'center';
                     hotKeys.style.justifyContent = 'center';
@@ -539,7 +613,9 @@ class InputText extends HTMLElement {
                 item.addEventListener('click', () => {
                     this.activateCommandOption(option);
                     this.menu.style.display = 'none';
-                    this.input.focus();
+                    if (option.composable || !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) {
+                        this.input.focus();
+                    }
                 });
                 item.addEventListener('mouseenter', () => {
                     this.selectedCommandIndex = index;
@@ -618,7 +694,9 @@ class InputText extends HTMLElement {
 
     calendar() {
         const container = document.querySelector('.app-hub');
-        container.appendChild(document.createElement('calendar-view'));
+        if (!container.querySelector('calendar-view')) {
+            container.appendChild(document.createElement('calendar-view'));
+        }
         this.input.value = '';
     }
 
@@ -823,7 +901,10 @@ class InputText extends HTMLElement {
     }
 
     hub() {
-        document.querySelector('.app-hub').appendChild(document.createElement('app-hub'));
+        const container = document.querySelector('.app-hub');
+        if (!container.querySelector('app-hub')) {
+            container.appendChild(document.createElement('app-hub'));
+        }
         this.input.value = '';
     }
 

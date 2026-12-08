@@ -217,28 +217,39 @@ class AppHub extends HTMLElement {
     appList.forEach((app, index) => {
       const button = modal.querySelector(`.button:nth-of-type(${index + 1})`);
       button.addEventListener("click", () => {
-        this.remove(); // Eliminar el componente del DOM
+        this.closeModal(); // Eliminar el componente del DOM
         app.action(); // Ejecutar la acción de la aplicación
       });
     });
 
+    this._closed = false;
     this.handleKeyDown = this.handleKeyDown.bind(this);
 
     this.shadowRoot.addEventListener('click', (event) => {
       if (!event.target.closest('.modal-content')) {
-        this.remove();
+        this.closeModal();
       }
     });
   }
 
+  closeModal(fromPopState = false) {
+    if (this._closed) return;
+    this._closed = true;
+    if (!fromPopState) {
+      window.DailyDocketHistory?.pop('app-hub');
+    }
+    this.remove();
+  }
+
   handleKeyDown(event) {
     if (event.key === 'Escape') {
-      this.remove();
+      this.closeModal();
     }
   }
 
   connectedCallback() {
     document.addEventListener('keydown', this.handleKeyDown);
+    window.DailyDocketHistory?.push('app-hub', () => this.closeModal(true));
     this.focus();
   }
 

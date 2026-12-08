@@ -3,6 +3,59 @@ const DEFAULT_WORKSPACE = 'Default';
 let openTasks = JSON.parse(localStorage.getItem('openTasks')) || [];
 let closedTasks = JSON.parse(localStorage.getItem('closedTasks')) || [];
 
+window.isCoarsePointer = () => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+window.DailyDocketHistory = (() => {
+    const stack = [];
+    let ignoringPop = 0;
+
+    window.addEventListener('popstate', () => {
+        if (ignoringPop > 0) {
+            ignoringPop--;
+            return;
+        }
+        if (stack.length > 0) {
+            const entry = stack.pop();
+            if (entry && typeof entry.onBack === 'function') {
+                entry.onBack();
+            }
+        }
+    });
+
+    return {
+        push(key, onBack) {
+            if (!key) return;
+            if (stack.length > 0 && stack[stack.length - 1].key === key) {
+                stack[stack.length - 1].onBack = onBack;
+                return;
+            }
+            stack.push({ key, onBack });
+            try {
+                history.pushState({ ddModal: key }, '');
+            } catch (e) {
+                // Ignore history errors in restricted contexts
+            }
+        },
+        pop(key) {
+            let index = -1;
+            for (let i = stack.length - 1; i >= 0; i--) {
+                if (stack[i].key === key) {
+                    index = i;
+                    break;
+                }
+            }
+            if (index === -1) return;
+            stack.splice(index, 1);
+            ignoringPop++;
+            try {
+                history.back();
+            } catch (e) {
+                ignoringPop = Math.max(0, ignoringPop - 1);
+            }
+        }
+    };
+})();
+
 function getWorkspaces() {
     let stored = [];
     try {

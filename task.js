@@ -29,6 +29,8 @@ class TaskList extends HTMLElement {
     transition: background-color 0.4s ease;
     background-color: var(--bg-color);
     position: relative;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .task::before {
@@ -54,6 +56,7 @@ class TaskList extends HTMLElement {
     padding: .5rem 0 .5rem 0;
     word-wrap: break-word;
     width: 100%;
+    min-width: 0;
   }
 
   /* estilos para la fecha */
@@ -86,36 +89,94 @@ class TaskList extends HTMLElement {
 
   /* estilo del label que lo sustituye */
   label[for="myCheckbox"] {
-    display: inline-block;
-    width: 14px;
-    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: -4px -4px -4px -6px;
     flex-shrink: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  label[for="myCheckbox"]::after {
+    content: "";
+    display: block;
+    width: 16px;
+    height: 16px;
     background-color: var(--gray-50);
     border-radius: 5px;
-    vertical-align: middle;
     border: 1px solid var(--gray-300);
     box-shadow: 0px 1px 2px rgb(0 0 0 / 10%);
-    appearance: none;
-    -webkit-appearance: none;
-    outline: none;
-    cursor: pointer;
+    box-sizing: border-box;
     background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     transition: border 0.2s ease;
   }
 
-  label[for="myCheckbox"]:hover {
+  label[for="myCheckbox"]:hover::after {
     border: 1px solid var(--gray-400);
   }
 
-  input[type="checkbox"]:checked+label {
+  input[type="checkbox"]:checked+label::after {
     background-color: var(--gray-400);
     border: 1px solid var(--gray-400);
     background-image: url("check.svg");
   }
 
-  input[type="checkbox"]:checked:hover+label {
+  input[type="checkbox"]:checked:hover+label::after {
     border: 1px solid var(--gray-500);
     background-image: url("check.svg");
+  }
+
+  .task-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--gray-500);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .task-menu-btn:hover,
+  .task-menu-btn:focus-visible {
+    background-color: var(--gray-200);
+    color: var(--gray-700);
+  }
+
+  @media (hover: hover) {
+    .task-menu-btn {
+      opacity: 0.35;
+    }
+
+    .task:hover .task-menu-btn,
+    .task-menu-btn:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .task-menu-btn {
+      opacity: 1;
+      min-width: 36px;
+      min-height: 36px;
+      width: 36px;
+      height: 36px;
+    }
   }
 
 
@@ -217,18 +278,28 @@ class TaskList extends HTMLElement {
       color: var(--gray-200);
     }
 
-    input[type="checkbox"]+label {
+    input[type="checkbox"]+label::after {
       background-color: var(--gray-600);
       border: 1px solid var(--gray-600);
     }
 
-    input[type="checkbox"]:checked+label {
+    input[type="checkbox"]:checked+label::after {
       background-color: var(--gray-600);
       border: 1px solid var(--gray-600);
     }
 
-    input[type="checkbox"]:checked:hover+label {
+    input[type="checkbox"]:checked:hover+label::after {
       border: 1px solid var(--gray-500);
+    }
+
+    .task-menu-btn {
+      color: var(--gray-400);
+    }
+
+    .task-menu-btn:hover,
+    .task-menu-btn:focus-visible {
+      background-color: var(--gray-700);
+      color: var(--gray-100);
     }
   }
 </style>
@@ -253,6 +324,7 @@ class TaskList extends HTMLElement {
     <div class="point"></div>
     <div class="task-status-desc">Pending</div>
   </div> -->
+  <button type="button" class="task-menu-btn" aria-label="Opciones de tarea">⋮</button>
 
 </div>`;
     shadowRoot.innerHTML = template;
@@ -262,12 +334,21 @@ class TaskList extends HTMLElement {
       const path = e.composedPath();
       const isInteractive = path.some(el =>
         el instanceof HTMLElement &&
-        (el.id === 'myCheckbox' || el.getAttribute('for') === 'myCheckbox' || el.tagName === 'A' || el.tagName === 'POPUP-INFO')
+        (el.id === 'myCheckbox' || el.getAttribute('for') === 'myCheckbox' || el.tagName === 'A' || el.tagName === 'POPUP-INFO' || el.tagName === 'BUTTON' || el.classList.contains('task-menu-btn'))
       );
       if (isInteractive) return;
       const taskData = getTask(this.taskId);
       if (!taskData) return;
       document.dispatchEvent(new CustomEvent('detail-message', { detail: taskData }));
+    });
+
+    const menuBtn = shadowRoot.querySelector('.task-menu-btn');
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const rect = menuBtn.getBoundingClientRect();
+      document.dispatchEvent(new CustomEvent('open-task-menu', {
+        detail: { taskElement: this, x: rect.right, y: rect.bottom }
+      }));
     });
 
     const checkbox = shadowRoot.querySelector("input[type='checkbox']");

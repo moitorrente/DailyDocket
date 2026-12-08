@@ -294,6 +294,13 @@ class TaskDescription extends HTMLElement {
     }
 
   }
+
+  @media (pointer: coarse) {
+    .icon-btn {
+      min-width: 36px;
+      min-height: 36px;
+    }
+  }
 </style>
 <div class="modal">
   <div class="modal-content">
@@ -555,9 +562,10 @@ class TaskDescription extends HTMLElement {
   show() {
     this.isOpen = true;
     this.shadowRoot.querySelector('.modal').style.display = 'block';
+    window.DailyDocketHistory?.push('task-description', () => this.close(true));
   }
 
-  close() {
+  close(fromPopState = false) {
     if (!this.isOpen) return;
     this.commitTitleEdit();
     const description = this.shadowRoot.querySelector('.description');
@@ -566,6 +574,9 @@ class TaskDescription extends HTMLElement {
     }
     this.isOpen = false;
     this.shadowRoot.querySelector('.modal').style.display = 'none';
+    if (!fromPopState) {
+      window.DailyDocketHistory?.pop('task-description');
+    }
   }
 
 

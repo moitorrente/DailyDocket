@@ -72,6 +72,25 @@ class MyCounter extends HTMLElement {
     display: none;
   }
 
+  @media (pointer: coarse) {
+    .container {
+      height: auto;
+      min-height: 46px;
+      width: auto;
+      min-width: 230px;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    button {
+      min-width: 38px;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
   @media (prefers-color-scheme: dark) {
     .container {
       background-color: #374151;

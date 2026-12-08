@@ -56,6 +56,7 @@ class StickyNote extends HTMLElement {
     justify-content: flex-end;
     align-items: center;
     gap: 10px;
+    touch-action: none;
   }
 
   .header:hover {
@@ -121,6 +122,19 @@ class StickyNote extends HTMLElement {
 
   button:hover {
     background-color: blue;
+  }
+
+
+  @media (hover: none), (pointer: coarse) {
+    .sticky-note .header .header-btn,
+    .header-btn {
+      visibility: visible;
+      min-width: 32px;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
   }
 
 

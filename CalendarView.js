@@ -127,11 +127,21 @@ class CalendarView extends HTMLElement {
         this.shadowRoot.appendChild(template.content.cloneNode(true));
 
         const closeButton = this.shadowRoot.querySelector('.close');
-        closeButton.addEventListener('click', () => this.remove());
+        closeButton.addEventListener('click', () => this.closeModal());
 
+        this._closed = false;
         this.handleKeyDown = this.handleKeyDown.bind(this);
         this.handleDateSelected = this.handleDateSelected.bind(this);
 
+    }
+
+    closeModal(fromPopState = false) {
+        if (this._closed) return;
+        this._closed = true;
+        if (!fromPopState) {
+            window.DailyDocketHistory?.pop('calendar-view');
+        }
+        this.remove();
     }
 
     disconnectedCallback() {
@@ -140,21 +150,22 @@ class CalendarView extends HTMLElement {
     }
 
     handleKeyDown(event) {
-        if (event.key === 'Escape') this.remove();
+        if (event.key === 'Escape') this.closeModal();
     }
 
     handleDateSelected() {
-        this.remove();
+        this.closeModal();
     }
 
     connectedCallback() {
         this.shadowRoot.querySelector('.modal').style.display = 'flex';
         document.addEventListener('keydown', this.handleKeyDown);
         document.addEventListener('date-selected', this.handleDateSelected);
+        window.DailyDocketHistory?.push('calendar-view', () => this.closeModal(true));
 
         this.shadowRoot.addEventListener('click', (event) => {
             if (!event.target.closest('.modal-content')) {
-                this.remove();
+                this.closeModal();
             }
         });
     }
