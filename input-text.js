@@ -124,15 +124,25 @@ class InputText extends HTMLElement {
     border: none;
     background-color: transparent;
     color: var(--text-primary, #111827);
-    padding: 6px 6px;
+    padding: 7px 6px;
     font-family: inherit;
     font-weight: 400;
     font-size: 15px;
+    line-height: 24px;
     min-width: 0;
-    min-height: 38px;
+    height: 38px;
     flex: 1;
     width: 100%;
     outline: none;
+    resize: none;
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .task-input::-webkit-scrollbar {
+    display: none;
   }
 
   .task-input::placeholder {
@@ -325,7 +335,7 @@ class InputText extends HTMLElement {
     <div class="main-row">
       <button type="button" class="mobile-hub-inline" aria-label="Comandos y herramientas" title="Comandos y herramientas (/hub)">${cmdHubIcon}</button>
       <div class="command-badge"></div>
-      <input type="text" class="task-input" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" enterkeyhint="done" placeholder="Añadir tarea · / comandos · = calcular">
+      <textarea rows="1" class="task-input" name="dd-composer-note" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-autocomplete="none" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" placeholder="Añadir tarea · / comandos · = calcular"></textarea>
       <button type="button" class="submit-btn" aria-label="Añadir tarea" title="Añadir tarea">+</button>
     </div>
   </div>
@@ -517,6 +527,9 @@ class InputText extends HTMLElement {
     }
 
     handleInput(event) {
+        if (/[\r\n]/.test(event.target.value)) {
+            event.target.value = event.target.value.replace(/[\r\n]+/g, ' ');
+        }
         const text = event.target.value.trim();
         const firstChar = text.charAt(0);
 
@@ -857,12 +870,15 @@ class InputText extends HTMLElement {
 
     import() {
         const fileInput = document.getElementById('json_file_input');
+        if (!fileInput) {
+            showToast('No se encontró el selector de archivos');
+            return;
+        }
         fileInput.value = '';
         fileInput.onchange = () => {
-            const file = fileInput.files[0];
+            const file = fileInput.files && fileInput.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.readAsText(file);
             reader.onload = () => {
                 let data;
                 try {
@@ -877,29 +893,31 @@ class InputText extends HTMLElement {
                 }
                 const stickyNotes = Array.isArray(data.stickyNotes) ? data.stickyNotes : [];
                 const workspaces = Array.isArray(data.workspaces) ? data.workspaces : null;
+                const extra = {
+                    workspaceMeta: data.workspaceMeta && typeof data.workspaceMeta === 'object' ? data.workspaceMeta : null,
+                    scratchpads: data.scratchpads && typeof data.scratchpads === 'object' ? data.scratchpads : null
+                };
 
-                if (confirm('¿Combinar con tus tareas actuales? (Aceptar = Combinar sin borrar nada · Cancelar = Reemplazar todo)')) {
-                    const added = mergeTasksToLocalStorage(data.openTasks, data.closedTasks, stickyNotes, workspaces);
-                    showToast(`Importadas ${added} tareas nuevas (combinadas)`);
-                } else if (confirm('¿Seguro que deseas reemplazar TODAS las tareas actuales?')) {
-                    const maxTaskId = [...data.openTasks, ...data.closedTasks].reduce((max, t) => {
-                        const n = Number(t.id);
-                        return Number.isFinite(n) && n >= max ? n + 1 : max;
-                    }, 0);
-                    this.taskId = maxTaskId;
-                    localStorage.setItem('maxId', maxTaskId);
-
-                    const maxStickyId = stickyNotes.reduce((max, s) => {
-                        const n = Number(s.id);
-                        return Number.isFinite(n) && n > max ? n : max;
-                    }, 0);
-                    localStorage.setItem('sticky-counter', maxStickyId);
-
-                    rewriteTasksToLocalStorage(data.openTasks, data.closedTasks, stickyNotes, workspaces);
-                    showToast('Tareas importadas correctamente');
-                }
+                showImportConfirmModal({
+                    filename: file.name,
+                    openCount: data.openTasks.length,
+                    closedCount: data.closedTasks.length,
+                    stickyCount: stickyNotes.length,
+                    workspaceCount: workspaces ? workspaces.length : 1,
+                    onMerge: () => {
+                        const added = mergeTasksToLocalStorage(data.openTasks, data.closedTasks, stickyNotes, workspaces, extra);
+                        showToast(added > 0
+                            ? `Importadas ${added} tareas nuevas (combinadas)`
+                            : 'Sin tareas nuevas (ya estaban presentes)');
+                    },
+                    onReplace: () => {
+                        rewriteTasksToLocalStorage(data.openTasks, data.closedTasks, stickyNotes, workspaces, extra);
+                        showToast(`Importadas ${data.openTasks.length + data.closedTasks.length} tareas (reemplazadas)`);
+                    }
+                });
             };
             reader.onerror = () => showToast('Error al leer el archivo');
+            reader.readAsText(file);
         };
         fileInput.click();
         this.input.value = '';
@@ -921,7 +939,7 @@ class InputText extends HTMLElement {
         const closedText = closed.map(t => `    - ${t.text} [${t.date} - ${t.closed}]${t.description ? '\r\n\t' + t.description.replace(/\n/g, '\n\t') : ''}`).join('\r\n');
         const output = `[${workspace}]\r\nTareas abiertas (${open.length}) \r\n${openText} \r\n\r\nTareas cerradas (${closed.length}) \r\n${closedText}`;
         this.input.value = '';
-        await shareOrDownload(`DailyDocket - ${workspace}`, output, `Tareas ${new Date().toLocaleString()}.txt`);
+        await shareOrDownload(`DailyDocket - ${workspace}`, output, `DailyDocket-tareas-${formatExportTimestamp()}.txt`, 'text/plain;charset=utf-8');
     }
 
     async exportMD() {
@@ -930,18 +948,28 @@ class InputText extends HTMLElement {
         const closedText = closed.map(t => `- [x] ${t.text} \`${t.date} - ${t.closed}\``).join('\n');
         const output = `# ${workspace}\n\n## Tareas abiertas (${open.length})\n\n${openText}\n\n## Tareas cerradas (${closed.length})\n\n${closedText}`;
         this.input.value = '';
-        await shareOrDownload(`DailyDocket - ${workspace}`, output, `Tareas ${new Date().toLocaleString()}.md`);
+        await shareOrDownload(`DailyDocket - ${workspace}`, output, `DailyDocket-tareas-${formatExportTimestamp()}.md`, 'text/markdown;charset=utf-8');
     }
 
     export() {
-        const data = JSON.stringify({
-            openTasks: readJSON('openTasks', []),
-            closedTasks: readJSON('closedTasks', []),
+        const open = readJSON('openTasks', []);
+        const closed = readJSON('closedTasks', []);
+        const payload = {
+            version: typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'unknown',
+            exportedAt: new Date().toISOString(),
+            openTasks: open,
+            closedTasks: closed,
             stickyNotes: readJSON('stickyNotes', []),
-            workspaces: getWorkspaces()
-        }, null, 2);
-        downloadFile(data, `DailyDocketExport ${new Date().toLocaleString()}.json`);
+            workspaces: getWorkspaces(),
+            workspaceMeta: typeof getWorkspaceMeta === 'function' ? getWorkspaceMeta() : {},
+            scratchpads: readJSON('dd-scratchpad', {})
+        };
+        const data = JSON.stringify(payload, null, 2);
+        const ok = downloadFile(data, `DailyDocket-backup-${formatExportTimestamp()}.json`, 'application/json;charset=utf-8');
         this.input.value = '';
+        if (ok) {
+            showToast(`Copia JSON exportada (${open.length + closed.length} tareas)`);
+        }
     }
 
     transformMDtoHTML(input) {
@@ -1002,7 +1030,139 @@ class InputText extends HTMLElement {
     }
 }
 
-async function shareOrDownload(title, text, filename) {
+function formatExportTimestamp(date = new Date()) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}_${pad(date.getHours())}-${pad(date.getMinutes())}-${pad(date.getSeconds())}`;
+}
+
+function showImportConfirmModal({ filename, openCount, closedCount, stickyCount, workspaceCount, onMerge, onReplace }) {
+    document.querySelector('.dd-import-dialog')?.remove();
+
+    const host = document.createElement('div');
+    host.className = 'dd-import-dialog';
+    const shadow = host.attachShadow({ mode: 'open' });
+
+    const summaryParts = [
+        `${openCount} abierta${openCount === 1 ? '' : 's'}`,
+        `${closedCount} cerrada${closedCount === 1 ? '' : 's'}`
+    ];
+    if (stickyCount > 0) summaryParts.push(`${stickyCount} nota${stickyCount === 1 ? '' : 's'}`);
+    if (workspaceCount > 1) summaryParts.push(`${workspaceCount} workspaces`);
+
+    shadow.innerHTML = `<style>
+      ${MODAL_BASE_CSS}
+      .modal-content { max-width: 400px; }
+      .summary-box {
+        padding: 12px 14px;
+        border-radius: var(--radius-md, 10px);
+        background-color: var(--surface-subtle, #f9fafb);
+        border: 1px solid var(--border-color, #e5e7eb);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .file-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary, #111827);
+        word-break: break-all;
+      }
+      .file-stats {
+        font-size: 12px;
+        color: var(--text-muted, #6b7280);
+      }
+      .help-text {
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--text-secondary, #374151);
+        margin: 0;
+      }
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .btn {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: var(--radius-md, 10px);
+        border: 1px solid var(--border-color, #e5e7eb);
+        background-color: var(--surface-card, #ffffff);
+        color: var(--text-primary, #111827);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+      .btn:hover { background-color: var(--surface-subtle, #f3f4f6); }
+      .btn-primary {
+        background-color: var(--text-primary, #111827);
+        color: var(--surface-card, #ffffff);
+        border-color: transparent;
+      }
+      .btn-primary:hover {
+        background-color: var(--text-secondary, #374151);
+      }
+      .btn-danger {
+        color: var(--danger, #dc2626);
+        border-color: rgba(220, 38, 38, 0.25);
+        background-color: transparent;
+      }
+      .btn-danger:hover {
+        background-color: rgba(220, 38, 38, 0.08);
+      }
+    </style>
+    <div class="modal">
+      <div class="modal-content">
+        <div class="sheet-handle"></div>
+        <div class="modal-header">
+          <div class="modal-title">Importar copia de seguridad</div>
+          <button class="close-btn" type="button" aria-label="Cerrar">${ICONS.close(16)}</button>
+        </div>
+        <div class="modal-body">
+          <div class="summary-box">
+            <div class="file-name"></div>
+            <div class="file-stats">${summaryParts.join(' · ')}</div>
+          </div>
+          <p class="help-text">Elige si quieres añadir las tareas nuevas sin borrar nada o reemplazar todos tus datos actuales.</p>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" data-mode="merge">Combinar con mis datos actuales</button>
+            <button type="button" class="btn btn-danger" data-mode="replace">Reemplazar todos los datos</button>
+            <button type="button" class="btn" data-mode="cancel">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+    const close = () => {
+        document.removeEventListener('keydown', onKeyDown);
+        host.remove();
+    };
+    const onKeyDown = (e) => {
+        if (e.key === 'Escape') close();
+    };
+
+    shadow.querySelector('.file-name').textContent = filename || 'backup.json';
+    shadow.querySelector('.close-btn').addEventListener('click', close);
+    shadow.querySelector('[data-mode="cancel"]').addEventListener('click', close);
+    shadow.querySelector('[data-mode="merge"]').addEventListener('click', () => {
+        close();
+        onMerge?.();
+    });
+    shadow.querySelector('[data-mode="replace"]').addEventListener('click', () => {
+        close();
+        onReplace?.();
+    });
+    shadow.addEventListener('click', (e) => {
+        if (!e.target.closest('.modal-content')) close();
+    });
+
+    document.addEventListener('keydown', onKeyDown);
+    document.body.appendChild(host);
+}
+
+async function shareOrDownload(title, text, filename, mimeType = 'text/plain;charset=utf-8') {
     if (navigator.share && window.isCoarsePointer?.()) {
         try {
             await navigator.share({ title, text });
@@ -1011,15 +1171,26 @@ async function shareOrDownload(title, text, filename) {
             if (err && err.name === 'AbortError') return;
         }
     }
-    downloadFile(text, filename);
+    downloadFile(text, filename, mimeType);
 }
 
-function downloadFile(texto, nombreArchivo) {
-    const archivo = new Blob([texto], { type: 'text/plain' });
-    const enlace = document.createElement('a');
-    enlace.href = window.URL.createObjectURL(archivo);
-    enlace.download = nombreArchivo;
-    enlace.click();
+function downloadFile(texto, nombreArchivo, mimeType = 'text/plain;charset=utf-8') {
+    try {
+        const archivo = new Blob([texto], { type: mimeType });
+        const url = window.URL.createObjectURL(archivo);
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = nombreArchivo;
+        enlace.style.display = 'none';
+        document.body.appendChild(enlace);
+        enlace.click();
+        enlace.remove();
+        setTimeout(() => window.URL.revokeObjectURL(url), 1500);
+        return true;
+    } catch (err) {
+        showToast('Error al exportar el archivo');
+        return false;
+    }
 }
 
 async function forceReload() {

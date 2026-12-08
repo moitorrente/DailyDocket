@@ -350,31 +350,119 @@ const saveTasksToLocalStorage = () => {
     createTasks();
 };
 
-const rewriteTasksToLocalStorage = (nextOpenTasks, nextClosedTasks, nextStickyNotes, nextWorkspaces) => {
-    openTasks = Array.isArray(nextOpenTasks) ? nextOpenTasks : [];
-    closedTasks = Array.isArray(nextClosedTasks) ? nextClosedTasks : [];
+function normalizeImportedTask(task, fallbackId, completed) {
+    const safeText = typeof task?.text === 'string' ? task.text : (typeof task?.raw === 'string' ? task.raw : '');
+    const safeRaw = typeof task?.raw === 'string' ? task.raw : safeText;
+    const safeTitle = typeof task?.title === 'string' && task.title.length > 0 ? task.title : safeText;
+    const numericId = Number(task?.id);
+    return {
+        ...task,
+        id: Number.isFinite(numericId) ? numericId : fallbackId,
+        title: safeTitle,
+        raw: safeRaw,
+        text: safeText,
+        date: typeof task?.date === 'string' && task.date ? task.date : new Date().toLocaleDateString('es-ES'),
+        completed: Boolean(completed),
+        closed: completed ? (task?.closed || new Date().toLocaleDateString('es-ES')) : null,
+        status: task?.status || null,
+        description: task?.description ?? null,
+        due: task?.due || null,
+        priority: task?.priority || null,
+        recurrence: task?.recurrence || null,
+        workspace: (typeof task?.workspace === 'string' && task.workspace.trim()) ? task.workspace.trim() : DEFAULT_WORKSPACE
+    };
+}
+
+function collectImportedWorkspaces(openList, closedList, stickyList, explicitWorkspaces) {
+    const found = new Set(Array.isArray(explicitWorkspaces) ? explicitWorkspaces : []);
+    [...openList, ...closedList, ...stickyList].forEach(item => {
+        if (typeof item?.workspace === 'string' && item.workspace.trim()) {
+            found.add(item.workspace.trim());
+        }
+    });
+    return Array.from(found);
+}
+
+const rewriteTasksToLocalStorage = (nextOpenTasks, nextClosedTasks, nextStickyNotes, nextWorkspaces, extra = {}) => {
+    const rawOpen = Array.isArray(nextOpenTasks) ? nextOpenTasks : [];
+    const rawClosed = Array.isArray(nextClosedTasks) ? nextClosedTasks : [];
+    const rawStickies = Array.isArray(nextStickyNotes) ? nextStickyNotes : [];
+
+    let fallbackId = 0;
+    const usedIds = new Set();
+    const assignUniqueId = (item, completed) => {
+        const normalized = normalizeImportedTask(item, fallbackId, completed);
+        if (usedIds.has(normalized.id)) {
+            while (usedIds.has(fallbackId)) fallbackId++;
+            normalized.id = fallbackId++;
+        }
+        usedIds.add(normalized.id);
+        if (normalized.id >= fallbackId) fallbackId = normalized.id + 1;
+        return normalized;
+    };
+
+    openTasks = rawOpen.map(t => assignUniqueId(t, false));
+    closedTasks = rawClosed.map(t => assignUniqueId(t, true));
+
+    const normalizedStickies = rawStickies.map((s, idx) => ({
+        ...s,
+        id: String(s?.id ?? (idx + 1)),
+        workspace: (typeof s?.workspace === 'string' && s.workspace.trim()) ? s.workspace.trim() : DEFAULT_WORKSPACE
+    }));
+
+    const allWorkspaces = collectImportedWorkspaces(openTasks, closedTasks, normalizedStickies, nextWorkspaces);
+    saveWorkspaces(allWorkspaces);
+    localStorage.setItem('current-workspace', getCurrentWorkspace());
+
+    if (extra.workspaceMeta && typeof extra.workspaceMeta === 'object') {
+        writeJSON('workspaceMeta', extra.workspaceMeta);
+    }
+    if (extra.scratchpads && typeof extra.scratchpads === 'object') {
+        writeJSON('dd-scratchpad', extra.scratchpads);
+    }
+
+    localStorage.setItem('maxId', fallbackId);
+    const inputEl = document.querySelector('input-text');
+    if (inputEl) inputEl.taskId = fallbackId;
+
+    const maxStickyId = normalizedStickies.reduce((max, s) => {
+        const n = Number(s.id);
+        return Number.isFinite(n) && n > max ? n : max;
+    }, 0);
+    localStorage.setItem('sticky-counter', maxStickyId);
+
     writeJSON('openTasks', openTasks);
     writeJSON('closedTasks', closedTasks);
-    writeJSON('stickyNotes', Array.isArray(nextStickyNotes) ? nextStickyNotes : []);
-    if (Array.isArray(nextWorkspaces)) {
-        saveWorkspaces(nextWorkspaces);
-    }
+    writeJSON('stickyNotes', normalizedStickies);
     document.dispatchEvent(new CustomEvent('updated-storage', { detail: 'updates' }));
     createTasks();
 };
 
-const mergeTasksToLocalStorage = (nextOpenTasks, nextClosedTasks, nextStickyNotes, nextWorkspaces) => {
+const mergeTasksToLocalStorage = (nextOpenTasks, nextClosedTasks, nextStickyNotes, nextWorkspaces, extra = {}) => {
     const safeOpen = Array.isArray(nextOpenTasks) ? nextOpenTasks : [];
     const safeClosed = Array.isArray(nextClosedTasks) ? nextClosedTasks : [];
     const safeStickies = Array.isArray(nextStickyNotes) ? nextStickyNotes : [];
 
-    if (Array.isArray(nextWorkspaces)) {
-        saveWorkspaces([...getWorkspaces(), ...nextWorkspaces]);
+    const discoveredWorkspaces = collectImportedWorkspaces(safeOpen, safeClosed, safeStickies, nextWorkspaces);
+    saveWorkspaces([...getWorkspaces(), ...discoveredWorkspaces]);
+
+    if (extra.workspaceMeta && typeof extra.workspaceMeta === 'object') {
+        writeJSON('workspaceMeta', { ...extra.workspaceMeta, ...getWorkspaceMeta() });
+    }
+    if (extra.scratchpads && typeof extra.scratchpads === 'object') {
+        const currentPads = readJSON('dd-scratchpad', {});
+        const mergedPads = { ...currentPads };
+        Object.entries(extra.scratchpads).forEach(([ws, content]) => {
+            if (typeof content === 'string' && content.trim() && !mergedPads[ws]) {
+                mergedPads[ws] = content;
+            }
+        });
+        writeJSON('dd-scratchpad', mergedPads);
     }
 
     let nextId = Math.max(
         Number(localStorage.getItem('maxId')) || 0,
-        ...[...openTasks, ...closedTasks].map(t => Number(t.id) + 1 || 0)
+        ...[...openTasks, ...closedTasks].map(t => (Number.isFinite(Number(t.id)) ? Number(t.id) + 1 : 0))
     );
 
     const existingKey = t => `${t.workspace || DEFAULT_WORKSPACE}||${t.text || ''}||${t.date || ''}`;
@@ -383,14 +471,22 @@ const mergeTasksToLocalStorage = (nextOpenTasks, nextClosedTasks, nextStickyNote
     let added = 0;
 
     safeOpen.forEach(t => {
-        if (!openSet.has(existingKey(t))) {
-            openTasks.push({ ...t, id: nextId++, workspace: t.workspace || DEFAULT_WORKSPACE });
+        const normalized = normalizeImportedTask(t, nextId, false);
+        const key = existingKey(normalized);
+        if (!openSet.has(key)) {
+            normalized.id = nextId++;
+            openTasks.push(normalized);
+            openSet.add(key);
             added++;
         }
     });
     safeClosed.forEach(t => {
-        if (!closedSet.has(existingKey(t))) {
-            closedTasks.push({ ...t, id: nextId++, workspace: t.workspace || DEFAULT_WORKSPACE });
+        const normalized = normalizeImportedTask(t, nextId, true);
+        const key = existingKey(normalized);
+        if (!closedSet.has(key)) {
+            normalized.id = nextId++;
+            closedTasks.push(normalized);
+            closedSet.add(key);
             added++;
         }
     });
@@ -398,12 +494,15 @@ const mergeTasksToLocalStorage = (nextOpenTasks, nextClosedTasks, nextStickyNote
     const curStickies = readJSON('stickyNotes', []);
     let nextStickyId = Math.max(
         Number(localStorage.getItem('sticky-counter')) || 0,
-        ...curStickies.map(s => Number(s.id) || 0)
+        ...curStickies.map(s => (Number.isFinite(Number(s.id)) ? Number(s.id) : 0))
     );
     const stickySet = new Set(curStickies.map(s => `${s.workspace || DEFAULT_WORKSPACE}||${s.content || ''}`));
     safeStickies.forEach(s => {
-        if (!stickySet.has(`${s.workspace || DEFAULT_WORKSPACE}||${s.content || ''}`)) {
-            curStickies.push({ ...s, id: String(++nextStickyId), workspace: s.workspace || DEFAULT_WORKSPACE });
+        const ws = (typeof s?.workspace === 'string' && s.workspace.trim()) ? s.workspace.trim() : DEFAULT_WORKSPACE;
+        const key = `${ws}||${s?.content || ''}`;
+        if (!stickySet.has(key)) {
+            curStickies.push({ ...s, id: String(++nextStickyId), workspace: ws });
+            stickySet.add(key);
         }
     });
 

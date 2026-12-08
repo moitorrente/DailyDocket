@@ -341,6 +341,13 @@ class AppHub extends HTMLElement {
 
   launchItem(item) {
     window.vibrateFeedback?.(8);
+    if (item.command === '/import' || item.command === '/export') {
+      if (this.inputEl) {
+        this.inputEl.activateCommandOption(item);
+      }
+      this.closeModal();
+      return;
+    }
     this.closeModal();
     if (item.isVirtual) {
       item.action?.();
