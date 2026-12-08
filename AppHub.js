@@ -233,8 +233,11 @@ class AppHub extends HTMLElement {
     <div class="sheet-handle"></div>
     <div class="modal-header">
       <div class="modal-title">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"></path>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect>
+          <rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect>
+          <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect>
+          <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect>
         </svg>
         Comandos y herramientas
       </div>

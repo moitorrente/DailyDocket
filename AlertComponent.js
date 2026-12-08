@@ -3,33 +3,45 @@ class AlertComponent extends HTMLElement {
         super();
         const template = `<style>
   :host {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     position: relative;
-    cursor: pointer;
     font-family: var(--font-family, sans-serif);
   }
 
   .alert-wrapper {
     position: relative;
-    min-width: 36px;
-    min-height: 36px;
-    border-radius: 999px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--text-secondary, #374151);
-    transition: background-color 0.15s ease, color 0.15s ease;
   }
 
-  .alert-wrapper:hover {
+  .alert-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color, #e5e7eb);
     background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-secondary, #374151);
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .alert-btn:hover {
+    background-color: var(--surface-hover, #e5e7eb);
     color: var(--text-primary, #111827);
   }
 
-  svg {
-    width: 18px;
-    height: 18px;
+  .alert-btn svg {
+    width: 16px;
+    height: 16px;
   }
 
   .tooltip {
@@ -37,7 +49,7 @@ class AlertComponent extends HTMLElement {
     top: calc(100% + 6px);
     right: 0;
     left: auto;
-    width: 280px;
+    width: 260px;
     max-width: calc(100vw - 24px);
     z-index: 1000;
     box-sizing: border-box;
@@ -46,63 +58,74 @@ class AlertComponent extends HTMLElement {
     border: 1px solid var(--border-color, #e5e7eb);
     box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.08));
     color: var(--text-secondary, #374151);
-    font-size: 13px;
+    font-size: 12px;
     border-radius: var(--radius-md, 10px);
     display: none;
+    pointer-events: none;
   }
 
-  .tooltip.open {
-    display: block;
+  .tooltip-title {
+    font-weight: 600;
+    color: var(--text-primary, #111827);
+    margin-bottom: 6px;
+  }
+
+  .tooltip ul {
+    margin: 0;
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   @media (hover: hover) {
-    .alert-wrapper:hover .tooltip {
+    .alert-wrapper.has-alerts:hover .tooltip {
       display: block;
     }
   }
 
   .counter {
     position: absolute;
-    top: 2px;
-    right: 2px;
+    top: -3px;
+    right: -3px;
     background-color: var(--accent, #2563eb);
     color: #ffffff;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 700;
-    min-width: 15px;
-    height: 15px;
-    padding: 0 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
     border-radius: 999px;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
+    pointer-events: none;
+    border: 1.5px solid var(--surface-page, #f8fafc);
+  }
+
+  .alert-wrapper.has-alerts .counter {
+    display: flex;
   }
 </style>
 <div class="alert-wrapper">
-  ${ICONS.calendar(18)}
+  <button class="alert-btn" type="button" title="Calendario (/calendar · Alt+C)" aria-label="Calendario">
+    ${ICONS.calendar(16)}
+  </button>
   <div class="counter"></div>
-  <div class="tooltip">Contenido</div>
+  <div class="tooltip"></div>
 </div>`;
 
         const shadowRoot = this.attachShadow({ mode: 'open' });
         shadowRoot.innerHTML = template;
 
         this.wrapper = this.shadowRoot.querySelector('.alert-wrapper');
+        this.btn = this.shadowRoot.querySelector('.alert-btn');
         this.counter = this.shadowRoot.querySelector('.counter');
-        this.svg = this.shadowRoot.querySelector('svg');
         this.tooltipDiv = this.shadowRoot.querySelector('.tooltip');
 
-        this.handleToggleClick = (event) => {
-            if (this.tooltipDiv.contains(event.target)) return;
-            event.stopPropagation();
-            this.tooltipDiv.classList.toggle('open');
-        };
-
-        this.handleOutsideClick = (event) => {
-            if (!event.composedPath().includes(this)) {
-                this.tooltipDiv.classList.remove('open');
-            }
+        this.handleClick = () => {
+            document.querySelector('input-text')?.calendar();
         };
 
         this.handleStorageUpdate = () => {
@@ -113,26 +136,30 @@ class AlertComponent extends HTMLElement {
     updateAlerts() {
         const dueToday = checkDueToday();
         if (!dueToday.length) {
-            this.style.display = 'none';
-            this.tooltipDiv.classList.remove('open');
+            this.wrapper.classList.remove('has-alerts');
+            this.counter.textContent = '';
+            this.tooltipDiv.innerHTML = '';
+            this.btn.title = 'Calendario (/calendar · Alt+C)';
         } else {
-            this.style.display = 'flex';
+            this.wrapper.classList.add('has-alerts');
             this.counter.textContent = dueToday.length;
-            this.tooltipDiv.innerHTML = '<div style="margin-bottom: 10px; font-weight: bold;">Tareas que vencen hoy</div> <ul>' + dueToday.map(task => task.title).reduce((prev, curr) => prev + '<li style="margin-top: 15px;">' + curr + '</li>', '') + '</ul>';
+            this.btn.title = `Calendario · ${dueToday.length} ${dueToday.length === 1 ? 'tarea vence hoy' : 'tareas vencen hoy'} (/calendar · Alt+C)`;
+            const items = dueToday.map(task => `<li>${task.text || task.title}</li>`).join('');
+            this.tooltipDiv.innerHTML = `<div class="tooltip-title">Vencen hoy (${dueToday.length})</div><ul>${items}</ul>`;
         }
     }
 
     connectedCallback() {
-        this.wrapper.addEventListener('click', this.handleToggleClick);
-        document.addEventListener('click', this.handleOutsideClick);
+        this.btn.addEventListener('click', this.handleClick);
         document.addEventListener('updated-storage', this.handleStorageUpdate);
+        document.addEventListener('workspace-changed', this.handleStorageUpdate);
         this.updateAlerts();
     }
 
     disconnectedCallback() {
-        this.wrapper.removeEventListener('click', this.handleToggleClick);
-        document.removeEventListener('click', this.handleOutsideClick);
+        this.btn.removeEventListener('click', this.handleClick);
         document.removeEventListener('updated-storage', this.handleStorageUpdate);
+        document.removeEventListener('workspace-changed', this.handleStorageUpdate);
     }
 }
 

@@ -8,10 +8,8 @@ class InputText extends HTMLElement {
         this.editing = false;
         this.selectedCommandIndex = -1;
         this.matchedCommands = [];
-        this.draftDue = null;
-        this.draftPriority = null;
 
-        const cmdHubIcon = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"></path></svg>`;
+        const cmdHubIcon = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect></svg>`;
 
         shadow.innerHTML = `<style>
   * { box-sizing: border-box; }
@@ -88,17 +86,22 @@ class InputText extends HTMLElement {
     border-radius: 10px;
     border: none;
     background-color: var(--surface-subtle, #f3f4f6);
-    color: var(--accent, #2563eb);
+    color: var(--text-secondary, #374151);
     cursor: pointer;
     flex-shrink: 0;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.15s ease, transform 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+
+  .mobile-hub-inline:hover,
+  .mobile-hub-inline:active {
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
   }
 
   .mobile-hub-inline:active {
     transform: scale(0.94);
-    background-color: var(--accent-soft, #eff6ff);
   }
 
   .command-badge {
@@ -178,74 +181,6 @@ class InputText extends HTMLElement {
 
   .submit-btn:active {
     transform: scale(0.94);
-  }
-
-  .quick-bar {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 6px 10px 8px 10px;
-    border-top: 1px solid var(--border-subtle, #f1f5f9);
-    flex-wrap: wrap;
-  }
-
-  .quick-bar.visible {
-    display: flex;
-  }
-
-  .quick-chips {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .quick-chip,
-  .quick-select {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 28px;
-    padding: 0 9px;
-    border-radius: 999px;
-    border: 1px solid var(--border-color, #e5e7eb);
-    background-color: var(--surface-subtle, #f3f4f6);
-    color: var(--text-secondary, #374151);
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    outline: none;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .quick-chip:hover,
-  .quick-select:hover {
-    background-color: var(--surface-hover, #e5e7eb);
-    color: var(--text-primary, #111827);
-  }
-
-  .quick-chip.active,
-  .quick-select.active {
-    background-color: var(--accent-soft, #eff6ff);
-    border-color: var(--accent, #2563eb);
-    color: var(--accent, #2563eb);
-    font-weight: 600;
-  }
-
-  .quick-select option {
-    background-color: var(--surface-card, #ffffff);
-    color: var(--text-primary, #111827);
-  }
-
-  .quick-hint {
-    font-size: 11px;
-    color: var(--text-muted, #6b7280);
-    margin-left: auto;
-    white-space: nowrap;
   }
 
   .menu {
@@ -357,10 +292,6 @@ class InputText extends HTMLElement {
       font-size: 16px;
     }
 
-    .quick-hint {
-      display: none;
-    }
-
     .menu {
       position: absolute;
       left: 10px;
@@ -394,22 +325,8 @@ class InputText extends HTMLElement {
     <div class="main-row">
       <button type="button" class="mobile-hub-inline" aria-label="Comandos y herramientas" title="Comandos y herramientas (/hub)">${cmdHubIcon}</button>
       <div class="command-badge"></div>
-      <input type="text" class="task-input" enterkeyhint="done" placeholder="Añadir tarea · / comandos · = calcular">
+      <input type="text" class="task-input" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" enterkeyhint="done" placeholder="Añadir tarea · / comandos · = calcular">
       <button type="button" class="submit-btn" aria-label="Añadir tarea" title="Añadir tarea">+</button>
-    </div>
-    <div class="quick-bar">
-      <div class="quick-chips">
-        <button type="button" class="quick-chip" data-due="today">${ICONS.calendar(12)} Hoy</button>
-        <button type="button" class="quick-chip" data-due="tomorrow">${ICONS.calendar(12)} Mañana</button>
-        <select class="quick-select" aria-label="Prioridad">
-          <option value="">Prioridad</option>
-          <option value="blocker">Blocker</option>
-          <option value="high">Alta</option>
-          <option value="medium">Media</option>
-          <option value="low">Baja</option>
-        </select>
-      </div>
-      <span class="quick-hint">@hoy · !alta · #tag</span>
     </div>
   </div>
   <div id="menu" class="menu"></div>
@@ -422,9 +339,6 @@ class InputText extends HTMLElement {
         this.commandContainer = shadow.querySelector('.command-badge');
         this.input = shadow.querySelector('.task-input');
         this.submitBtn = shadow.querySelector('.submit-btn');
-        this.quickBar = shadow.querySelector('.quick-bar');
-        this.dueChips = shadow.querySelectorAll('.quick-chip[data-due]');
-        this.prioritySelect = shadow.querySelector('.quick-select');
         this.menu = shadow.querySelector('#menu');
 
         const googleIcon = `<svg width="20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 48 48"><defs><path id="a" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></defs><clipPath id="b"><use xlink:href="#a" overflow="visible"/></clipPath><path clip-path="url(#b)" fill="#FBBC05" d="M0 37V11l17 13z"/><path clip-path="url(#b)" fill="#EA4335" d="M0 11l17 13 7-6.1L48 14V0H0z"/><path clip-path="url(#b)" fill="#34A853" d="M0 37l30-23 7.9 1L48 0v48H0z"/><path clip-path="url(#b)" fill="#4285F4" d="M48 48L17 24l-4-3 35-10z"/></svg>`;
@@ -482,21 +396,6 @@ class InputText extends HTMLElement {
             showToast('Edición cancelada');
         });
 
-        this.dueChips.forEach(chip => {
-            chip.addEventListener('click', () => {
-                const mode = chip.dataset.due;
-                this.draftDue = this.draftDue === mode ? null : mode;
-                this.syncComposerUI();
-                this.input.focus();
-            });
-        });
-
-        this.prioritySelect.addEventListener('change', () => {
-            this.draftPriority = this.prioritySelect.value || null;
-            this.syncComposerUI();
-            this.input.focus();
-        });
-
         this.input.addEventListener('focus', () => {
             this.wrapperEl.classList.add('focused');
             this.syncComposerUI();
@@ -507,7 +406,7 @@ class InputText extends HTMLElement {
         this.input.addEventListener('input', (e) => this.handleInput(e));
         window.addEventListener('click', () => {
             this.closeCommandMenu();
-            if (!this.input.value.trim() && !this.editing && !this.draftDue && !this.draftPriority) {
+            if (!this.input.value.trim() && !this.editing) {
                 this.wrapperEl.classList.remove('focused');
                 this.syncComposerUI();
             }
@@ -519,27 +418,12 @@ class InputText extends HTMLElement {
         this.submitBtn.classList.toggle('has-text', hasText);
         this.submitBtn.textContent = this.editing ? '✓' : '+';
         this.editBanner.classList.toggle('visible', Boolean(this.editing));
-
-        const showQuick = !this.editing
-            && (this.state === 'initial' || this.state === 'input-text')
-            && (this.wrapperEl.classList.contains('focused') || hasText || Boolean(this.draftDue) || Boolean(this.draftPriority));
-        this.quickBar.classList.toggle('visible', showQuick);
-
-        this.dueChips.forEach(chip => {
-            chip.classList.toggle('active', this.draftDue === chip.dataset.due);
-        });
-        this.prioritySelect.value = this.draftPriority || '';
-        this.prioritySelect.classList.toggle('active', Boolean(this.draftPriority));
     }
 
     parseQuickTaskSyntax(rawText) {
         let text = rawText;
-        let due = this.draftDue === 'today'
-            ? formatDate(new Date())
-            : this.draftDue === 'tomorrow'
-                ? getDateAfterDays(1)
-                : null;
-        let priority = this.draftPriority || null;
+        let due = null;
+        let priority = null;
 
         text = text.replace(/(?:^|\s)@(hoy|mañana|manana|semana)(?=\s|$)/gi, (_, kw) => {
             const k = kw.toLowerCase();
@@ -684,8 +568,6 @@ class InputText extends HTMLElement {
             this.command = null;
             this.selectedCommandIndex = -1;
             this.matchedCommands = [];
-            this.draftDue = null;
-            this.draftPriority = null;
             this.input.value = '';
             this.closeCommandMenu();
             this.commandContainer.style.display = 'none';
