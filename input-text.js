@@ -642,6 +642,8 @@ class InputText extends HTMLElement {
             else if (firstChar === '/') this.setState('input-command');
             else if (firstChar === '=') this.setState('input-calculator');
             else this.setState('input-text');
+        } else {
+            this.syncComposerUI();
         }
 
         if (this.state === 'input-calculator') {
