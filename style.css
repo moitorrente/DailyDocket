@@ -318,6 +318,59 @@ html[data-theme="dark"] #offline-indicator::before {
     transform: scale(0.95);
 }
 
+/* Modo Zen */
+.zen-exit-btn {
+    display: none;
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top));
+    right: calc(16px + env(safe-area-inset-right));
+    z-index: 900;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    min-height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background-color: var(--surface-card);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    opacity: 0.82;
+    transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.zen-exit-btn:hover {
+    opacity: 1;
+    color: var(--text-primary);
+    background-color: var(--surface-subtle);
+}
+
+body.zen-mode .zen-exit-btn {
+    display: inline-flex;
+}
+
+body.zen-mode .header,
+body.zen-mode .column1,
+body.zen-mode .column3,
+body.zen-mode details,
+body.zen-mode .sticky-notes,
+body.zen-mode filter-bar,
+body.zen-mode .hub-fab {
+    display: none !important;
+}
+
+body.zen-mode .column2 {
+    flex-basis: 100%;
+}
+
+body.zen-mode .container {
+    margin-top: calc(48px + env(safe-area-inset-top));
+    max-width: 640px;
+}
+
 @media only screen and (max-width: 768px) {
     .column1 {
         display: none;

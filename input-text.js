@@ -210,6 +210,7 @@ class InputText extends HTMLElement {
             { command: '/calendar', label: 'Calendario', description: 'Muestra el calendario', category: 'Herramientas', action: () => this.calendar(), quick: 'C' },
             { command: '/timer', label: 'Temporizador', description: 'Crea un temporizador', category: 'Herramientas', action: (time) => this.timer(time), quick: 'T', composable: true },
             { command: '/pomodoro', label: 'Pomodoro', description: 'Ciclo enfoque 25/5 min', category: 'Herramientas', action: () => this.pomodoro() },
+            { command: '/zen', label: 'Modo Zen', description: 'Vista sin distracciones', category: 'Herramientas', action: () => this.zen(), quick: 'Z' },
             { command: '/filter', label: 'Filtrar', description: 'Busca y filtra tareas', category: 'Herramientas', action: () => this.toggleFilter(), quick: 'F' },
             { command: '/stats', label: 'Estadísticas', description: 'Resumen diario y racha', category: 'Herramientas', action: () => this.stats() },
             { command: '/sticky', label: 'Sticky note', description: 'Crea una sticky note', category: 'Herramientas', action: () => this.sticky(), quick: 'S' },
@@ -582,6 +583,11 @@ class InputText extends HTMLElement {
 
     pomodoro() {
         startFocusTimer(25, '', true);
+        this.input.value = '';
+    }
+
+    zen() {
+        window.toggleZenMode?.();
         this.input.value = '';
     }
 

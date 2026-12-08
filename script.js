@@ -581,6 +581,25 @@ const startFocusTimer = (minutes = 25, taskTitle = '', pomodoro = false) => {
     }
 };
 
+window.toggleZenMode = (force) => {
+    const next = typeof force === 'boolean' ? force : !document.body.classList.contains('zen-mode');
+    document.body.classList.toggle('zen-mode', next);
+    window.vibrateFeedback?.(8);
+    showToast(next ? 'Modo Zen activado (Esc o Alt+Z para salir)' : 'Modo Zen desactivado');
+    return next;
+};
+
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !document.body.classList.contains('zen-mode')) return;
+    const hasOpenModal = document.querySelector('app-hub, workspaces-modal, preferences-modal, calendar-view, stats-modal, task-due-date, date-picker')
+        || document.querySelector('task-description')?.isOpen
+        || document.querySelector('contextual-menu')?.isOpen;
+    if (hasOpenModal) return;
+    const inputEl = document.querySelector('input-text');
+    if (inputEl && (inputEl.editing || inputEl.state !== 'initial' || inputEl.menu?.style.display === 'block')) return;
+    window.toggleZenMode(false);
+});
+
 const editTask = (id, title, raw, text, date) => {
     const task = getTask(id);
     if (!task) return;
