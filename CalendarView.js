@@ -13,14 +13,82 @@ class CalendarView extends HTMLElement {
   }
 
   .modal-content {
-    max-width: 380px;
+    max-width: 420px;
   }
 
   custom-calendar {
-    display: flex;
-    justify-content: center;
-    align-self: center;
+    display: block;
     width: 100%;
+  }
+
+  .quick-add-form {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .quick-add-form.visible {
+    display: flex;
+  }
+
+  .quick-add-input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm, 8px);
+    border: 1px solid var(--border-color, #e5e7eb);
+    background-color: var(--surface-input, #f8fafc);
+    color: var(--text-primary, #111827);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .quick-add-input:focus {
+    border-color: var(--accent, #2563eb);
+    background-color: var(--surface-card, #ffffff);
+  }
+
+  .quick-add-btn {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: var(--radius-sm, 8px);
+    background-color: var(--text-primary, #111827);
+    color: var(--surface-card, #ffffff);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+  }
+
+  .quick-add-btn:hover { opacity: 0.88; }
+  .quick-add-btn:active { transform: scale(0.94); }
+
+  @media (max-width: 768px) {
+    .quick-add-input {
+      font-size: 16px;
+      height: 40px;
+    }
+    .quick-add-btn {
+      width: 40px;
+      height: 40px;
+    }
+    .task-item {
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .tasks-list {
+      max-height: 240px;
+    }
   }
 
   .tasks-section {
@@ -165,6 +233,12 @@ class CalendarView extends HTMLElement {
           <span class="tasks-heading">Hoy y próximas</span>
           <button type="button" class="upcoming-pill hidden">Ver próximas</button>
         </div>
+        <form class="quick-add-form">
+          <input type="text" class="quick-add-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="Añadir tarea para este día...">
+          <button type="submit" class="quick-add-btn" aria-label="Añadir tarea" title="Añadir tarea">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="6 11 12 5 18 11"></polyline></svg>
+          </button>
+        </form>
         <div class="tasks-list"></div>
       </div>
     </div>
@@ -179,7 +253,29 @@ class CalendarView extends HTMLElement {
         this.calendar = this.shadowRoot.querySelector('custom-calendar');
         this.tasksHeading = this.shadowRoot.querySelector('.tasks-heading');
         this.upcomingBtn = this.shadowRoot.querySelector('.upcoming-pill');
+        this.quickAddForm = this.shadowRoot.querySelector('.quick-add-form');
+        this.quickAddInput = this.shadowRoot.querySelector('.quick-add-input');
         this.tasksListEl = this.shadowRoot.querySelector('.tasks-list');
+
+        this.quickAddForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const raw = this.quickAddInput.value.trim();
+            if (!raw || !this.selectedDate) return;
+            const dueES = this.formatISOToES(this.selectedDate);
+            const inputEl = document.querySelector('input-text');
+            if (inputEl && typeof createOpenTask === 'function') {
+                const html = inputEl.transformMDtoHTML(raw);
+                const text = inputEl.removeMarkdown(raw);
+                createOpenTask(html, raw, text, new Date().toLocaleDateString('es-ES'), inputEl.taskId++, { due: dueES });
+                localStorage.setItem('maxId', inputEl.taskId);
+                saveTasksToLocalStorage();
+                this.quickAddInput.value = '';
+                this.calendar?.render();
+                this.renderTasks();
+                window.vibrateFeedback?.(10);
+                showToast(`Tarea añadida para el ${dueES}`);
+            }
+        });
 
         this.upcomingBtn.addEventListener('click', () => {
             this.selectedDate = null;
@@ -232,6 +328,7 @@ class CalendarView extends HTMLElement {
             const isToday = diffDays(formatDate(new Date()), selectedES) === 0;
             this.tasksHeading.textContent = isToday ? `Hoy · ${selectedES}` : `Tareas · ${selectedES}`;
             this.upcomingBtn.classList.remove('hidden');
+            this.quickAddForm.classList.add('visible');
 
             const dayItems = items.filter(item => this.toISODate(item.parsed) === this.selectedDate);
             if (dayItems.length === 0) {
@@ -247,6 +344,7 @@ class CalendarView extends HTMLElement {
 
         this.tasksHeading.textContent = 'Hoy y próximas';
         this.upcomingBtn.classList.add('hidden');
+        this.quickAddForm.classList.remove('visible');
 
         if (items.length === 0) {
             const empty = document.createElement('div');
