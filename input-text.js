@@ -985,7 +985,7 @@ class InputText extends HTMLElement {
     transformMDtoHTML(input) {
         this.input.value = '';
         return input
-            .replace(/(^|\s)(#[a-zA-Z0-9áéíóúÁÉÍÓÚüÜñÑ_-]+)/g, '$1<span class="task-tag" data-tag="$2" style="color: var(--accent, #2563eb); background-color: var(--accent-soft, #eff6ff); border-radius: 999px; padding: 1px 7px; font-size: 0.85em; font-weight: 500; cursor: pointer;">$2</span>')
+            .replace(/(^|\s)(#[a-zA-Z0-9áéíóúÁÉÍÓÚüÜñÑ_-]+)/g, '$1<span class="task-tag" data-tag="$2">$2</span>')
             .replace(/\*\*_(.+?)_\*\*/g, '<strong><i>$1</i></strong>')
             .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
             .replace(/\*([^*]+)\*/g, '<i>$1</i>')

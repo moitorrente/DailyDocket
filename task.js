@@ -94,14 +94,49 @@ class TaskList extends HTMLElement {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    padding: 10px 8px 10px 10px;
+    padding: 12px 8px 12px 12px;
     border-radius: var(--radius-md, 10px);
-    transition: background-color 0.18s ease, opacity 0.15s ease;
+    transition: background-color 0.18s ease, opacity 0.2s ease, transform 0.2s ease;
     background-color: var(--surface-page, #f8fafc);
     position: relative;
     z-index: 2;
     touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .task.completing {
+    opacity: 0.25;
+    transform: translateX(8px);
+  }
+
+  .task.completing label[for="myCheckbox"]::after {
+    animation: check-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes check-pop {
+    0% { transform: scale(0.85); }
+    55% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .task.accent-danger::after,
+  .task.accent-high::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 11px;
+    bottom: 11px;
+    width: 3px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  .task.accent-danger::after {
+    background-color: var(--danger, #ef4444);
+  }
+
+  .task.accent-high::after {
+    background-color: #f97316;
   }
 
   .task.is-completed {
@@ -148,9 +183,48 @@ class TaskList extends HTMLElement {
   .task-text {
     color: var(--text-primary, #111827);
     font-size: var(--task-font-size, 0.96rem);
-    line-height: 1.42;
+    font-weight: 450;
+    letter-spacing: -0.01em;
+    line-height: 1.44;
     word-wrap: break-word;
     min-width: 0;
+  }
+
+  .task-preview {
+    display: none;
+    font-size: 12.5px;
+    line-height: 1.38;
+    color: var(--text-muted, #6b7280);
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .task-preview.visible {
+    display: block;
+  }
+
+  .subtask-track {
+    display: inline-block;
+    width: 28px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: var(--border-color, #e5e7eb);
+    overflow: hidden;
+    margin-left: 2px;
+  }
+
+  .subtask-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--text-secondary, #374151);
+    transition: width 0.2s ease;
+  }
+
+  .task-badge--done .subtask-fill {
+    background-color: #10b981;
   }
 
   .task.is-completed .task-text {
@@ -447,6 +521,7 @@ class TaskList extends HTMLElement {
       <div class="task-text">
         <slot name="title"></slot>
       </div>
+      <div class="task-preview"></div>
       <div class="task-meta">
         <div name="status" class="task-status"></div>
         <div class="task-badges"></div>
@@ -657,10 +732,13 @@ class TaskList extends HTMLElement {
       }));
     });
 
-    // Escuchar los cambios en el estado del checkbox
+    // Escuchar los cambios en el estado del checkbox con micro-animación
     checkbox.addEventListener('click', () => {
       window.vibrateFeedback?.(10);
-      toggleTaskWithUndo(this.taskId);
+      task.classList.add('completing');
+      setTimeout(() => {
+        toggleTaskWithUndo(this.taskId);
+      }, 190);
     });
   }
   connectedCallback() {
@@ -680,7 +758,7 @@ class TaskList extends HTMLElement {
     const taskEl = this.shadowRoot.querySelector('.task');
     const checkbox = this.shadowRoot.querySelector("input[type='checkbox']");
     taskEl.classList.toggle('is-completed', checkbox.checked);
-    taskEl.classList.remove('prio-blocker', 'prio-high', 'prio-medium', 'prio-low');
+    taskEl.classList.remove('prio-blocker', 'prio-high', 'prio-medium', 'prio-low', 'accent-danger', 'accent-high');
     if (this.taskPriority && ['blocker', 'high', 'medium', 'low'].includes(this.taskPriority)) {
       taskEl.classList.add(`prio-${this.taskPriority}`);
     }
@@ -688,6 +766,22 @@ class TaskList extends HTMLElement {
       taskEl.setAttribute('draggable', 'true');
     } else {
       taskEl.removeAttribute('draggable');
+    }
+
+    // Vista previa de descripción (primera línea útil que no sea subtarea)
+    const previewEl = this.shadowRoot.querySelector('.task-preview');
+    if (previewEl) {
+      const descLines = (this.taskDescription || '')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l && !/^[-*]\s*\[[ xX]\]/.test(l));
+      if (descLines.length > 0) {
+        previewEl.textContent = descLines[0].replace(/^[#>*\-\s]+/, '').replace(/\*\*|__/g, '');
+        previewEl.classList.add('visible');
+      } else {
+        previewEl.textContent = '';
+        previewEl.classList.remove('visible');
+      }
     }
 
     // Sub-line metadata: due date, status, subtasks, recurrence, blocker
@@ -698,6 +792,7 @@ class TaskList extends HTMLElement {
     statusEl.innerHTML = '';
     statusEl.style.display = 'none';
     let hasMeta = false;
+    let isOverdue = false;
 
     const statusMeta = TASK_STATUS_META[this.taskStatus];
     if (statusMeta) {
@@ -709,6 +804,7 @@ class TaskList extends HTMLElement {
 
     if (this.taskDue && this.taskDue !== 'undefined' && this.taskDue !== 'null') {
       const { texto, dias } = calculateDateDifferenceText(new Date().toLocaleDateString('es-ES'), this.taskDue);
+      if (dias < 0) isOverdue = true;
       const dueBtn = document.createElement('button');
       dueBtn.type = 'button';
       dueBtn.className = `task-badge task-badge--due${dias === 0 ? ' is-today' : (dias < 0 ? ' is-overdue' : '')}`;
@@ -728,6 +824,14 @@ class TaskList extends HTMLElement {
       hasMeta = true;
     }
 
+    if (!checkbox.checked) {
+      if (isOverdue || this.taskPriority === 'blocker') {
+        taskEl.classList.add('accent-danger');
+      } else if (this.taskPriority === 'high') {
+        taskEl.classList.add('accent-high');
+      }
+    }
+
     if (this.taskPriority === 'blocker') {
       const pill = document.createElement('span');
       pill.className = 'task-badge task-badge--blocker';
@@ -741,11 +845,14 @@ class TaskList extends HTMLElement {
 
     if (subtasksAttr) {
       const [doneStr, totalStr] = subtasksAttr.split('/');
-      const isAllDone = Number(totalStr) > 0 && Number(doneStr) === Number(totalStr);
+      const done = Number(doneStr) || 0;
+      const total = Number(totalStr) || 0;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      const isAllDone = total > 0 && done === total;
       const pill = document.createElement('span');
       pill.className = `task-badge${isAllDone ? ' task-badge--done' : ''}`;
       pill.title = `Subtareas completadas: ${subtasksAttr}`;
-      pill.textContent = `☑ ${subtasksAttr}`;
+      pill.innerHTML = `<span>${subtasksAttr}</span><span class="subtask-track"><span class="subtask-fill" style="width:${pct}%"></span></span>`;
       badgesContainer.appendChild(pill);
       hasMeta = true;
     }

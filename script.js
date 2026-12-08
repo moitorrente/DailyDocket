@@ -359,9 +359,39 @@ const createTasks = () => {
         `;
         openContainer.appendChild(empty);
     } else {
-        visibleOpen.forEach(task => {
-            openContainer.prepend(buildTaskElement(task));
-        });
+        const sortBy = window.DailyDocketPrefs?.get().sortBy || 'manual';
+        const hasAnyDue = visibleOpen.some(t => t.due);
+        if (sortBy === 'due' && hasAnyDue) {
+            const todayStr = new Date().toLocaleDateString('es-ES');
+            const groups = [
+                { key: 'overdue', label: 'Vencidas', cls: 'is-overdue', items: [] },
+                { key: 'today', label: 'Hoy', cls: '', items: [] },
+                { key: 'upcoming', label: 'Próximas', cls: '', items: [] },
+                { key: 'none', label: 'Sin fecha', cls: '', items: [] }
+            ];
+            [...visibleOpen].reverse().forEach(task => {
+                if (!task.due) {
+                    groups[3].items.push(task);
+                } else {
+                    const d = diffDays(todayStr, task.due);
+                    if (d < 0) groups[0].items.push(task);
+                    else if (d === 0) groups[1].items.push(task);
+                    else groups[2].items.push(task);
+                }
+            });
+            groups.forEach(g => {
+                if (!g.items.length) return;
+                const h = document.createElement('div');
+                h.className = `task-group-header${g.cls ? ' ' + g.cls : ''}`;
+                h.textContent = `${g.label} · ${g.items.length}`;
+                openContainer.appendChild(h);
+                g.items.forEach(task => openContainer.appendChild(buildTaskElement(task)));
+            });
+        } else {
+            visibleOpen.forEach(task => {
+                openContainer.prepend(buildTaskElement(task));
+            });
+        }
     }
 
     closedContainer.innerHTML = '';
