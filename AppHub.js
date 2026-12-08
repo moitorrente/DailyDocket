@@ -54,20 +54,41 @@ class AppHub extends HTMLElement {
     max-width: 480px;
   }
 
+  .modal-header {
+    padding: 13px 18px;
+  }
+
   .search-row {
-    padding: 12px 20px 10px 20px;
+    padding: 10px 18px;
     border-bottom: 1px solid var(--border-subtle, #f1f5f9);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    color: var(--text-muted, #6b7280);
+    pointer-events: none;
+    display: inline-flex;
   }
 
   .hub-search {
-    padding: 9px 12px;
+    padding: 8px 32px 8px 34px;
     border: 1px solid var(--border-color, #e5e7eb);
     border-radius: var(--radius-md, 10px);
     width: 100%;
     background-color: var(--surface-input, #f8fafc);
     color: var(--text-primary, #111827);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13.5px;
     outline: none;
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
@@ -81,23 +102,120 @@ class AppHub extends HTMLElement {
     background-color: var(--surface-card, #ffffff);
   }
 
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted, #6b7280);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .search-clear.visible {
+    display: inline-flex;
+  }
+
+  .search-clear:hover {
+    background-color: var(--surface-hover, #e5e7eb);
+    color: var(--text-primary, #111827);
+  }
+
+  .cat-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    padding: 3px;
+    border-radius: var(--radius-md, 10px);
+    background-color: var(--surface-subtle, #f3f4f6);
+    border: 1px solid var(--border-color, #e5e7eb);
+  }
+
+  .cat-tab {
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted, #6b7280);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    min-height: 28px;
+    padding: 4px 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cat-tab.active {
+    background-color: var(--surface-card, #ffffff);
+    color: var(--text-primary, #111827);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
   .modal-body {
-    gap: 16px;
+    padding: 12px 18px 18px 18px;
+    gap: 14px;
   }
 
   .section-title {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--text-muted, #6b7280);
-    margin-bottom: 8px;
+    margin-bottom: 7px;
+  }
+
+  .recent-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .recent-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    background-color: var(--surface-subtle, #f3f4f6);
+    color: var(--text-primary, #111827);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .recent-chip:hover {
+    background-color: var(--surface-hover, #e5e7eb);
+  }
+
+  .recent-chip:active {
+    transform: scale(0.96);
+  }
+
+  .recent-chip svg {
+    width: 14px;
+    height: 14px;
+    color: var(--text-secondary, #374151);
   }
 
   .tools-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
   }
 
   .tool-tile {
@@ -105,18 +223,18 @@ class AppHub extends HTMLElement {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 6px;
     background-color: var(--surface-subtle, #f3f4f6);
-    border: 1px solid var(--border-color, #e5e7eb);
+    border: 1px solid var(--border-subtle, #e5e7eb);
     font-family: inherit;
     color: var(--text-secondary, #374151);
-    border-radius: var(--radius-md, 10px);
+    border-radius: 12px;
     cursor: pointer;
     outline: none;
-    padding: 12px 8px;
-    min-height: 82px;
+    padding: 10px 6px;
+    min-height: 70px;
     text-align: center;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
@@ -124,44 +242,45 @@ class AppHub extends HTMLElement {
   .tool-tile:hover,
   .tool-tile:focus-visible {
     background-color: var(--surface-hover, #e5e7eb);
+    border-color: var(--border-color, #d1d5db);
     color: var(--text-primary, #111827);
   }
 
+  .tool-tile:active {
+    transform: scale(0.96);
+  }
+
   .tool-tile svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     flex-shrink: 0;
   }
 
   .tile-label {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 500;
-    line-height: 1.25;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .tile-cmd {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10px;
-    color: var(--text-muted, #6b7280);
-  }
-
-  .cmd-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .cmd-card {
+  .cmd-list {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 4px;
-    min-height: 58px;
-    padding: 10px 12px;
+    gap: 5px;
+  }
+
+  .cmd-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 11px;
     border-radius: var(--radius-md, 10px);
     background-color: var(--surface-subtle, #f3f4f6);
-    border: 1px solid var(--border-color, #e5e7eb);
+    border: 1px solid var(--border-subtle, #e5e7eb);
     color: var(--text-secondary, #374151);
     font-family: inherit;
     text-align: left;
@@ -172,60 +291,127 @@ class AppHub extends HTMLElement {
     -webkit-tap-highlight-color: transparent;
   }
 
-  .cmd-card:hover,
-  .cmd-card:focus-visible {
+  .cmd-row:hover,
+  .cmd-row:focus-visible {
     background-color: var(--surface-hover, #e5e7eb);
     color: var(--text-primary, #111827);
   }
 
-  .cmd-card.danger:hover,
-  .cmd-card.danger:focus-visible {
-    background-color: var(--danger-soft, #fee2e2);
-    color: var(--danger, #ef4444);
-    border-color: var(--danger, #ef4444);
+  .cmd-row.danger {
+    color: var(--danger, #dc2626);
+    background-color: var(--danger-soft, rgba(239, 68, 68, 0.08));
+    border-color: rgba(239, 68, 68, 0.2);
   }
 
-  .cmd-card-head {
-    width: 100%;
-    display: flex;
+  .cmd-row.danger:hover {
+    background-color: rgba(239, 68, 68, 0.16);
+  }
+
+  .cmd-row-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background-color: var(--surface-card, #ffffff);
+    border: 1px solid var(--border-subtle, #e5e7eb);
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-
-  .cmd-name {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 13px;
-    font-weight: 600;
+    justify-content: center;
+    flex-shrink: 0;
     color: inherit;
   }
 
-  .cmd-desc {
-    font-size: 11px;
-    color: var(--text-muted, #6b7280);
-    line-height: 1.3;
+  .cmd-row.danger .cmd-row-icon {
+    background-color: transparent;
+    border-color: rgba(239, 68, 68, 0.24);
   }
 
-  .cmd-card.danger:hover .cmd-desc,
-  .cmd-card.danger:focus-visible .cmd-desc {
-    color: var(--danger, #ef4444);
+  .cmd-row-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cmd-row-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary, #111827);
+  }
+
+  .cmd-row.danger .cmd-row-label {
+    color: var(--danger, #dc2626);
+  }
+
+  .cmd-row-desc {
+    font-size: 11.5px;
+    color: var(--text-muted, #6b7280);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cmd-row.danger .cmd-row-desc {
+    color: var(--danger, #dc2626);
+    opacity: 0.8;
+  }
+
+  .cmd-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted, #6b7280);
+    background-color: var(--surface-card, #ffffff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    padding: 2px 7px;
+    border-radius: 6px;
+    flex-shrink: 0;
   }
 
   .empty-state {
-    padding: 20px 8px;
+    padding: 24px 8px;
     text-align: center;
     font-size: 13px;
     color: var(--text-muted, #6b7280);
   }
 
+  @media (prefers-color-scheme: dark) {
+    .cat-tab.active {
+      background-color: var(--surface-hover, #374151);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+  }
+
   @media (max-width: 768px) {
     .search-row {
-      padding: 10px 16px;
+      padding: 8px 16px 10px 16px;
     }
 
     .hub-search {
       font-size: 16px;
-      min-height: 42px;
+      min-height: 40px;
+    }
+
+    .modal-body {
+      padding: 10px 16px 16px 16px;
+    }
+
+    .tools-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .tool-tile {
+      min-height: 68px;
+      padding: 10px 6px;
+    }
+
+    .tile-label {
+      font-size: 12px;
+    }
+
+    .cmd-pill {
+      display: none;
     }
   }
 </style>
@@ -234,25 +420,38 @@ class AppHub extends HTMLElement {
     <div class="sheet-handle"></div>
     <div class="modal-header">
       <div class="modal-title">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="7.5" height="7.5" rx="2"></rect>
           <rect x="13.5" y="3" width="7.5" height="7.5" rx="2"></rect>
           <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"></rect>
           <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"></rect>
         </svg>
-        Comandos y herramientas
+        Hub de herramientas
       </div>
       <button class="close-btn" type="button" aria-label="Cerrar" title="Cerrar (Esc)">${ICONS.close(16)}</button>
     </div>
     <div class="search-row">
-      <input type="text" class="hub-search" placeholder="Buscar herramienta o comando...">
+      <div class="search-wrap">
+        <span class="search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+        <input type="text" class="hub-search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="Buscar herramienta o comando...">
+        <button type="button" class="search-clear" aria-label="Limpiar búsqueda">${ICONS.close(13)}</button>
+      </div>
+      <div class="cat-tabs" role="tablist">
+        <button type="button" class="cat-tab active" data-cat="all">Todo</button>
+        <button type="button" class="cat-tab" data-cat="Herramientas">Herramientas</button>
+        <button type="button" class="cat-tab" data-cat="Texto y búsqueda">Texto</button>
+        <button type="button" class="cat-tab" data-cat="Datos">Datos</button>
+      </div>
     </div>
     <div class="modal-body"></div>
   </div>
 </div>`;
 
     this.searchInput = shadowRoot.querySelector('.hub-search');
+    this.searchClearBtn = shadowRoot.querySelector('.search-clear');
+    this.catTabs = shadowRoot.querySelectorAll('.cat-tab');
     this.bodyEl = shadowRoot.querySelector('.modal-body');
+    this.activeCategory = 'all';
     this.filteredItems = [];
     this._closed = false;
     this.handleKeyDown = this.handleKeyDown.bind(this);
@@ -260,7 +459,25 @@ class AppHub extends HTMLElement {
     shadowRoot.querySelector('.close-btn').addEventListener('click', () => this.closeModal());
 
     this.searchInput.addEventListener('input', () => {
+      this.searchClearBtn.classList.toggle('visible', this.searchInput.value.length > 0);
       this.renderCommands(this.searchInput.value);
+    });
+
+    this.searchClearBtn.addEventListener('click', () => {
+      this.searchInput.value = '';
+      this.searchClearBtn.classList.remove('visible');
+      this.renderCommands('');
+      this.searchInput.focus();
+    });
+
+    this.catTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        this.catTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        this.activeCategory = tab.dataset.cat;
+        this.renderCommands(this.searchInput.value);
+        window.vibrateFeedback?.(6);
+      });
     });
 
     this.searchInput.addEventListener('keydown', (e) => {
@@ -279,15 +496,34 @@ class AppHub extends HTMLElement {
     this.renderCommands('');
   }
 
+  getRecentItems() {
+    const recentCmds = typeof readJSON === 'function' ? readJSON('dd-hub-recent', []) : [];
+    if (!Array.isArray(recentCmds) || !recentCmds.length) return [];
+    return recentCmds
+      .map(cmd => this.items.find(i => i.command === cmd))
+      .filter(Boolean)
+      .slice(0, 4);
+  }
+
+  recordRecent(command) {
+    if (!command || typeof readJSON !== 'function' || typeof writeJSON !== 'function') return;
+    const prev = readJSON('dd-hub-recent', []).filter(c => c !== command);
+    writeJSON('dd-hub-recent', [command, ...prev].slice(0, 4));
+  }
+
   renderCommands(filterText = '') {
     const query = filterText.trim().toLowerCase();
-    const matches = query
+    let matches = query
       ? this.items.filter(item =>
           item.command.toLowerCase().includes(query) ||
           (item.label || '').toLowerCase().includes(query) ||
           (item.description || '').toLowerCase().includes(query)
         )
       : this.items;
+
+    if (!query && this.activeCategory !== 'all') {
+      matches = matches.filter(item => item.category === this.activeCategory);
+    }
 
     this.filteredItems = matches;
     this.bodyEl.innerHTML = '';
@@ -300,48 +536,77 @@ class AppHub extends HTMLElement {
       return;
     }
 
+    if (!query && this.activeCategory === 'all') {
+      const recents = this.getRecentItems();
+      if (recents.length > 0) {
+        const recSec = document.createElement('div');
+        const recTitle = document.createElement('div');
+        recTitle.className = 'section-title';
+        recTitle.textContent = 'Recientes';
+        const strip = document.createElement('div');
+        strip.className = 'recent-strip';
+        recents.forEach(item => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'recent-chip';
+          chip.innerHTML = `${item.iconSvg}<span>${item.label || item.command}</span>`;
+          chip.addEventListener('click', () => this.launchItem(item));
+          strip.appendChild(chip);
+        });
+        recSec.append(recTitle, strip);
+        this.bodyEl.appendChild(recSec);
+      }
+    }
+
     const categories = ['Herramientas', 'Texto y búsqueda', 'Datos'];
     categories.forEach(cat => {
       const group = matches.filter(item => item.category === cat);
       if (group.length === 0) return;
 
       const section = document.createElement('div');
-      const title = document.createElement('div');
-      title.className = 'section-title';
-      title.textContent = cat;
-      section.appendChild(title);
+      if (this.activeCategory === 'all' || query) {
+        const title = document.createElement('div');
+        title.className = 'section-title';
+        title.textContent = cat;
+        section.appendChild(title);
+      }
 
-      const grid = document.createElement('div');
       if (cat === 'Herramientas') {
+        const grid = document.createElement('div');
         grid.className = 'tools-grid';
         group.forEach(item => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'tool-tile';
-          const cmdSub = item.isVirtual ? '' : `<span class="tile-cmd">${item.command}</span>`;
-          btn.innerHTML = `${item.iconSvg}<span class="tile-label">${item.label || item.command}</span>${cmdSub}`;
+          btn.title = `${item.label || item.command} (${item.command})`;
+          btn.innerHTML = `${item.iconSvg}<span class="tile-label">${item.label || item.command}</span>`;
           btn.addEventListener('click', () => this.launchItem(item));
           grid.appendChild(btn);
         });
+        section.appendChild(grid);
       } else {
-        grid.className = 'cmd-grid';
+        const list = document.createElement('div');
+        list.className = 'cmd-list';
         group.forEach(item => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `cmd-card${item.danger ? ' danger' : ''}`;
-          btn.innerHTML = `<div class="cmd-card-head"><span class="cmd-name">${item.command}</span>${item.iconSvg}</div><span class="cmd-desc">${item.description}</span>`;
+          btn.className = `cmd-row${item.danger ? ' danger' : ''}`;
+          btn.innerHTML = `<span class="cmd-row-icon">${item.iconSvg}</span><span class="cmd-row-info"><span class="cmd-row-label">${item.label || item.command}</span><span class="cmd-row-desc">${item.description}</span></span><span class="cmd-pill">${item.command}</span>`;
           btn.addEventListener('click', () => this.launchItem(item));
-          grid.appendChild(btn);
+          list.appendChild(btn);
         });
+        section.appendChild(list);
       }
 
-      section.appendChild(grid);
       this.bodyEl.appendChild(section);
     });
   }
 
   launchItem(item) {
     window.vibrateFeedback?.(8);
+    if (!item.isVirtual && !item.danger) {
+      this.recordRecent(item.command);
+    }
     if (item.command === '/import' || item.command === '/export') {
       if (this.inputEl) {
         this.inputEl.activateCommandOption(item);
