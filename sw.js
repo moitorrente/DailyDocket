@@ -1,5 +1,5 @@
 const APP_PREFIX = 'DailyDocket_';
-const VERSION = 'version_080';
+const VERSION = 'version_081';
 const CACHE_NAME = APP_PREFIX + VERSION;
 
 const URLS = [

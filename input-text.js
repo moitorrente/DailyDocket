@@ -351,6 +351,9 @@ class InputText extends HTMLElement {
         const googleIcon = `<svg width="20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 48 48"><defs><path id="a" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></defs><clipPath id="b"><use xlink:href="#a" overflow="visible"/></clipPath><path clip-path="url(#b)" fill="#FBBC05" d="M0 37V11l17 13z"/><path clip-path="url(#b)" fill="#EA4335" d="M0 11l17 13 7-6.1L48 14V0H0z"/><path clip-path="url(#b)" fill="#34A853" d="M0 37l30-23 7.9 1L48 0v48H0z"/><path clip-path="url(#b)" fill="#4285F4" d="M48 48L17 24l-4-3 35-10z"/></svg>`;
         const waIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`;
         const mapsIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
+        const ytIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"></rect><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"></polygon></svg>`;
+        const wikiIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>`;
+        const raeIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`;
 
         this.defaultPlaceholder = 'Añadir tarea · / comandos · = calcular';
 
@@ -362,6 +365,7 @@ class InputText extends HTMLElement {
             { command: '/zen', label: 'Modo Zen', description: 'Vista sin distracciones', category: 'Herramientas', action: () => this.zen(), quick: 'Z' },
             { command: '/pad', label: 'Bloc de notas', description: 'Notas rápidas del workspace', category: 'Herramientas', action: () => this.pad(), quick: 'P' },
             { command: '/voz', label: 'Dictar por voz', description: 'Captura una tarea hablando', category: 'Herramientas', action: () => this.toggleVoiceDictation() },
+            { command: '/wa', label: 'WhatsApp', description: 'Abre chat sin guardar contacto', category: 'Herramientas', action: (text) => this.whatsapp(text), composable: true, icon: waIcon, placeholder: 'Teléfono y mensaje opcional (ej. 612345678 Hola)…', submitLabel: 'Abrir en WhatsApp' },
             { command: '/filter', label: 'Filtrar', description: 'Busca y filtra tareas', category: 'Herramientas', action: () => this.toggleFilter(), quick: 'F' },
             { command: '/stats', label: 'Estadísticas', description: 'Resumen diario y racha', category: 'Herramientas', action: () => this.stats() },
             { command: '/sticky', label: 'Sticky note', description: 'Crea una sticky note', category: 'Herramientas', action: () => this.sticky(), quick: 'S' },
@@ -369,14 +373,16 @@ class InputText extends HTMLElement {
             { command: '/workspaces', label: 'Workspaces', description: 'Gestiona workspaces', category: 'Herramientas', action: () => this.workspaces(), quick: 'B' },
             { command: '/hub', label: 'Comandos y hub', description: 'Lanza el hub de apps', category: 'Herramientas', action: () => this.hub(), quick: 'H' },
             { command: '/settings', label: 'Preferencias', description: 'Abre las preferencias', category: 'Herramientas', action: () => this.preferences() },
-            { command: '/search', label: 'Buscar', description: 'Busca en Google', category: 'Texto y búsqueda', action: (text) => this.search(text), composable: true, icon: googleIcon, placeholder: 'Buscar en Google…', submitLabel: 'Buscar en Google' },
-            { command: '/wa', label: 'WhatsApp', description: 'Abre chat sin guardar contacto', category: 'Texto y búsqueda', action: (text) => this.whatsapp(text), composable: true, icon: waIcon, placeholder: 'Teléfono y mensaje opcional (ej. 612345678 Hola)…', submitLabel: 'Abrir en WhatsApp' },
-            { command: '/maps', label: 'Google Maps', description: 'Busca un lugar en Maps', category: 'Texto y búsqueda', action: (text) => this.maps(text), composable: true, icon: mapsIcon, placeholder: 'Lugar o dirección en Google Maps…', submitLabel: 'Buscar en Google Maps' },
-            { command: '/upper', label: 'MAYÚSCULAS', description: 'Texto a MAYÚSCULAS', category: 'Texto y búsqueda', action: (text) => this.toUpper(text), composable: true, overlay: true, placeholder: 'Escribe el texto para convertir a MAYÚSCULAS…', submitLabel: 'Copiar resultado' },
-            { command: '/lower', label: 'minúsculas', description: 'Texto a minúsculas', category: 'Texto y búsqueda', action: (text) => this.toLower(text), composable: true, overlay: true, placeholder: 'Escribe el texto para convertir a minúsculas…', submitLabel: 'Copiar resultado' },
-            { command: '/title', label: 'Title Case', description: 'Texto a Title Case', category: 'Texto y búsqueda', action: (text) => this.toTitleCase(text), composable: true, overlay: true, placeholder: 'Escribe el texto para pasar a Title Case…', submitLabel: 'Copiar resultado' },
-            { command: '/words', label: 'Contar palabras', description: 'Cuenta las palabras', category: 'Texto y búsqueda', action: (text) => this.countWords(text), composable: true, overlay: true, placeholder: 'Escribe o pega texto para contar palabras…', submitLabel: 'Copiar resultado' },
-            { command: '/len', label: 'Longitud', description: 'Longitud del texto', category: 'Texto y búsqueda', action: (text) => this.len(text), composable: true, overlay: true, placeholder: 'Escribe o pega texto para medir su longitud…', submitLabel: 'Copiar resultado' },
+            { command: '/search', label: 'Google', description: 'Busca en Google', category: 'Búsquedas', action: (text) => this.search(text), composable: true, icon: googleIcon, placeholder: 'Buscar en Google…', submitLabel: 'Buscar en Google' },
+            { command: '/yt', label: 'YouTube', description: 'Busca vídeos en YouTube', category: 'Búsquedas', action: (text) => this.youtube(text), composable: true, icon: ytIcon, placeholder: 'Buscar vídeos en YouTube…', submitLabel: 'Buscar en YouTube' },
+            { command: '/wiki', label: 'Wikipedia', description: 'Consulta en Wikipedia', category: 'Búsquedas', action: (text) => this.wikipedia(text), composable: true, icon: wikiIcon, placeholder: 'Buscar artículo en Wikipedia…', submitLabel: 'Buscar en Wikipedia' },
+            { command: '/rae', label: 'RAE', description: 'Consulta el diccionario de la RAE', category: 'Búsquedas', action: (text) => this.rae(text), composable: true, icon: raeIcon, placeholder: 'Palabra a consultar en la RAE…', submitLabel: 'Consultar en la RAE' },
+            { command: '/maps', label: 'Google Maps', description: 'Busca un lugar en Maps', category: 'Búsquedas', action: (text) => this.maps(text), composable: true, icon: mapsIcon, placeholder: 'Lugar o dirección en Google Maps…', submitLabel: 'Buscar en Google Maps' },
+            { command: '/upper', label: 'MAYÚSCULAS', description: 'Texto a MAYÚSCULAS', category: 'Texto', action: (text) => this.toUpper(text), composable: true, overlay: true, placeholder: 'Escribe el texto para convertir a MAYÚSCULAS…', submitLabel: 'Copiar resultado' },
+            { command: '/lower', label: 'minúsculas', description: 'Texto a minúsculas', category: 'Texto', action: (text) => this.toLower(text), composable: true, overlay: true, placeholder: 'Escribe el texto para convertir a minúsculas…', submitLabel: 'Copiar resultado' },
+            { command: '/title', label: 'Title Case', description: 'Texto a Title Case', category: 'Texto', action: (text) => this.toTitleCase(text), composable: true, overlay: true, placeholder: 'Escribe el texto para pasar a Title Case…', submitLabel: 'Copiar resultado' },
+            { command: '/words', label: 'Contar palabras', description: 'Cuenta las palabras', category: 'Texto', action: (text) => this.countWords(text), composable: true, overlay: true, placeholder: 'Escribe o pega texto para contar palabras…', submitLabel: 'Copiar resultado' },
+            { command: '/len', label: 'Longitud', description: 'Longitud del texto', category: 'Texto', action: (text) => this.len(text), composable: true, overlay: true, placeholder: 'Escribe o pega texto para medir su longitud…', submitLabel: 'Copiar resultado' },
             { command: '/export', label: 'Exportar JSON', description: 'Exporta copia JSON', category: 'Datos', action: () => this.export(), quick: 'E' },
             { command: '/import', label: 'Importar JSON', description: 'Importa copia JSON', category: 'Datos', action: () => this.import() },
             { command: '/text', label: 'Exportar TXT', description: 'Exporta / comparte TXT', category: 'Datos', action: () => this.exportText() },
@@ -1007,6 +1013,24 @@ class InputText extends HTMLElement {
     maps(query) {
         if (!query) return;
         window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query.trim())}`, '_blank', 'noopener');
+        this.setState('initial');
+    }
+
+    youtube(query) {
+        if (!query) return;
+        window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(query.trim())}`, '_blank', 'noopener');
+        this.setState('initial');
+    }
+
+    wikipedia(query) {
+        if (!query) return;
+        window.open(`https://es.wikipedia.org/w/index.php?search=${encodeURIComponent(query.trim())}`, '_blank', 'noopener');
+        this.setState('initial');
+    }
+
+    rae(query) {
+        if (!query) return;
+        window.open(`https://dle.rae.es/${encodeURIComponent(query.trim())}`, '_blank', 'noopener');
         this.setState('initial');
     }
 

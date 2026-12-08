@@ -17,8 +17,11 @@ class AppHub extends HTMLElement {
       '/zen': `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2.5"></circle></svg>`,
       '/pad': `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>`,
       '/voz': `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10v1a7 7 0 0 0 14 0v-1"></path><line x1="12" y1="18" x2="12" y2="22"></line></svg>`,
+      '/wa': `<svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`,
       '/search': `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>`,
-      '/wa': `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>`,
+      '/yt': `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"></rect><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"></polygon></svg>`,
+      '/wiki': `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>`,
+      '/rae': `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`,
       '/maps': `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`,
       '/export': `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.75 14.75V16.25C4.75 17.9069 6.09315 19.25 7.75 19.25H16.25C17.9069 19.25 19.25 17.9069 19.25 16.25V14.75"></path><path d="M12 14.25L12 4.75"></path><path d="M8.75 10.75L12 14.25L15.25 10.75"></path></svg>`,
       '/import': `<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.75 14.75V16.25C4.75 17.9069 6.09315 19.25 7.75 19.25H16.25C17.9069 19.25 19.25 17.9069 19.25 16.25V14.75"></path><path d="M12 14.25L12 5"></path><path d="M8.75 8.25L12 4.75L15.25 8.25"></path></svg>`,
@@ -129,16 +132,22 @@ class AppHub extends HTMLElement {
   }
 
   .cat-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    display: flex;
     gap: 3px;
     padding: 3px;
     border-radius: var(--radius-md, 10px);
     background-color: var(--surface-subtle, #f3f4f6);
     border: 1px solid var(--border-color, #e5e7eb);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .cat-tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .cat-tab {
+    flex: 1 0 auto;
     border: none;
     border-radius: 7px;
     background: transparent;
@@ -147,7 +156,7 @@ class AppHub extends HTMLElement {
     font-size: 11.5px;
     font-weight: 500;
     min-height: 28px;
-    padding: 4px 6px;
+    padding: 4px 8px;
     cursor: pointer;
     white-space: nowrap;
     transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
@@ -441,7 +450,8 @@ class AppHub extends HTMLElement {
       <div class="cat-tabs" role="tablist">
         <button type="button" class="cat-tab active" data-cat="all">Todo</button>
         <button type="button" class="cat-tab" data-cat="Herramientas">Herramientas</button>
-        <button type="button" class="cat-tab" data-cat="Texto y búsqueda">Texto</button>
+        <button type="button" class="cat-tab" data-cat="Búsquedas">Búsquedas</button>
+        <button type="button" class="cat-tab" data-cat="Texto">Texto</button>
         <button type="button" class="cat-tab" data-cat="Datos">Datos</button>
       </div>
     </div>
@@ -560,7 +570,7 @@ class AppHub extends HTMLElement {
       }
     }
 
-    const categories = ['Herramientas', 'Texto y búsqueda', 'Datos'];
+    const categories = ['Herramientas', 'Búsquedas', 'Texto', 'Datos'];
     categories.forEach(cat => {
       const group = matches.filter(item => item.category === cat);
       if (group.length === 0) return;
