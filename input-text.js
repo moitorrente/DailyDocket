@@ -358,6 +358,7 @@ class InputText extends HTMLElement {
         this.defaultPlaceholder = 'Añadir tarea · / comandos · = calcular';
 
         this.apps = [
+            { command: '/global', label: 'Visión global', description: 'Todas las tareas de todos los workspaces', category: 'Herramientas', action: () => this.globalOverview(), quick: 'G' },
             { command: '/calendar', label: 'Calendario', description: 'Muestra el calendario', category: 'Herramientas', action: () => this.calendar(), quick: 'C' },
             { command: '/timer', label: 'Temporizador', description: 'Crea un temporizador', category: 'Herramientas', action: (time) => this.timer(time), quick: 'T', composable: true, placeholder: 'Minutos para el temporizador (ej. 15, 25)…', submitLabel: 'Iniciar temporizador', inputMode: 'decimal' },
             { command: '/pomodoro', label: 'Pomodoro', description: 'Ciclo enfoque 25/5 min', category: 'Herramientas', action: () => this.pomodoro() },
@@ -927,6 +928,7 @@ class InputText extends HTMLElement {
     }
 
     hub() { this.openSingleModal('app-hub'); }
+    globalOverview() { this.openSingleModal('global-overview-modal'); }
     calendar() { this.openSingleModal('calendar-view'); }
     preferences() { this.openSingleModal('preferences-modal'); }
     workspaces() { this.openSingleModal('workspaces-modal'); }

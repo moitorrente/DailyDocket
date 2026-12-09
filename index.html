@@ -37,6 +37,7 @@
     <script defer src="FilterBar.js"></script>
     <script defer src="ScratchpadModal.js"></script>
     <script defer src="FocusModal.js"></script>
+    <script defer src="GlobalOverviewModal.js"></script>
     <script defer src="script.js"></script>
 
 </head>
@@ -61,6 +62,12 @@
                     </div>
                     <div class="header-actions">
                         <span id="offline-indicator" role="status" aria-live="polite" title="Sin conexión — tus datos se guardan en local">Offline</span>
+                        <button class="header-icon-btn" type="button" title="Visión global (/global · Alt+G)" aria-label="Visión global" onclick="window.openGlobalOverviewModal?.()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
+                            </svg>
+                        </button>
                         <button class="header-icon-btn" type="button" title="Preferencias (/settings)" aria-label="Preferencias" onclick="window.openPreferencesModal?.()">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="3"></circle>
